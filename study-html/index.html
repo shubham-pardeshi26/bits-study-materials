@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sem 3 End-Sem Revision</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#1d2433;--mut:#5b6478;--bd:#e2e6f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171d2d;--fg:#e8ecf5;--mut:#9aa4bd;--bd:#27304a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:48px 20px}
+h1{margin:0 0 6px;font-size:2rem}
+p.sub{margin:0 0 32px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+a.c{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--a);border-radius:14px;padding:20px;transition:transform .15s,box-shadow .15s}
+a.c:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.code{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--a);font-weight:700}
+h2{margin:4px 0 10px;font-size:1.3rem}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{font-size:.78rem;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--fg);border:1px solid color-mix(in srgb,var(--a) 40%,transparent)}
+footer{margin-top:32px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Sem 3 &mdash; End-Sem Visual Revision</h1>
+<p class="sub">BITS Pilani M.Tech AI/ML &middot; one page per course, built from the <code>end-sem-pdfs</code> folders.</p>
+<div class="grid">
+<a class="c" href="mlops.html" style="--a:#2f80ed"><div class="code">AIMLCZG523</div><h2>MLOps</h2>
+<div class="pills"><span>CS-8 Monitoring</span><span>CS-9 Test in prod</span><span>CS-10 Advanced deployments</span><span>CS-10.1 Cloud MLOps</span><span>CS-11 LLMOps</span><span>CS-12 Tracing + RAG</span><span>CS-13 Vector DB + Evaluation</span><span>CS-14 Serving</span><span>CS-15 Observability + CI/CD</span><span>CS-16 AgentOps</span></div></a>
+<a class="c" href="convai.html" style="--a:#9b51e0"><div class="code">Conversational AI</div><h2>ConvAI</h2>
+<div class="pills"><span>S9 Agent memory + RAG</span><span>S10 Advanced / vectorless RAG</span><span>L11 SLMs + agents</span><span>L12 Evaluating LLM systems</span><span>L13 Guardrails, bias, governance</span><span>L14 Workflows + multi-agent</span><span>L15 MCP, A2A, production</span></div></a>
+<a class="c" href="api.html" style="--a:#27ae60"><div class="code">AIMLCZG549</div><h2>API-driven Cloud Native Solutions</h2>
+<div class="pills"><span>Lecture 8</span><span>Lecture 9</span><span>Lecture 10</span><span>L11 RAG</span><span>L12 Docker + K8s</span><span>L13 Analytics</span><span>L14 IoT</span><span>L15-16 IoT analytics</span></div></a>
+<a class="c" href="llm-genai.html" style="--a:#f2994a"><div class="code">LLMs for GenAI</div><h2>LLM-GenAI</h2>
+<div class="pills"><span>CS 9-10 Prompt engineering</span><span>CS 11 RAG</span><span>CS 12 Model alignment</span><span>CS 13 Agents + memory</span><span>CS 14 Evaluation</span><span>CS 15 Security + safety</span></div></a>
+<a class="c" href="spark.html" style="--a:#e25a1c"><div class="code">Independent study</div><h2>Apache Spark (Java &amp; Scala)</h2>
+<div class="pills"><span>Architecture</span><span>Configs</span><span>Hadoop/YARN</span><span>EKS</span></div></a>
+</div>
+<h2 style="margin:34px 0 4px">Pre-mid sessions <span style="font-size:13px;font-weight:400;opacity:.7">(separate pages, kept apart from the main revision pages above)</span></h2>
+<div class="grid">
+<a class="c" href="pre-mid/mlops.html" style="--a:#2f80ed"><div class="code">AIMLCZG523</div><h2>MLOps: pre-mid</h2><div class="pills"><span>CS-1 to CS-7</span></div></a>
+<a class="c" href="pre-mid/convai.html" style="--a:#9b51e0"><div class="code">Conversational AI</div><h2>ConvAI: pre-mid</h2><div class="pills"><span>Sessions 1-7 (Q1)</span></div></a>
+<a class="c" href="convai-L12-evaluation.html" style="--a:#9b51e0"><div class="code">Conversational AI</div><h2>ConvAI: L12 from zero</h2><div class="pills"><span>Evaluation metrics (Q4, ~4 marks)</span></div></a>
+<a class="c" href="pre-mid/api.html" style="--a:#27ae60"><div class="code">AIMLCZG549</div><h2>API: pre-mid</h2><div class="pills"><span>Lectures 1-7</span></div></a>
+<a class="c" href="pre-mid/llm-genai.html" style="--a:#f2994a"><div class="code">LLMs for GenAI</div><h2>LLM-GenAI: pre-mid</h2><div class="pills"><span>CS 1-8</span></div></a>
+<a class="c" href="llm-genai-maths.html" style="--a:#f2994a"><div class="code">LLMs for GenAI</div><h2>LLM-GenAI: every numerical</h2><div class="pills"><span>25 calculation types, step by step</span></div></a>
+<a class="c" href="../LLM-GenAI/qp/practice-sets-3-4.html" style="--a:#f2994a"><div class="code">LLMs for GenAI</div><h2>LLM-GenAI: practice Sets 3-4</h2><div class="pills"><span>Modelled on the 2 given papers, with answers</span></div></a>
+</div>
+<footer>Generated from lecture decks; open each page in any browser, no internet needed.</footer>
+</main>
+</body>
+</html>

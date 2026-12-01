@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API-driven Cloud Native Solutions — End-Sem Visual Revision</title>
+<style>
+:root{
+  --bg:#f5f6fa;--card:#ffffff;--card2:#eef1f8;--tx:#1b1f2a;--mut:#5a6275;--line:#d3d8e4;
+  --blue:#2563eb;--green:#059669;--amber:#b45309;--red:#dc2626;--purple:#7c3aed;
+  --blue-s:rgba(37,99,235,.12);--green-s:rgba(5,150,105,.13);--amber-s:rgba(217,119,6,.15);--red-s:rgba(220,38,38,.11);--purple-s:rgba(124,58,237,.12);
+  --a8:#2563eb;--a9:#0f766e;--a10:#b45309;--ac3:#7c3aed;
+  --code:#f0f2f8;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1220;--card:#181c2e;--card2:#212640;--tx:#e8ebf7;--mut:#a3abc4;--line:#323a5c;
+    --blue:#7cb0ff;--green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#b794ff;
+    --blue-s:rgba(124,176,255,.16);--green-s:rgba(52,211,153,.16);--amber-s:rgba(251,191,36,.16);--red-s:rgba(248,113,113,.16);--purple-s:rgba(183,148,255,.16);
+    --a8:#7cb0ff;--a9:#2dd4bf;--a10:#fbbf24;--ac3:#b794ff;--code:#0c0f1c;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0f1220;--card:#181c2e;--card2:#212640;--tx:#e8ebf7;--mut:#a3abc4;--line:#323a5c;
+    --blue:#7cb0ff;--green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#b794ff;
+    --blue-s:rgba(124,176,255,.16);--green-s:rgba(52,211,153,.16);--amber-s:rgba(251,191,36,.16);--red-s:rgba(248,113,113,.16);--purple-s:rgba(183,148,255,.16);
+    --a8:#7cb0ff;--a9:#2dd4bf;--a10:#fbbf24;--ac3:#b794ff;--code:#0c0f1c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex}
+a{color:inherit}
+nav#side{position:sticky;top:0;align-self:flex-start;height:100vh;width:260px;flex:0 0 260px;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 14px}
+nav#side .home{display:block;font-weight:700;text-decoration:none;padding:6px 8px;border-radius:8px;background:var(--card2);margin-bottom:10px}
+nav#side .grp{margin:12px 0 2px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+nav#side a.l{display:block;text-decoration:none;color:var(--mut);padding:3px 8px;border-left:3px solid transparent;font-size:13.5px;border-radius:0 6px 6px 0}
+nav#side a.l:hover{background:var(--card2)}
+nav#side a.l.on{color:var(--tx);font-weight:600;border-left-color:var(--tx);background:var(--card2)}
+nav#side .g8{color:var(--a8)}nav#side .g9{color:var(--a9)}nav#side .g10{color:var(--a10)}nav#side .gc{color:var(--ac3)}
+#theme{margin-top:14px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font:inherit}
+main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:24px 28px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:24px;margin:0 0 4px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}
+.sub{color:var(--mut);margin:0 0 16px}
+section.lec{--ac:var(--a8);margin-top:44px;padding-top:6px;border-top:4px solid var(--ac)}
+section.s9{--ac:var(--a9)}section.s10{--ac:var(--a10)}section.sc{--ac:var(--ac3)}
+section.s11{--ac:#0891b2}nav#side .g11{color:#0891b2}.tag11{border-left-color:#0891b2!important}
+section.s12{--ac:#be185d}nav#side .g12{color:#be185d}.tag12{border-left-color:#be185d!important}
+section.s13{--ac:#4d7c0f}nav#side .g13{color:#4d7c0f}.tag13{border-left-color:#4d7c0f!important}
+section.s14{--ac:#c2410c}nav#side .g14{color:#c2410c}.tag14{border-left-color:#c2410c!important}
+section.s15{--ac:#1d4ed8}nav#side .g15{color:#1d4ed8}.tag15{border-left-color:#1d4ed8!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) section.s11{--ac:#22d3ee}nav#side .g11{color:#22d3ee}.tag11{border-left-color:#22d3ee!important}
+:root:not([data-theme="light"]) section.s12{--ac:#f472b6}nav#side .g12{color:#f472b6}.tag12{border-left-color:#f472b6!important}
+:root:not([data-theme="light"]) section.s13{--ac:#a3e635}nav#side .g13{color:#a3e635}.tag13{border-left-color:#a3e635!important}
+:root:not([data-theme="light"]) section.s14{--ac:#fb923c}nav#side .g14{color:#fb923c}.tag14{border-left-color:#fb923c!important}
+:root:not([data-theme="light"]) section.s15{--ac:#7cb0ff}nav#side .g15{color:#7cb0ff}.tag15{border-left-color:#7cb0ff!important}
+}
+:root[data-theme="dark"] section.s11{--ac:#22d3ee}nav#side .g11{color:#22d3ee}.tag11{border-left-color:#22d3ee!important}
+:root[data-theme="dark"] section.s12{--ac:#f472b6}nav#side .g12{color:#f472b6}.tag12{border-left-color:#f472b6!important}
+:root[data-theme="dark"] section.s13{--ac:#a3e635}nav#side .g13{color:#a3e635}.tag13{border-left-color:#a3e635!important}
+:root[data-theme="dark"] section.s14{--ac:#fb923c}nav#side .g14{color:#fb923c}.tag14{border-left-color:#fb923c!important}
+:root[data-theme="dark"] section.s15{--ac:#7cb0ff}nav#side .g15{color:#7cb0ff}.tag15{border-left-color:#7cb0ff!important}
+
+section.lec>h2{color:var(--ac)}
+.badge{display:inline-block;background:var(--ac);color:var(--bg);font-weight:700;border-radius:999px;padding:1px 12px;font-size:13px;margin-right:8px;vertical-align:middle}
+.banner{background:linear-gradient(90deg,var(--card2),var(--card));border-left:6px solid var(--ac);border-radius:10px;padding:12px 16px;margin:12px 0 18px;font-size:16.5px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ac);border-radius:14px;padding:16px 18px;margin:16px 0}
+.card.plain{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid>.card{margin:0}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;margin:2px 3px 2px 0;border:1px solid var(--line);background:var(--card2)}
+.p-b{background:var(--blue-s);border-color:var(--blue);color:var(--tx)}
+.p-g{background:var(--green-s);border-color:var(--green)}
+.p-a{background:var(--amber-s);border-color:var(--amber)}
+.p-r{background:var(--red-s);border-color:var(--red)}
+.p-p{background:var(--purple-s);border-color:var(--purple)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:1px 8px;margin-right:6px;vertical-align:middle}
+.chip.ex{background:var(--green-s);border:1px solid var(--green);color:var(--tx)}
+.chip.an{background:var(--purple-s);border:1px solid var(--purple);color:var(--tx)}
+.chip.pre{background:var(--amber-s);border:1px dashed var(--amber);color:var(--tx)}
+.box{border-radius:12px;padding:12px 16px;margin:16px 0}
+.remember{background:var(--blue-s);border:1px solid var(--blue)}
+.traps{background:var(--red-s);border:1px solid var(--red)}
+.example{background:var(--green-s);border:1px solid var(--green)}
+.prereq{background:var(--amber-s);border:1px dashed var(--amber)}
+.box h3{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px;background:var(--card);border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card2)}
+.tw{overflow-x:auto}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.8px}
+code{background:var(--code);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0}
+svg.dg{width:100%;height:auto;display:block;margin:8px 0}
+svg .t{fill:var(--tx);font-size:13px;font-family:inherit}
+svg .tb{fill:var(--tx);font-size:13.5px;font-weight:700;font-family:inherit}
+svg .ts{fill:var(--mut);font-size:11.5px;font-family:inherit}
+svg .bx{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
+svg .c1{fill:var(--blue-s);stroke:var(--blue);stroke-width:1.8}
+svg .c2{fill:var(--green-s);stroke:var(--green);stroke-width:1.8}
+svg .c3{fill:var(--amber-s);stroke:var(--amber);stroke-width:1.8}
+svg .c4{fill:var(--red-s);stroke:var(--red);stroke-width:1.8}
+svg .c5{fill:var(--purple-s);stroke:var(--purple);stroke-width:1.8}
+svg .ar{stroke:var(--mut);stroke-width:2;fill:none;marker-end:url(#ah)}
+svg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .fl{fill:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+.qa{border-left:3px solid var(--ac);padding-left:10px;margin:4px 0 6px}
+.radar{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0 8px}
+.radar div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ac3);border-radius:10px;padding:8px 12px;font-size:14px}
+.radar b{display:block}
+.tag8{border-left-color:var(--a8)!important}.tag9{border-left-color:var(--a9)!important}.tag10{border-left-color:var(--a10)!important}
+.legend{font-size:12.5px;color:var(--mut)}
+ol.top{padding-left:22px}ol.top li{margin:6px 0}
+@media (max-width:860px){
+  body{display:block}
+  nav#side{position:sticky;z-index:10;width:auto;height:auto;max-height:46vh;flex:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
+  nav#side .grp{margin:0;font-size:12px}
+  nav#side a.l{display:inline-block;padding:2px 6px;border-left:0;border-bottom:3px solid transparent;border-radius:0}
+  nav#side a.l.on{border-bottom-color:var(--tx)}
+  #theme{width:auto;margin:0 0 0 auto;padding:3px 10px}
+  main{padding:14px 14px 60px}
+}
+@media print{
+  nav#side{display:none}body{display:block;background:#fff}
+  :root{--bg:#fff}
+  details{break-inside:avoid}details>*{display:block}
+  .card,.box,table{break-inside:avoid}
+  section.lec{break-before:page}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;color:#7a8199" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a8199"/></marker></defs></svg>
+
+<nav id="side" aria-label="Page navigation">
+  <a class="home" href="index.html">&#8962; Home (index.html)</a>
+  <a class="l" href="#top">Exam radar</a>
+  <div class="grp g8">Lecture 8</div>
+  <a class="l" href="#l8">Overview &amp; map</a>
+  <a class="l" href="#l8-gens">3 gens of ML</a>
+  <a class="l" href="#l8-cog">Cognitive services</a>
+  <a class="l" href="#l8-hf">Hugging Face</a>
+  <a class="l" href="#l8-nlp">NLP &amp; Transformers</a>
+  <a class="l" href="#l8-cv">Computer Vision</a>
+  <a class="l" href="#l8-asr">Speech (ASR)</a>
+  <a class="l" href="#l8-rev">Compare / Traps / Quiz</a>
+  <div class="grp g9">Lecture 9</div>
+  <a class="l" href="#l9">Overview &amp; map</a>
+  <a class="l" href="#l9-lm">LMs &amp; LLMs</a>
+  <a class="l" href="#l9-tok">Parameters &amp; tokens</a>
+  <a class="l" href="#l9-slm">Small LMs</a>
+  <a class="l" href="#l9-hyp">Hyperparameters</a>
+  <a class="l" href="#l9-ops">LLMOps</a>
+  <a class="l" href="#l9-rev">Compare / Traps / Quiz</a>
+  <div class="grp g10">Lecture 10</div>
+  <a class="l" href="#l10">Overview &amp; map</a>
+  <a class="l" href="#l10-api">OpenAI 5 APIs</a>
+  <a class="l" href="#l10-arch">Architecture &amp; security</a>
+  <a class="l" href="#l10-chat">Chat &amp; prompting</a>
+  <a class="l" href="#l10-rag">Embeddings &amp; RAG</a>
+  <a class="l" href="#l10-ft">Fine-tuning</a>
+  <a class="l" href="#l10-vs">FT vs RAG</a>
+  <a class="l" href="#l10-rivet">Rivet</a>
+  <a class="l" href="#l10-rev">Compare / Traps / Quiz</a>
+  <div class="grp g11">Lecture 11</div>
+  <a class="l" href="#l11">Overview</a>
+  <a class="l" href="#l11-why">What RAG is and why we need it</a>
+  <a class="l" href="#l11-flow">The six stages of a RAG app (the demo)</a>
+  <a class="l" href="#l11-opt">Choices: embeddings and vector stores; Amazon Bedrock</a>
+  <a class="l" href="#l11-rev">Quiz</a>
+  <div class="grp g12">Lecture 12</div>
+  <a class="l" href="#l12">Overview</a>
+  <a class="l" href="#l12-cont">Containers and Docker</a>
+  <a class="l" href="#l12-yaml">YAML: Pod, Deployment and self-healing</a>
+  <a class="l" href="#l12-deploy">Zero-downtime deployment strategies</a>
+  <a class="l" href="#l12-rag">Dockerizing a RAG model [S613]</a>
+  <a class="l" href="#l12-rev">Quiz</a>
+  <div class="grp g13">Lecture 13</div>
+  <a class="l" href="#l13">Overview</a>
+  <a class="l" href="#l13-what">What is data analytics and what is it for?</a>
+  <a class="l" href="#l13-four">The four types of analytics</a>
+  <a class="l" href="#l13-cog">Cognitive analytics ("what I don't know?")</a>
+  <a class="l" href="#l13-rev">Quiz</a>
+  <div class="grp g14">Lecture 14</div>
+  <a class="l" href="#l14">Overview</a>
+  <a class="l" href="#l14-arch">IoT and its four-layer architecture</a>
+  <a class="l" href="#l14-edge">Edge computing and IoT gateway</a>
+  <a class="l" href="#l14-platform">IoT platforms and OpenRemote</a>
+  <a class="l" href="#l14-rev">Quiz</a>
+  <div class="grp g15">Lectures 15-16</div>
+  <a class="l" href="#l15">Overview</a>
+  <a class="l" href="#l15-life">The IoT analytics life cycle</a>
+  <a class="l" href="#l15-prep">Pre-processing: five data-quality problems</a>
+  <a class="l" href="#l15-imp">Imputation: mean, median, mode</a>
+  <a class="l" href="#l15-eda">Exploratory Data Analysis (EDA)</a>
+  <a class="l" href="#l15-plat">ThingsBoard and AWS IoT</a>
+  <a class="l" href="#l15-rev">Quiz</a>
+  <div class="grp gc">Wrap-up</div>
+  <a class="l" href="#cheat">Cheat-sheet</a>
+  <a class="l" href="#top20">Top-20 questions</a>
+  <button id="theme" type="button" aria-label="Toggle dark or light theme">Toggle theme</button>
+</nav>
+
+<main id="top">
+<h1>API-driven Cloud Native Solutions — End-Sem Visual Revision</h1>
+<p class="sub">AIMLCZG549 / AIMLZG549 &middot; Covers Lectures 8-16: AI &amp; cognitive-service APIs (Hugging Face, NLP, CV, speech), language models (LLM, SLM, LLMOps), the OpenAI API (chat, embeddings, fine-tuning, RAG, Rivet), then RAG with LangChain, Docker / Kubernetes and deployment strategies, data analytics, IoT (architecture, edge, platforms) and IoT analytics (pre-processing, EDA). Course = consume ML/AI through APIs in cloud-native apps.</p>
+<p class="legend"><span class="chip pre">Prerequisite recap</span> = outside the three decks (earlier lectures / general knowledge). <span class="chip ex">Example</span> and <span class="chip an">Analogy</span> = added by me, not from the slides. Slides that were pure images (diagrams) could not be read from the extracted text; those diagrams here are reconstructed from the surrounding text.</p>
+
+<div class="card plain">
+<h3>Exam radar — most likely to be asked</h3>
+<div class="radar">
+<div class="tag8"><b>1. Gen 1 / 2 / 3 of ML</b>Gen 3 = use APIs pay-per-use, no training. Pre-trained vs fine-tuned.</div>
+<div class="tag8"><b>2. Hugging Face: Task - Model - Dataset</b>How they interact + the 6-step "how to select a model" + <code>pipeline()</code>.</div>
+<div class="tag8"><b>3. NLP: NLU vs NLG; CV tasks; ASR stages</b>Lists to recall: NLU analysis types, CV task list, 4 ASR steps.</div>
+<div class="tag9"><b>4. LLM vs SLM</b>Parameter scale, general vs task-specific, examples (Phi-3.5-mini, DistilBERT).</div>
+<div class="tag9"><b>5. Tokens, parameters and cost</b>Context limit counts input + output; sub-word tokens; GPT-3 = 175 B params.</div>
+<div class="tag9"><b>6. temperature / top_p / max_tokens / stream</b>What each does, typical values (0.2-0.3 factual, 0.8 creative).</div>
+<div class="tag10"><b>7. OpenAI's five APIs + fine-tuning</b>Chat, Embedding, DALL-E, Whisper, Fine-tuning; JSONL messages format; 5 FT steps.</div>
+<div class="tag10"><b>8. Fine-tuning vs context (RAG) vs prompting</b>Which to pick, and why RAG for changing facts. Plus secure API architecture.</div>
+<div class="tag11"><b>9. RAG pipeline (L11)</b>Six stages: load, split (1000 / 100), embed + FAISS, retrieve top-10, answer, chat.</div><div class="tag12"><b>10. Docker and Kubernetes (L12)</b>Dockerfile / image / container; master vs worker; desired vs actual state; basic, ramped, blue/green, canary.</div><div class="tag13"><b>11. Four analytics types (L13)</b>Descriptive, diagnostic, predictive, prescriptive (+ cognitive); classify a scenario.</div><div class="tag14"><b>12. IoT layers, edge, gateway (L14)</b>Sensing, network, processing, application; why edge; gateway functions; MQTT.</div><div class="tag15"><b>13. IoT data cleaning and EDA (L15)</b>Five data problems and fixes; mean / median / mode; boxplot IQR fences (compute).</div>
+</div>
+</div>
+
+<!-- ============================== LECTURE 8 ============================== -->
+<section class="lec s8" id="l8">
+<h2><span class="badge">Lecture 8</span>AI &amp; Cognitive Services: Hugging Face, NLP, CV, Speech</h2>
+<div class="banner">Big idea: in the "Gen 3" era you do not train models, you call pre-trained ones through APIs (pay-per-use) for language, vision and speech tasks.</div>
+
+<div class="card">
+<h3>Map of Lecture 8</h3>
+<svg class="dg" viewBox="0 0 800 270" role="img"><title>Map of Lecture 8 topics</title>
+<rect class="c1" x="290" y="10" width="220" height="44" rx="10"/><text class="tb" x="400" y="37" text-anchor="middle">AI &amp; Cognitive Services</text>
+<rect class="bx" x="20" y="90" width="150" height="56" rx="10"/><text class="tb" x="95" y="114" text-anchor="middle">3 gens of ML</text><text class="ts" x="95" y="132" text-anchor="middle">pre-trained vs fine-tuned</text>
+<rect class="bx" x="185" y="90" width="150" height="56" rx="10"/><text class="tb" x="260" y="114" text-anchor="middle">Cognitive services</text><text class="ts" x="260" y="132" text-anchor="middle">Azure AI: REST + SDK</text>
+<rect class="c2" x="350" y="90" width="150" height="56" rx="10"/><text class="tb" x="425" y="114" text-anchor="middle">Hugging Face</text><text class="ts" x="425" y="132" text-anchor="middle">task / model / dataset</text>
+<rect class="bx" x="515" y="90" width="120" height="56" rx="10"/><text class="tb" x="575" y="114" text-anchor="middle">Case study</text><text class="ts" x="575" y="132" text-anchor="middle">Sophia robot</text>
+<path class="ln" d="M400 54V72H95V90M400 72H260V90M400 72H425V90M400 72H575V90"/>
+<rect class="c3" x="250" y="190" width="130" height="50" rx="10"/><text class="tb" x="315" y="212" text-anchor="middle">NLP</text><text class="ts" x="315" y="229" text-anchor="middle">NLU, NLG, transformers</text>
+<rect class="c4" x="395" y="190" width="130" height="50" rx="10"/><text class="tb" x="460" y="212" text-anchor="middle">Computer Vision</text><text class="ts" x="460" y="229" text-anchor="middle">detect, classify, track</text>
+<rect class="c5" x="540" y="190" width="130" height="50" rx="10"/><text class="tb" x="605" y="212" text-anchor="middle">Speech (ASR)</text><text class="ts" x="605" y="229" text-anchor="middle">speech to text</text>
+<path class="ar" d="M425 146V168H315V190M425 168H460V190M425 168H605V190"/>
+<text class="ts" x="640" y="170">HF hosts models for all 3 areas</text>
+</svg>
+</div>
+
+<!-- ---- 3 generations ---- -->
+<div class="card" id="l8-gens">
+<h3>Three generations of Machine Learning</h3>
+<svg class="dg" viewBox="0 0 800 190" role="img"><title>Timeline of three generations of ML and the effort required in each</title>
+<rect class="c1" x="10" y="20" width="240" height="120" rx="12"/><text class="tb" x="130" y="44" text-anchor="middle">Gen 1: Basic ML</text>
+<text class="t" x="24" y="68">Effort: create labelled datasets,</text><text class="t" x="24" y="86">train with basic ML algorithms,</text><text class="t" x="24" y="104">measure performance</text><text class="ts" x="24" y="128">Data store: Kaggle</text>
+<rect class="c2" x="280" y="20" width="240" height="120" rx="12"/><text class="tb" x="400" y="44" text-anchor="middle">Gen 2: Deep Learning (ANN)</text>
+<text class="t" x="294" y="68">Emergence of Big Data</text><text class="t" x="294" y="86">Effort: re-train models using</text><text class="t" x="294" y="104">DL algorithms, measure perf.</text><text class="ts" x="294" y="128">Data store: Kaggle</text>
+<rect class="c3" x="550" y="20" width="240" height="120" rx="12"/><text class="tb" x="670" y="44" text-anchor="middle">Gen 3: Transfer learning / Transformers</text>
+<text class="t" x="564" y="68">Pre-trained / fine-tuned models exist</text><text class="t" x="564" y="86">Effort: use APIs, pay-per-use,</text><text class="t" x="564" y="104">NO model training required</text><text class="ts" x="564" y="128">Model + data store: Hugging Face</text>
+<path class="ar" d="M250 80H278"/><path class="ar" d="M520 80H548"/>
+<text class="ts" x="10" y="170">Effort for the developer drops left to right: build data + train  &#8594;  retrain  &#8594;  just call an API.</text>
+</svg>
+</div>
+
+<div class="card">
+<h3>Pre-trained vs Fine-tuned models</h3>
+<svg class="dg" viewBox="0 0 800 160" role="img"><title>Pre-trained base model becomes fine-tuned model via small domain dataset</title>
+<rect class="c1" x="10" y="30" width="190" height="80" rx="12"/><text class="tb" x="105" y="58" text-anchor="middle">Large generic dataset</text><text class="ts" x="105" y="78" text-anchor="middle">books, web, images...</text>
+<rect class="c2" x="260" y="30" width="190" height="80" rx="12"/><text class="tb" x="355" y="58" text-anchor="middle">Pre-trained model</text><text class="ts" x="355" y="78" text-anchor="middle">general purpose, costly</text>
+<rect class="c3" x="520" y="0" width="140" height="44" rx="10"/><text class="t" x="590" y="26" text-anchor="middle">small domain data</text>
+<rect class="c5" x="600" y="70" width="190" height="80" rx="12"/><text class="tb" x="695" y="98" text-anchor="middle">Fine-tuned model</text><text class="ts" x="695" y="118" text-anchor="middle">task / domain specific</text>
+<path class="ar" d="M200 70H258"/><path class="ar" d="M450 70H540L540 100H598"/><path class="ar" d="M590 44V70"/>
+<text class="ts" x="215" y="62">pre-train</text><text class="ts" x="470" y="116">fine-tune</text>
+</svg>
+<div class="tw"><table><tr><th>Aspect</th><th>Pre-trained</th><th>Fine-tuned</th></tr>
+<tr><td>Training data</td><td>Large datasets</td><td>Specific examples</td></tr>
+<tr><td>Purpose</td><td>General-purpose base</td><td>Adapted to a task / domain</td></tr>
+<tr><td>Efficiency</td><td>Computationally intensive</td><td>More efficient, builds on the pre-trained model</td></tr>
+<tr><td>Performance</td><td>Broad</td><td>Often beats models trained from scratch on the specific task</td></tr>
+<tr><td>Transfer learning</td><td>-</td><td>Applies knowledge from one task to another, possibly unrelated, task</td></tr>
+<tr><td>Interpretability</td><td>-</td><td>Can be more interpretable: helps debugging / understanding behaviour</td></tr></table></div>
+</div>
+
+<!-- ---- Cognitive services ---- -->
+<div class="card" id="l8-cog">
+<h3>AI-based cognitive services (e.g. Azure AI Services)</h3>
+<svg class="dg" viewBox="0 0 800 240" role="img"><title>Application calls cloud cognitive services over HTTP REST or SDK</title>
+<rect class="bx" x="10" y="80" width="150" height="70" rx="12"/><text class="tb" x="85" y="110" text-anchor="middle">Your application</text><text class="ts" x="85" y="130" text-anchor="middle">no ML expertise needed</text>
+<rect class="c1" x="230" y="90" width="110" height="50" rx="10"/><text class="tb" x="285" y="112" text-anchor="middle">HTTP REST</text><text class="ts" x="285" y="128" text-anchor="middle">or an SDK</text>
+<path class="ar" d="M160 115H228"/><path class="ar" d="M340 115H398"/>
+<rect class="c2" x="400" y="10" width="390" height="220" rx="14" fill-opacity=".5"/><text class="tb" x="595" y="32" text-anchor="middle">Cloud cognitive services (pre-trained, scalable)</text>
+<rect class="bx" x="415" y="46" width="170" height="40" rx="8"/><text class="t" x="500" y="71" text-anchor="middle">Language (NLP)</text>
+<rect class="bx" x="605" y="46" width="170" height="40" rx="8"/><text class="t" x="690" y="71" text-anchor="middle">Speech</text>
+<rect class="bx" x="415" y="96" width="170" height="40" rx="8"/><text class="t" x="500" y="121" text-anchor="middle">Computer Vision</text>
+<rect class="bx" x="605" y="96" width="170" height="40" rx="8"/><text class="t" x="690" y="121" text-anchor="middle">Decision</text>
+<rect class="bx" x="415" y="146" width="360" height="40" rx="8"/><text class="t" x="595" y="171" text-anchor="middle">Azure OpenAI Service (REST access to OpenAI LLMs)</text>
+<text class="ts" x="595" y="212" text-anchor="middle">Providers: Microsoft Azure, AWS, Google Cloud</text>
+</svg>
+<ul>
+<li><b>Cognition</b> = mental action of acquiring knowledge through thought, experience and the senses; the services give apps "human-like cognitive abilities".</li>
+<li>Azure AI Services: pre-trained models, <b>no data and no training</b> needed from you; built by Microsoft AI &amp; Research; consumed over <b>HTTP REST</b>, SDKs for common frameworks.</li>
+<li>Benefits: minimal effort for state-of-the-art AI; predefined or custom algorithms on pre-built libraries; easy integration; all skill levels.</li>
+</ul>
+<div class="tw"><table><tr><th>Service</th><th>What it provides</th></tr>
+<tr><td>Language</td><td>NLP features for understanding and analysing text</td></tr>
+<tr><td>Speech</td><td>speech-to-text, text-to-speech, speech translation, speaker recognition</td></tr>
+<tr><td>Computer Vision</td><td>image and video recognition</td></tr>
+<tr><td>Decision</td><td>(per slide) NLP features that produce recommendations for informed, efficient decisions</td></tr>
+<tr><td>Azure OpenAI Service</td><td>REST API access to powerful OpenAI language models</td></tr></table></div>
+</div>
+
+<!-- ---- Hugging Face ---- -->
+<div class="card" id="l8-hf">
+<h3>Hugging Face: Hub, Tasks, Models, Datasets</h3>
+<div class="grid">
+<div>
+<svg class="dg" viewBox="0 0 400 260" role="img"><title>Task, model and dataset triangle in Hugging Face</title>
+<rect class="c1" x="140" y="10" width="120" height="48" rx="10"/><text class="tb" x="200" y="32" text-anchor="middle">TASK</text><text class="ts" x="200" y="48" text-anchor="middle">what you want</text>
+<rect class="c2" x="10" y="170" width="130" height="48" rx="10"/><text class="tb" x="75" y="192" text-anchor="middle">MODEL</text><text class="ts" x="75" y="208" text-anchor="middle">pre-trained / fine-tuned</text>
+<rect class="c3" x="260" y="170" width="130" height="48" rx="10"/><text class="tb" x="325" y="192" text-anchor="middle">DATASET</text><text class="ts" x="325" y="208" text-anchor="middle">train / fine-tune / eval</text>
+<path class="ar" d="M170 58L100 168"/><path class="ar" d="M230 58L300 168"/><path class="ar" d="M142 194H258"/>
+<text class="ts" x="60" y="110">performed by</text><text class="ts" x="275" y="110">needs data</text><text class="ts" x="160" y="186">learn / test</text>
+<text class="ts" x="200" y="246" text-anchor="middle">Hub = Git-based repos + models + datasets</text>
+</svg>
+</div>
+<div>
+<ul>
+<li><b>Hub</b>: open-source platform hosting Git-based code repos (discussions, pull requests), models with Git version control, datasets (text, images, audio).</li>
+<li>HF APIs = cloud cognitive services for NLP, CV, speech, used for <b>inferencing</b> without training from scratch.</li>
+<li><b>Kaggle</b>: dataset store for Gen 1 ML and Gen 2 DL. <b>HF</b>: dataset <i>and model</i> store for Gen 3 transformers.</li>
+</ul>
+</div>
+</div>
+<div class="tw"><table><tr><th>Concept</th><th>Meaning</th><th>Examples (from slides)</th></tr>
+<tr><td>Task</td><td>The ML/AI problem you want solved</td><td>Text classification, NER, text generation, machine translation, question answering, summarization, image classification, speech recognition, object detection</td></tr>
+<tr><td>Model</td><td>Pre-trained model for a task; either pre-trained or fine-tuned (smaller domain dataset)</td><td>BERT (classification, NER, QA), GPT (generation), T5 (text-to-text), DistilBERT (smaller, faster BERT), RoBERTa / XLNet / ALBERT (BERT variants)</td></tr>
+<tr><td>Dataset</td><td>Data to train, fine-tune or evaluate; use Datasets library; custom uploads allowed</td><td>SQuAD (QA), GLUE (NLP eval suite), IMDB (movie-review sentiment), COCO (image classification / detection), LibriSpeech (speech recognition)</td></tr></table></div>
+
+<h3 style="margin-top:14px">Example workflow (slide)</h3>
+<svg class="dg" viewBox="0 0 800 110" role="img"><title>Four-step Hugging Face workflow</title>
+<rect class="c1" x="5" y="20" width="180" height="70" rx="10"/><text class="tb" x="95" y="44" text-anchor="middle">1 Task selection</text><text class="ts" x="95" y="64" text-anchor="middle">e.g. sentiment analysis</text>
+<rect class="c2" x="215" y="20" width="180" height="70" rx="10"/><text class="tb" x="305" y="44" text-anchor="middle">2 Model selection</text><text class="ts" x="305" y="64" text-anchor="middle">BERT fine-tuned for sentiment</text>
+<rect class="c3" x="425" y="20" width="180" height="70" rx="10"/><text class="tb" x="515" y="44" text-anchor="middle">3 Dataset (optional)</text><text class="ts" x="515" y="64" text-anchor="middle">e.g. IMDB reviews</text>
+<rect class="c5" x="635" y="20" width="160" height="70" rx="10"/><text class="tb" x="715" y="44" text-anchor="middle">4 Train OR infer</text><text class="ts" x="715" y="64" text-anchor="middle">fine-tune / predict</text>
+<path class="ar" d="M185 55H213"/><path class="ar" d="M395 55H423"/><path class="ar" d="M605 55H633"/>
+</svg>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>Model card</h3>
+<p>Documentation of a model on the Hub: performance, intended use, limitations, training data. Gives transparency and responsible use.</p>
+<div class="tw"><table><tr><th colspan="2">nlptown/bert-base-multilingual-uncased-sentiment</th></tr>
+<tr><td>Description</td><td>BERT multilingual uncased, fine-tuned for sentiment on product reviews in 6 languages: English, Dutch, German, French, Spanish, Italian</td></tr>
+<tr><td>Intended use</td><td>Predict sentiment as <b>1 to 5 stars</b> (1 = most negative, 5 = most positive)</td></tr>
+<tr><td>Training data</td><td>Fine-tuned on multiple datasets (English, Dutch, German...)</td></tr>
+<tr><td>Try it</td><td>Inference Provider widget</td></tr></table></div>
+</div>
+<div class="card">
+<h3>How to select a model (no single solution)</h3>
+<svg class="dg" viewBox="0 0 380 330" role="img"><title>Six steps to select a Hugging Face model</title>
+<rect class="c1" x="10" y="5" width="360" height="40" rx="8"/><text class="t" x="24" y="30">1 Kind of problem: general purpose or specific</text>
+<rect class="c1" x="10" y="57" width="360" height="40" rx="8"/><text class="t" x="24" y="82">2 Task: NLP, computer vision, speech...</text>
+<rect class="c1" x="10" y="109" width="360" height="40" rx="8"/><text class="t" x="24" y="134">3 Sub-task: generation, detection, QA, translation</text>
+<rect class="c2" x="10" y="161" width="360" height="40" rx="8"/><text class="t" x="24" y="186">4 Type of language model: large, small...</text>
+<rect class="c2" x="10" y="213" width="360" height="40" rx="8"/><text class="t" x="24" y="238">5 Metrics (accuracy, F1) for that sub-task</text>
+<rect class="c3" x="10" y="265" width="360" height="52" rx="8"/><text class="t" x="24" y="287">6 Test your data on several models; use</text><text class="t" x="24" y="305">"Inference Providers" for quick assessment</text>
+<path class="ar" d="M190 45V56M190 97V108M190 149V160M190 201V212M190 253V264"/>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>Code: the high-level <code>pipeline</code> API</h3>
+<svg class="dg" viewBox="0 0 800 100" role="img"><title>pipeline takes a task and model and returns predictions</title>
+<rect class="bx" x="10" y="25" width="170" height="50" rx="10"/><text class="t" x="95" y="55" text-anchor="middle">input: "I love this movie!"</text>
+<rect class="c2" x="250" y="15" width="290" height="70" rx="10"/><text class="tb" x="395" y="40" text-anchor="middle">pipeline(task, model=...)</text><text class="ts" x="395" y="62" text-anchor="middle">loads tokenizer + pre-trained / fine-tuned model</text>
+<rect class="bx" x="610" y="25" width="180" height="50" rx="10"/><text class="t" x="700" y="55" text-anchor="middle">result (label, score)</text>
+<path class="ar" d="M180 50H248"/><path class="ar" d="M540 50H608"/>
+</svg>
+<pre><code>from transformers import pipeline
+classifier = pipeline('sentiment-analysis',
+    model='distilbert-base-uncased-finetuned-sst-2-english')
+result = classifier("I love this movie!")
+print(result)
+
+# CV: same pattern, different task + model
+image_classifier = pipeline("image-classification",
+    model="facebook/deit-base-distilled-patch16-224")
+result = image_classifier(url)   # url of an image, e.g. a pug photo</code></pre>
+<ul><li>Sentiment analysis sits under the classification task in HF. Translation example model: <code>Helsinki-NLP/opus-mt-en-hi</code> (English to Hindi); QA example: <code>distilbert-base-uncased-distilled-squad</code>. Workflow: read model card, "Use this model - Transformers", copy code. Run in Colab (T4 GPU if needed).</li></ul>
+</div>
+
+<!-- ---- NLP ---- -->
+<div class="card" id="l8-nlp">
+<h3>Basics of NLP: NLU + NLG</h3>
+<svg class="dg" viewBox="0 0 800 250" role="img"><title>Human input flows through NLU to understanding then NLG to produce text</title>
+<rect class="bx" x="5" y="85" width="130" height="70" rx="10"/><text class="tb" x="70" y="112" text-anchor="middle">Human input</text><text class="ts" x="70" y="132" text-anchor="middle">text or speech</text>
+<rect class="c1" x="175" y="10" width="270" height="225" rx="12"/><text class="tb" x="310" y="32" text-anchor="middle">NLU: understand the text</text>
+<text class="ts" x="310" y="50" text-anchor="middle">syntax, context, sentiment, semantics, intent</text>
+<rect class="bx" x="190" y="62" width="240" height="78" rx="8"/><text class="tb" x="200" y="82">Syntactic analysis</text><text class="t" x="200" y="102">lemmatization, stemming,</text><text class="t" x="200" y="120">word segmentation, POS tagging</text>
+<rect class="bx" x="190" y="150" width="240" height="70" rx="8"/><text class="tb" x="200" y="170">Semantic analysis</text><text class="t" x="200" y="190">Named Entity Recognition,</text><text class="t" x="200" y="208">word-sense disambiguation</text>
+<rect class="c3" x="495" y="85" width="120" height="70" rx="10"/><text class="tb" x="555" y="115" text-anchor="middle">Process &amp;</text><text class="tb" x="555" y="133" text-anchor="middle">action</text>
+<rect class="c2" x="655" y="10" width="140" height="225" rx="12"/><text class="tb" x="725" y="32" text-anchor="middle">NLG</text><text class="ts" x="725" y="50" text-anchor="middle">produce meaningful</text><text class="ts" x="725" y="64" text-anchor="middle">human-readable text</text>
+<text class="t" x="672" y="100">Markov chain</text><text class="t" x="672" y="124">RNN</text><text class="t" x="672" y="148">LSTM</text><text class="t" x="672" y="172">Transformers</text>
+<path class="ar" d="M135 120H173"/><path class="ar" d="M445 120H493"/><path class="ar" d="M615 120H653"/>
+</svg>
+<ul>
+<li>NLP = subfield of CS + linguistics + AI: machines understand, analyse, manipulate and interpret human language.</li>
+<li>Example inputs: typing "BITS Pilani" in Google; telling Alexa "Play me Kishore Kumar songs". Machine must grasp <b>syntax, semantics, context, intent</b>.</li>
+<li>NLU tools: Stanford CoreNLP, NLTK, spaCy (Python); Apache OpenNLP (Java, open source).</li>
+</ul>
+<h3 style="margin-top:10px">NLU pipeline <span class="chip an">Reconstructed</span></h3>
+<svg class="dg" viewBox="0 0 800 90" role="img"><title>Sample NLU pipeline reconstructed from the listed techniques</title>
+<rect class="c1" x="5" y="20" width="120" height="50" rx="8"/><text class="t" x="65" y="49" text-anchor="middle">Raw text</text>
+<rect class="c1" x="160" y="20" width="130" height="50" rx="8"/><text class="t" x="225" y="42" text-anchor="middle">Word</text><text class="t" x="225" y="58" text-anchor="middle">segmentation</text>
+<rect class="c1" x="325" y="20" width="140" height="50" rx="8"/><text class="t" x="395" y="42" text-anchor="middle">Stem / lemma,</text><text class="t" x="395" y="58" text-anchor="middle">POS tagging</text>
+<rect class="c2" x="500" y="20" width="130" height="50" rx="8"/><text class="t" x="565" y="42" text-anchor="middle">NER, word-sense</text><text class="t" x="565" y="58" text-anchor="middle">disambiguation</text>
+<rect class="c3" x="665" y="20" width="130" height="50" rx="8"/><text class="t" x="730" y="42" text-anchor="middle">Intent / meaning</text><text class="t" x="730" y="58" text-anchor="middle">for action</text>
+<path class="ar" d="M125 45H158"/><path class="ar" d="M290 45H323"/><path class="ar" d="M465 45H498"/><path class="ar" d="M630 45H663"/>
+</svg>
+<div class="prereq box"><span class="chip pre">Prerequisite recap</span> Stemming chops suffixes by rule ("studies" to "studi"); lemmatization returns the dictionary form ("studies" to "study", "better" to "good"). NER = tag "Ravi", "Pune", "TCS" as person / place / organisation. Transformers (attention-based) underpin BERT/GPT; covered earlier in the course.</div>
+</div>
+
+<div class="card">
+<h3>Applications of transformers in NLP</h3>
+<div class="grid">
+<div><span class="pill p-b">Question answering</span> answer natural-language questions automatically (Alexa, Google Mini)</div>
+<div><span class="pill p-r">Spam detection</span> filter unwanted e-mail from the inbox</div>
+<div><span class="pill p-g">Sentiment analysis</span> a.k.a. <b>opinion mining</b>: NLP + statistics assign positive / negative / neutral, detect mood (happy, sad, angry)</div>
+<div><span class="pill p-a">Machine translation</span> text or speech from one natural language to another</div>
+<div><span class="pill p-p">Text generation</span> auto-generate text from user data and context (ChatGPT)</div>
+<div><span class="pill p-b">Summarization / paraphrasing / GEC</span> Summarize Bot, Resoomer, SMMRY; Quillbot, Spinbot, Grammarly, GoParaphrase; GEC = grammatical error checker (Grammarly)</div>
+</div>
+</div>
+
+<!-- ---- CV ---- -->
+<div class="card" id="l8-cv">
+<h3>Computer Vision (CV) tasks</h3>
+<svg class="dg" viewBox="0 0 800 240" role="img"><title>Grid of computer vision tasks</title>
+<rect class="c1" x="5" y="5" width="250" height="68" rx="10"/><text class="tb" x="130" y="28" text-anchor="middle">Object detection</text><text class="ts" x="130" y="47" text-anchor="middle">locate + identify objects in image / video</text><text class="ts" x="130" y="62" text-anchor="middle">surveillance, robotics</text>
+<rect class="c2" x="275" y="5" width="250" height="68" rx="10"/><text class="tb" x="400" y="28" text-anchor="middle">Face recognition</text><text class="ts" x="400" y="47" text-anchor="middle">unlock devices, identify</text><text class="ts" x="400" y="62" text-anchor="middle">security threats</text>
+<rect class="c3" x="545" y="5" width="250" height="68" rx="10"/><text class="tb" x="670" y="28" text-anchor="middle">Feature extraction</text><text class="ts" x="670" y="47" text-anchor="middle">essential step so apps can</text><text class="ts" x="670" y="62" text-anchor="middle">recognise objects</text>
+<rect class="c4" x="5" y="87" width="250" height="68" rx="10"/><text class="tb" x="130" y="110" text-anchor="middle">Image classification</text><text class="ts" x="130" y="129" text-anchor="middle">which class does the whole</text><text class="ts" x="130" y="144" text-anchor="middle">input image belong to</text>
+<rect class="c5" x="275" y="87" width="250" height="68" rx="10"/><text class="tb" x="400" y="110" text-anchor="middle">Image restoration</text><text class="ts" x="400" y="129" text-anchor="middle">inpainting, deblurring, pixel</text><text class="ts" x="400" y="144" text-anchor="middle">interpolation, denoising</text>
+<rect class="c1" x="545" y="87" width="250" height="68" rx="10"/><text class="tb" x="670" y="110" text-anchor="middle">Object tracking</text><text class="ts" x="670" y="129" text-anchor="middle">follow one / many objects</text><text class="ts" x="670" y="144" text-anchor="middle">over a sequence of frames</text>
+<rect class="c2" x="5" y="169" width="390" height="64" rx="10"/><text class="tb" x="200" y="192" text-anchor="middle">Scene reconstruction</text><text class="ts" x="200" y="211" text-anchor="middle">build a 3D digital version from pictures / scans</text><text class="ts" x="200" y="225" text-anchor="middle">(e.g. 3D model of a historic building from old photos)</text>
+<rect class="c3" x="405" y="169" width="390" height="64" rx="10"/><text class="tb" x="600" y="192" text-anchor="middle">Colorization</text><text class="ts" x="600" y="211" text-anchor="middle">add realistic colours to black-and-white pictures</text>
+</svg>
+<ul><li>Code pattern is identical to NLP: <code>pipeline("image-classification", model="facebook/deit-base-distilled-patch16-224")</code>; pass an image URL; print the result.</li></ul>
+</div>
+
+<!-- ---- ASR ---- -->
+<div class="card" id="l8-asr">
+<h3>Automatic Speech Recognition (ASR)</h3>
+<svg class="dg" viewBox="0 0 800 140" role="img"><title>ASR pipeline: audio, feature extraction, acoustic model, language model, decoding, text</title>
+<rect class="bx" x="5" y="40" width="100" height="56" rx="10"/><text class="tb" x="55" y="73" text-anchor="middle">Audio</text>
+<rect class="c1" x="140" y="30" width="140" height="76" rx="10"/><text class="tb" x="210" y="54" text-anchor="middle">Feature extraction</text><text class="ts" x="210" y="72" text-anchor="middle">phonemes, tone,</text><text class="ts" x="210" y="86" text-anchor="middle">pitch, frequency</text>
+<rect class="c2" x="305" y="30" width="140" height="76" rx="10"/><text class="tb" x="375" y="54" text-anchor="middle">Acoustic model</text><text class="ts" x="375" y="72" text-anchor="middle">sound patterns,</text><text class="ts" x="375" y="86" text-anchor="middle">phonetic elements</text>
+<rect class="c3" x="470" y="30" width="140" height="76" rx="10"/><text class="tb" x="540" y="54" text-anchor="middle">Language model</text><text class="ts" x="540" y="72" text-anchor="middle">grammar, context,</text><text class="ts" x="540" y="86" text-anchor="middle">vocabulary</text>
+<rect class="c5" x="635" y="30" width="95" height="76" rx="10"/><text class="tb" x="682" y="64" text-anchor="middle">Decoding</text><text class="ts" x="682" y="82" text-anchor="middle">best text</text>
+<rect class="bx" x="745" y="40" width="50" height="56" rx="10"/><text class="tb" x="770" y="73" text-anchor="middle">Text</text>
+<path class="ar" d="M105 68H138"/><path class="ar" d="M280 68H303"/><path class="ar" d="M445 68H468"/><path class="ar" d="M610 68H633"/><path class="ar" d="M730 68H743"/>
+<text class="ts" x="5" y="130">ASR converts spoken language to text, in real time or from recordings. Modern ASR uses deep learning to handle accents, noise, speaking speed.</text>
+</svg>
+<ul><li>Used in virtual assistants (Siri, Google Assistant, Alexa), transcription services, call centres.</li>
+<li><b>Case study (slide title only):</b> Sophia robot by Hanson Robotics, an example of AI APIs (language, vision, speech) combined in one application.</li></ul>
+</div>
+
+<!-- ---- Review ---- -->
+<div id="l8-rev">
+<div class="box remember"><h3>Remember (L8)</h3>
+<ul>
+<li><b>Gen 3 = transfer learning / transformers: use APIs, pay-per-use, no training.</b> Kaggle = Gen 1/2 datasets; Hugging Face = Gen 3 models + datasets.</li>
+<li><b>Task defines the goal, Model performs it, Dataset trains/evaluates it.</b></li>
+<li>HF workflow: Task, Model, (Dataset), Train or Infer. Model selection: no single solution, 6 steps.</li>
+<li>NLU = understand (syntax, semantics, intent); NLG = produce text (Markov, RNN, LSTM, Transformers).</li>
+<li>ASR = feature extraction, acoustic modelling, language modelling, decoding.</li>
+<li>Mnemonic for ASR: <b>F-A-L-D</b> (Features, Acoustic, Language, Decode).</li>
+</ul></div>
+
+<div class="card plain"><h3>Compare (L8)</h3>
+<div class="tw"><table><tr><th>Kaggle</th><th>Hugging Face</th></tr>
+<tr><td>Dataset store for Gen 1 ML and Gen 2 DL</td><td>Dataset <i>and model</i> store for Gen 3 transformers; Git-based hub</td></tr></table></div>
+<div class="tw"><table><tr><th></th><th>Gen 1 basic ML</th><th>Gen 2 deep learning</th><th>Gen 3 transfer / transformers</th></tr>
+<tr><td>Developer effort</td><td>Labelled data, train, measure</td><td>Re-train with DL algos, measure</td><td>Call APIs, pay-per-use</td></tr>
+<tr><td>Training needed?</td><td>Yes</td><td>Yes</td><td>No (or light fine-tuning)</td></tr></table></div>
+<div class="tw"><table><tr><th></th><th>NLU</th><th>NLG</th></tr>
+<tr><td>Goal</td><td>Understand text: syntax, context, sentiment, semantics, intent</td><td>Produce meaningful human-readable text</td></tr>
+<tr><td>Techniques / models</td><td>Lemmatization, stemming, segmentation, POS tagging; NER, word-sense disambiguation</td><td>Markov chain, RNN, LSTM, Transformers</td></tr></table></div>
+<div class="tw"><table><tr><th>CV task</th><th>Looks at</th><th>Output</th></tr>
+<tr><td>Image classification</td><td>one image</td><td>class of the whole image</td></tr>
+<tr><td>Object detection</td><td>one image / video</td><td>where and what each object is</td></tr>
+<tr><td>Object tracking</td><td>sequence of frames</td><td>movement of specific objects</td></tr>
+<tr><td>Scene reconstruction</td><td>pictures / scans</td><td>3D digital model</td></tr></table></div>
+</div>
+
+<div class="box example"><span class="chip ex">Example</span><b>Choosing a model for support-email triage</b>
+<ol><li>Kind of problem: specific (not a general chatbot). 2 Task: NLP. 3 Sub-task: text classification (spam / not spam).</li>
+<li>Pick a small model such as a DistilBERT fine-tuned classifier; compare accuracy / F1 on the model cards.</li>
+<li>Run 100 of your own emails through 2-3 candidates via Inference Providers; keep the best.</li></ol>
+<p><b>Sentiment call:</b> <code>classifier("I love this movie!")</code> returns a list with a label (POSITIVE / NEGATIVE) and a confidence score between 0 and 1; the nlptown model instead returns 1-5 stars.</p></div>
+
+<div class="box traps"><h3>Exam traps (L8)</h3>
+<ul>
+<li>HF APIs are for <b>inference</b> (no training from scratch); fine-tuning is the optional training path.</li>
+<li>Azure AI services need <b>no data and no training</b> from you; they are consumed over REST, SDKs are optional extras.</li>
+<li>Do not confuse Kaggle (datasets, Gen 1/2) with HF (models + datasets, Gen 3).</li>
+<li>Object detection (what + where) is not image classification (one label); tracking needs multiple frames.</li>
+<li>Model selection has <b>no single answer</b>: say "depends on task, sub-task, size, metrics, and test on your data".</li>
+<li>Fine-tuning builds on pre-training; it keeps general knowledge and is cheaper than training from scratch.</li>
+</ul></div>
+
+<h3>Self-test (L8)</h3>
+<details><summary>Q1 (2 marks). Define cognitive services and name three service types.</summary><div class="qa">Cloud-hosted AI APIs/tools (Azure, AWS, Google Cloud) giving ready-to-use, scalable pre-trained models for human-like abilities, consumed over HTTP REST (SDKs available) with no ML expertise. Types: Language, Speech, Computer Vision, Decision, Azure OpenAI.</div></details>
+<details><summary>Q2 (2 marks). How do task, model and dataset relate in Hugging Face?</summary><div class="qa">Task = what to achieve; model = pre-trained or fine-tuned algorithm that performs it; dataset = data used to train/fine-tune or evaluate the model.</div></details>
+<details><summary>Q3 (2 marks). Difference between pre-trained and fine-tuned models?</summary><div class="qa">Pre-trained: general base trained on large data, costly. Fine-tuned: adapted from it with a small domain dataset for a specific task; cheaper, often better on that task, enables transfer learning.</div></details>
+<details><summary>Q4 (scenario). You must add speech-to-text and image labelling to an app with no ML team. What do you do?</summary><div class="qa">Gen 3 approach: pick HF (or cloud) pre-trained models by task; for speech use an ASR model, for images an image-classification model via <code>pipeline()</code>; check model cards and metrics, test on your own samples with Inference Providers, pay per use, no training.</div></details>
+<details><summary>Q5 (2 marks). List the four key steps in ASR.</summary><div class="qa">Feature extraction (phonemes, tone, pitch, frequency), acoustic modelling, language modelling (grammar, context, vocabulary), decoding to the most likely text.</div></details>
+<details><summary>Q6 (2 marks). What is sentiment analysis and where does it fall in HF?</summary><div class="qa">Opinion mining: NLP + statistics label text positive / negative / neutral and detect mood. In HF it is a text-classification task, e.g. <code>pipeline('sentiment-analysis', model='distilbert-base-uncased-finetuned-sst-2-english')</code>.</div></details>
+</div>
+</section>
+
+<!-- ============================== LECTURE 9 ============================== -->
+<section class="lec s9" id="l9">
+<h2><span class="badge">Lecture 9</span>Language Models: LLMs, SLMs, hyperparameters, LLMOps</h2>
+<div class="banner">Big idea: language models learn language from huge text; "large" means billions of parameters, and you steer their output with tokens and sampling hyperparameters while LLMOps keeps them running in production.</div>
+
+<div class="card">
+<h3>Map of Lecture 9</h3>
+<svg class="dg" viewBox="0 0 800 220" role="img"><title>Map of Lecture 9 topics</title>
+<rect class="c2" x="290" y="8" width="220" height="44" rx="10"/><text class="tb" x="400" y="35" text-anchor="middle">Language Models (NLU + NLG)</text>
+<rect class="c1" x="40" y="90" width="200" height="60" rx="10"/><text class="tb" x="140" y="114" text-anchor="middle">LLM</text><text class="ts" x="140" y="133" text-anchor="middle">parameters, data, tokens, examples</text>
+<rect class="c3" x="300" y="90" width="200" height="60" rx="10"/><text class="tb" x="400" y="114" text-anchor="middle">SLM</text><text class="ts" x="400" y="133" text-anchor="middle">small, task-specific, efficient</text>
+<rect class="c5" x="560" y="90" width="200" height="60" rx="10"/><text class="tb" x="660" y="114" text-anchor="middle">LLMOps / SLMOps</text><text class="ts" x="660" y="133" text-anchor="middle">run models in production</text>
+<path class="ln" d="M400 52V70H140V90M400 70V90M400 70H660V90"/>
+<rect class="bx" x="40" y="170" width="200" height="40" rx="8"/><text class="t" x="140" y="195" text-anchor="middle">Tokens, cost, context limit</text>
+<rect class="bx" x="300" y="170" width="200" height="40" rx="8"/><text class="t" x="400" y="195" text-anchor="middle">temperature, top_p, max_tokens, stream</text>
+<path class="ar" d="M140 150V170"/><path class="ar" d="M400 150V170"/>
+</svg>
+</div>
+
+<div class="card" id="l9-lm">
+<h3>Language models and LLMs</h3>
+<svg class="dg" viewBox="0 0 800 150" role="img"><title>Large text corpus trains an LLM that performs many language tasks</title>
+<rect class="c1" x="5" y="30" width="190" height="90" rx="12"/><text class="tb" x="100" y="55" text-anchor="middle">Very large text data</text><text class="ts" x="100" y="75" text-anchor="middle">books, articles, web pages</text><text class="ts" x="100" y="91" text-anchor="middle">(e.g. Common Crawl)</text>
+<rect class="c2" x="250" y="30" width="190" height="90" rx="12"/><text class="tb" x="345" y="55" text-anchor="middle">LLM (deep learning)</text><text class="ts" x="345" y="75" text-anchor="middle">learns patterns, syntax,</text><text class="ts" x="345" y="91" text-anchor="middle">semantics, context</text>
+<rect class="c3" x="500" y="5" width="290" height="140" rx="12"/><text class="tb" x="645" y="28" text-anchor="middle">Can recognise / do</text>
+<text class="t" x="525" y="55">recognise, extract, summarise</text><text class="t" x="525" y="77">predict and generate text</text><text class="t" x="525" y="99">translation, question answering</text><text class="t" x="525" y="121">text completion</text>
+<path class="ar" d="M195 75H248"/><path class="ar" d="M440 75H498"/>
+</svg>
+<ul><li>Language model = AI model that understands <b>and</b> generates human language (includes NLU and NLG components).</li>
+<li>LLM output is grammatically correct and semantically relevant because it models the context and meaning of text.</li></ul>
+<div style="margin-top:6px"><b>Popular LLMs:</b>
+<span class="pill p-b">GPT-4 (OpenAI)</span><span class="pill p-b">LLaMA 3 (Meta)</span><span class="pill p-b">Claude 3 (Anthropic)</span><span class="pill p-b">Mistral 7B</span><span class="pill p-b">PaLM 2 (Google, mainly text)</span><span class="pill p-g">Gemini (Google, multimodal)</span><span class="pill p-b">Grok (xAI)</span><span class="pill p-b">ERNIE 4.0 (Baidu)</span><span class="pill p-b">Falcon (TII)</span><span class="pill p-b">DeepSeek R1</span></div>
+</div>
+
+<div class="card" id="l9-tok">
+<h3>Parameters, training data, tokens</h3>
+<div class="grid">
+<div>
+<svg class="dg" viewBox="0 0 400 230" role="img"><title>Parameter scale from thousands to billions, log scale sketch</title>
+<line class="ln" x1="30" y1="180" x2="385" y2="180"/>
+<rect class="c3" x="40" y="145" width="60" height="35" rx="3"/><text class="ts" x="70" y="198" text-anchor="middle">SLM</text><text class="ts" x="70" y="212" text-anchor="middle">thousands to</text><text class="ts" x="70" y="224" text-anchor="middle">few millions</text>
+<rect class="c1" x="170" y="80" width="60" height="100" rx="3"/><text class="ts" x="200" y="198" text-anchor="middle">LLM</text><text class="ts" x="200" y="212" text-anchor="middle">billions</text>
+<rect class="c1" x="300" y="20" width="60" height="160" rx="3"/><text class="ts" x="330" y="198" text-anchor="middle">LLM (top)</text><text class="ts" x="330" y="212" text-anchor="middle">trillions</text>
+<text class="ts" x="35" y="12">number of parameters (not to scale)</text>
+<text class="ts" x="150" y="72">GPT-3: 175 B</text>
+</svg>
+</div>
+<div>
+<ul>
+<li><b>Parameters</b> = variables in the neural network learned from data; adjusted in training to minimise prediction error; capture relations between words, phrases, concepts.</li>
+<li>GPT-3 has <b>175 billion</b> parameters: understands subtle relationships and gives detailed, context-relevant answers.</li>
+<li><b>Common Crawl</b> (web corpus): 250 B+ pages over 17 years, free and open since 2007, cited in 10,000+ papers, 3-5 B new pages per month.</li>
+</ul>
+</div>
+</div>
+<h3>Tokens and cost</h3>
+<svg class="dg" viewBox="0 0 800 130" role="img"><title>Tokenization and context window used by input plus output</title>
+<text class="tb" x="5" y="20">"unbelievable"</text>
+<rect class="c5" x="140" y="3" width="50" height="26" rx="5"/><text class="t" x="165" y="21" text-anchor="middle">un</text>
+<rect class="c5" x="195" y="3" width="70" height="26" rx="5"/><text class="t" x="230" y="21" text-anchor="middle">believ</text>
+<rect class="c5" x="270" y="3" width="60" height="26" rx="5"/><text class="t" x="300" y="21" text-anchor="middle">able</text>
+<text class="ts" x="345" y="21">sub-word tokenization (GPT, BERT)</text>
+<text class="tb" x="5" y="64">Context limit, e.g. 4,096 tokens per request</text>
+<rect class="c1" x="5" y="76" width="350" height="34" rx="5"/><text class="t" x="180" y="98" text-anchor="middle">input tokens (prompt)</text>
+<rect class="c2" x="355" y="76" width="200" height="34" rx="5"/><text class="t" x="455" y="98" text-anchor="middle">output tokens (response)</text>
+<rect class="bx dash" x="555" y="76" width="235" height="34" rx="5"/><text class="ts" x="672" y="98" text-anchor="middle">unused budget</text>
+<text class="ts" x="5" y="126">input + output must fit in the limit</text>
+</svg>
+<ul>
+<li><b>Token</b> = smallest unit of text the model processes: a word or a part of a word. Tokenization strategy decides how much input fits and the compute cost.</li>
+<li>Slide example: prompt "What is the capital of India?" (6) + response "Capital of India is New Delhi" (6) = <b>12 tokens</b> (counting one word as one token).</li>
+</ul>
+</div>
+
+<div class="card" id="l9-slm">
+<h3>Small Language Models (SLMs)</h3>
+<svg class="dg" viewBox="0 0 800 210" role="img"><title>LLM versus SLM comparison panels</title>
+<rect class="c1" x="5" y="5" width="385" height="200" rx="12"/><text class="tb" x="197" y="30" text-anchor="middle">LLM</text>
+<text class="t" x="25" y="58">Billions / trillions of parameters</text><text class="t" x="25" y="82">Huge computational power</text><text class="t" x="25" y="106">General purpose: NLP, CV, ... all tasks</text><text class="t" x="25" y="130">e.g. GPT-4, LLaMA 3, Claude 3, Gemini</text>
+<rect class="c3" x="410" y="5" width="385" height="200" rx="12"/><text class="tb" x="602" y="30" text-anchor="middle">SLM</text>
+<text class="t" x="430" y="58">Thousands to a few million parameters (slide)</text><text class="t" x="430" y="82">Low compute: CPU / hardware constrained</text><text class="t" x="430" y="106">Specific tasks: text gen, translation, ...</text><text class="t" x="430" y="130">e.g. DistilBERT, TinyBERT, Phi-3.5-mini</text>
+<text class="ts" x="430" y="165">Accessible to orgs / researchers lacking resources</text>
+</svg>
+<div class="tw"><table><tr><th>Popular SLM</th><th>Note (from slide)</th></tr>
+<tr><td>DistilBERT</td><td>Based on Google's BERT LLM; fine-tuned for text classification and Q&amp;A</td></tr>
+<tr><td>TinyBERT</td><td>Even smaller than DistilBERT; sentiment analysis, Q&amp;A, summarization</td></tr>
+<tr><td>GPT-NeoX-20B Lite, TinyGPT</td><td>Listed as SLMs</td></tr>
+<tr><td>Phi-3.5-mini-instruct (Microsoft)</td><td>Fine-tuned for summarization, Q&amp;A, dialog / chatbots, text generation, classification, code questions</td></tr>
+<tr><td>Phi-4-multimodal-instruct (Microsoft)</td><td>5.6 billion parameters</td></tr></table></div>
+<ul><li>Trying Phi-3.5-mini: create a free HF login, then token at huggingface.co/settings/tokens ("Create New Token"), then chat with <code>microsoft/Phi-3.5-mini-instruct</code> in the HF chat interface.</li></ul>
+</div>
+
+<div class="card" id="l9-hyp">
+<h3>Generation hyperparameters</h3>
+<div class="tw"><table><tr><th>Parameter</th><th>Effect</th><th>Slide values</th></tr>
+<tr><td><code>stream=True</code></td><td>Send tokens progressively instead of waiting for full output; good for real-time chat</td><td>True</td></tr>
+<tr><td><code>temperature</code></td><td>Randomness / creativity. Near 0 = deterministic, likely words; higher = more diverse</td><td>0.5 balanced; 0.2-0.3 for factual QA; 0.8 for creative text (poem)</td></tr>
+<tr><td><code>max_tokens</code></td><td>Upper limit on generated tokens (words, subwords, punctuation)</td><td>1024</td></tr>
+<tr><td><code>top_p</code></td><td>Nucleus sampling: choose from the smallest set of tokens whose cumulative probability reaches p. Lower = safer; higher = more diverse</td><td>0.7</td></tr></table></div>
+<div class="grid">
+<div>
+<h3>temperature <span class="chip an">Sketch</span></h3>
+<svg class="dg" viewBox="0 0 400 150" role="img"><title>Low temperature gives a peaked distribution, high temperature gives a flat one</title>
+<text class="tb" x="10" y="16">low (0.2): peaked</text>
+<rect class="c1" x="20" y="30" width="22" height="90" rx="2"/><rect class="c1" x="48" y="95" width="22" height="25" rx="2"/><rect class="c1" x="76" y="108" width="22" height="12" rx="2"/><rect class="c1" x="104" y="113" width="22" height="7" rx="2"/>
+<text class="tb" x="215" y="16">high (0.8+): flatter</text>
+<rect class="c3" x="220" y="62" width="22" height="58" rx="2"/><rect class="c3" x="248" y="72" width="22" height="48" rx="2"/><rect class="c3" x="276" y="80" width="22" height="40" rx="2"/><rect class="c3" x="304" y="88" width="22" height="32" rx="2"/>
+<line class="ln" x1="10" y1="120" x2="390" y2="120"/>
+<text class="ts" x="10" y="140">same next-word options, different spread</text>
+</svg>
+</div>
+<div>
+<h3>top_p = 0.7 <span class="chip ex">Example</span></h3>
+<svg class="dg" viewBox="0 0 400 170" role="img"><title>Nucleus sampling keeps tokens until cumulative probability reaches 0.7</title>
+<rect class="c2" x="20" y="30" width="40" height="80" rx="2"/><text class="ts" x="40" y="126" text-anchor="middle">A .40</text>
+<rect class="c2" x="70" y="70" width="40" height="40" rx="2"/><text class="ts" x="90" y="126" text-anchor="middle">B .20</text>
+<rect class="c2" x="120" y="80" width="40" height="30" rx="2"/><text class="ts" x="140" y="126" text-anchor="middle">C .15</text>
+<rect class="bx" x="170" y="90" width="40" height="20" rx="2"/><text class="ts" x="190" y="126" text-anchor="middle">D .10</text>
+<rect class="bx" x="220" y="90" width="40" height="20" rx="2"/><text class="ts" x="240" y="126" text-anchor="middle">E .10</text>
+<rect class="bx" x="270" y="100" width="40" height="10" rx="2"/><text class="ts" x="290" y="126" text-anchor="middle">F .05</text>
+<path class="ln dash" d="M164 20V112"/>
+<text class="t" x="30" y="18">kept: .40+.20+.15 = .75 &#8805; .70</text>
+<text class="ts" x="170" y="148">dropped (illustrative probabilities)</text>
+</svg>
+</div>
+</div>
+<p><b>Slide demo:</b> prompt "Once upon a time, there was a dragon who loved to..." With top_p = 1.0 (no filtering) outputs vary widely ("...bake cookies and share them with villagers"); with top_p = 0.7 outputs stay likely and coherent ("...guard its treasure").</p>
+</div>
+
+<div class="card" id="l9-ops">
+<h3>LLMOps / SLMOps</h3>
+<p><b>Definition (slide):</b> practices, techniques and tools for the operational management of large language models in production environments (Databricks glossary).</p>
+<svg class="dg" viewBox="0 0 800 210" role="img"><title>Reconstructed LLMOps lifecycle loop</title>
+<rect class="c1" x="5" y="30" width="140" height="64" rx="10"/><text class="tb" x="75" y="56" text-anchor="middle">Data &amp; model</text><text class="ts" x="75" y="74" text-anchor="middle">choose base LLM / SLM</text>
+<rect class="c2" x="170" y="30" width="140" height="64" rx="10"/><text class="tb" x="240" y="56" text-anchor="middle">Adapt</text><text class="ts" x="240" y="74" text-anchor="middle">prompt, RAG, fine-tune</text>
+<rect class="c3" x="335" y="30" width="140" height="64" rx="10"/><text class="tb" x="405" y="56" text-anchor="middle">Evaluate</text><text class="ts" x="405" y="74" text-anchor="middle">quality, safety, cost</text>
+<rect class="c5" x="500" y="30" width="140" height="64" rx="10"/><text class="tb" x="570" y="56" text-anchor="middle">Deploy</text><text class="ts" x="570" y="74" text-anchor="middle">API endpoint, versions</text>
+<rect class="c4" x="665" y="30" width="130" height="64" rx="10"/><text class="tb" x="730" y="56" text-anchor="middle">Monitor</text><text class="ts" x="730" y="74" text-anchor="middle">latency, errors, tokens</text>
+<path class="ar" d="M145 62H168"/><path class="ar" d="M310 62H333"/><path class="ar" d="M475 62H498"/><path class="ar" d="M640 62H663"/>
+<path class="ar dash" d="M730 94V160H75V96"/>
+<text class="ts" x="260" y="154">feedback loop: monitoring results trigger new data, tuning and redeploys</text>
+</svg>
+<div class="prereq box"><span class="chip pre">Prerequisite recap</span> The deck's LLMOps slides are figures only (Databricks diagram, not in the text), so this loop is reconstructed. LLMOps extends <b>MLOps / DataOps</b> (CS04): CI/CD, versioning, monitoring and governance, applied to prompts, big models and token costs. Lecture 10 slide 20 lists the runtime signals to log: latency, errors, token usage, cost.</div>
+</div>
+
+<div id="l9-rev">
+<div class="box remember"><h3>Remember (L9)</h3>
+<ul>
+<li>LLM = deep-learning model trained on very large text; does recognise / extract / summarise / predict / generate.</li>
+<li>Parameters = learned weights; <b>GPT-3 = 175 B</b>. SLM = thousands to a few million (slide) and task-specific; LLM = general purpose.</li>
+<li>Token = smallest text unit (often sub-word). <b>Context limit counts input + output</b> (4,096 example). More tokens = more compute = more cost.</li>
+<li>Low temperature = factual / deterministic; high = creative. top_p = nucleus cut-off by cumulative probability. max_tokens = output cap. stream = progressive output.</li>
+<li>LLMOps = operations of LLMs in production.</li>
+</ul></div>
+
+<div class="card plain"><h3>Compare (L9)</h3>
+<div class="tw"><table><tr><th></th><th>LLM</th><th>SLM</th></tr>
+<tr><td>Parameters</td><td>Billions to trillions</td><td>Thousands to a few million (as per slide)</td></tr>
+<tr><td>Compute</td><td>Huge</td><td>Low; fits CPU / constrained hardware</td></tr>
+<tr><td>Scope</td><td>General purpose (NLP, CV...)</td><td>Specific tasks (text generation, translation...)</td></tr>
+<tr><td>Examples</td><td>GPT-4, LLaMA 3, Claude 3, Gemini, Mistral 7B</td><td>DistilBERT, TinyBERT, Phi-3.5-mini-instruct</td></tr></table></div>
+<div class="tw"><table><tr><th></th><th>temperature</th><th>top_p</th></tr>
+<tr><td>Mechanism</td><td>Scales randomness of the whole distribution</td><td>Cuts the candidate pool to a cumulative-probability nucleus</td></tr>
+<tr><td>Low value</td><td>Deterministic, likely words</td><td>Only highly likely words</td></tr>
+<tr><td>High value</td><td>More diverse / creative</td><td>Larger pool of choices</td></tr></table></div>
+</div>
+
+<div class="box example"><span class="chip ex">Example</span><b>Token budget and cost</b>
+<ul>
+<li>Slide case: 6 + 6 = 12 tokens used of a 4,096 limit, so up to 4,084 tokens remain for a longer prompt / reply.</li>
+<li>Illustrative price (assumed, not from the slides): $1 per 1 million tokens. A 2,000-token prompt + 1,000-token answer = 3,000 tokens = $0.003; 10,000 such calls = $30.</li>
+<li>Setting <code>max_tokens=1024</code> caps each answer at 1,024 tokens, so worst-case output cost per call is bounded.</li>
+</ul>
+<b>Choosing settings:</b> FAQ bot over company policy: temperature 0.2-0.3 (factual). Poem generator: temperature 0.8, top_p near 1.</div>
+
+<div class="box traps"><h3>Exam traps (L9)</h3>
+<ul>
+<li>Context limit includes <b>both</b> prompt and response tokens, not just the input.</li>
+<li>Tokens are not always words: sub-word splits like "un" + "believ" + "able".</li>
+<li>The deck defines SLMs as thousands to a few million parameters, yet Phi-4-multimodal-instruct is quoted at 5.6 B: "small" is relative to LLMs; state the slide's definition and note the example.</li>
+<li>Higher temperature does not mean more accurate; use low temperature for factual Q&amp;A.</li>
+<li>top_p is not a probability threshold for single tokens: it is a cumulative cut-off.</li>
+<li>PaLM 2 = primarily text; Gemini = multimodal.</li>
+</ul></div>
+
+<h3>Self-test (L9)</h3>
+<details><summary>Q1 (2 marks). What are model parameters and why do they matter?</summary><div class="qa">Learned variables of the neural network, tuned in training to minimise prediction error; they encode relations between words and concepts. GPT-3's 175 B parameters let it produce detailed, context-relevant responses.</div></details>
+<details><summary>Q2 (2 marks). What is a token? Why does it affect cost?</summary><div class="qa">Smallest text unit processed (word or sub-word). Tokenization decides how much input fits in the limit (e.g. 4,096, input + output) and drives compute and billing.</div></details>
+<details><summary>Q3 (2 marks). Give two differences between LLMs and SLMs.</summary><div class="qa">LLMs: billions-trillions of parameters, huge compute, general purpose. SLMs: far fewer parameters, low compute / run on constrained hardware, specific tasks.</div></details>
+<details><summary>Q4 (scenario). A chatbot answers from a policy document, and a second tool writes poems. Choose temperature for each and justify.</summary><div class="qa">Policy bot: 0.2-0.3, factual, stay close to the corpus. Poem tool: about 0.8, to allow creativity beyond known sentences.</div></details>
+<details><summary>Q5 (2 marks). Explain top_p = 0.7.</summary><div class="qa">Nucleus sampling: the model samples only from the smallest set of most-likely tokens whose cumulative probability reaches 0.7. Lower p = coherent but narrow; higher p = more diverse.</div></details>
+<details><summary>Q6 (2 marks). Define LLMOps and name signals worth monitoring.</summary><div class="qa">Practices, techniques and tools to manage LLMs operationally in production. Monitor latency, errors, token usage and cost (L10 architecture slide).</div></details>
+</div>
+</section>
+
+<!-- ============================== LECTURE 10 ============================== -->
+<section class="lec s10" id="l10">
+<h2><span class="badge">Lecture 10</span>OpenAI API, Fine-tuning vs RAG, Rivet</h2>
+<div class="banner">Big idea: wrap model APIs in a secure cloud-native backend, then pick prompting, RAG, or fine-tuning based on the actual problem (facts that change = RAG; style / task behaviour = fine-tune).</div>
+
+<div class="card">
+<h3>Map of Lecture 10</h3>
+<svg class="dg" viewBox="0 0 800 250" role="img"><title>Map of Lecture 10 topics</title>
+<rect class="c3" x="290" y="8" width="220" height="44" rx="10"/><text class="tb" x="400" y="35" text-anchor="middle">Language Models in apps</text>
+<rect class="c1" x="10" y="90" width="170" height="56" rx="10"/><text class="tb" x="95" y="114" text-anchor="middle">OpenAI APIs (5)</text><text class="ts" x="95" y="132" text-anchor="middle">chat, embed, DALL-E, ...</text>
+<rect class="c2" x="200" y="90" width="170" height="56" rx="10"/><text class="tb" x="285" y="114" text-anchor="middle">Architecture + security</text><text class="ts" x="285" y="132" text-anchor="middle">keys, server-side, logging</text>
+<rect class="c5" x="390" y="90" width="170" height="56" rx="10"/><text class="tb" x="475" y="114" text-anchor="middle">Prompt / RAG / FT</text><text class="ts" x="475" y="132" text-anchor="middle">3 ways to adapt an LLM</text>
+<rect class="c4" x="580" y="90" width="210" height="56" rx="10"/><text class="tb" x="685" y="114" text-anchor="middle">Rivet</text><text class="ts" x="685" y="132" text-anchor="middle">visual prompt-graph design</text>
+<path class="ln" d="M400 52V72H95V90M400 72H285V90M400 72H475V90M400 72H685V90"/>
+<rect class="bx" x="390" y="180" width="170" height="52" rx="8"/><text class="t" x="475" y="203" text-anchor="middle">Mini project:</text><text class="t" x="475" y="221" text-anchor="middle">document Q&amp;A assistant</text>
+<path class="ar" d="M475 146V180"/>
+<rect class="bx" x="10" y="180" width="170" height="52" rx="8"/><text class="t" x="95" y="203" text-anchor="middle">Image + speech use cases</text><text class="t" x="95" y="221" text-anchor="middle">(DALL-E, Whisper)</text>
+<path class="ar" d="M95 146V180"/>
+</svg>
+</div>
+
+<div class="card" id="l10-api">
+<h3>OpenAI API: five API types</h3>
+<svg class="dg" viewBox="0 0 800 270" role="img"><title>The five OpenAI APIs with input and output</title>
+<rect class="bx" x="5" y="105" width="110" height="60" rx="10"/><text class="tb" x="60" y="132" text-anchor="middle">Your app</text><text class="ts" x="60" y="150" text-anchor="middle">API key</text>
+<rect class="c1" x="170" y="5" width="620" height="44" rx="8"/><text class="tb" x="182" y="24">1 Chat / Completion</text><text class="ts" x="182" y="40">chatbots, support bots, assistants; multi-turn, remembers context in a session; gpt-3.5-turbo, gpt-4, gpt-4o-mini</text>
+<rect class="c2" x="170" y="57" width="620" height="44" rx="8"/><text class="tb" x="182" y="76">2 Embedding</text><text class="ts" x="182" y="92">text to high-dimensional vectors: similarity, classification, clustering, retrieval, recommendations</text>
+<rect class="c3" x="170" y="109" width="620" height="44" rx="8"/><text class="tb" x="182" y="128">3 DALL-E</text><text class="ts" x="182" y="144">text description to image: creative content, advertising, prototyping</text>
+<rect class="c5" x="170" y="161" width="620" height="44" rx="8"/><text class="tb" x="182" y="180">4 Whisper</text><text class="ts" x="182" y="196">speech to text, multi-language, highly accurate for clear audio</text>
+<rect class="c4" x="170" y="213" width="620" height="44" rx="8"/><text class="tb" x="182" y="232">5 Fine-tuning</text><text class="ts" x="182" y="248">custom dataset trains a model (e.g. gpt-4o-mini) for specialised tasks</text>
+<path class="ln" d="M115 135H142V27H168M142 79H168M142 131H168M142 183H168M142 135V235H168"/>
+</svg>
+<p><b>Getting started:</b> create an access token at platform.openai.com (Dashboard - API Keys); check consumption under Dashboard - Usage.</p>
+<pre><code>pip install openai
+import openai
+openai.api_key = "your_api_key"   # slide base code; see security slide: do NOT hard-code in real apps</code></pre>
+<p>Used from Google Colab or VS Code.</p>
+<div class="prereq box"><span class="chip pre">Prerequisite recap</span> These are REST APIs (CS01-02): an HTTPS request with JSON body and an <code>Authorization: Bearer &lt;key&gt;</code> header returns JSON. The <code>openai</code> package is the SDK wrapping that call.</div>
+</div>
+
+<div class="card" id="l10-arch">
+<h3>API-driven application architecture and security</h3>
+<svg class="dg" viewBox="0 0 800 250" role="img"><title>Client calls backend which validates, authenticates, calls model API, checks output and logs metrics</title>
+<rect class="bx" x="5" y="80" width="120" height="60" rx="10"/><text class="tb" x="65" y="107" text-anchor="middle">Client</text><text class="ts" x="65" y="125" text-anchor="middle">browser / app</text>
+<rect class="c2" x="170" y="40" width="300" height="140" rx="12"/><text class="tb" x="320" y="62" text-anchor="middle">Cloud-native backend endpoint</text>
+<rect class="bx" x="185" y="72" width="130" height="34" rx="6"/><text class="t" x="250" y="94" text-anchor="middle">validate input</text>
+<rect class="bx" x="325" y="72" width="130" height="34" rx="6"/><text class="t" x="390" y="94" text-anchor="middle">authenticate user</text>
+<rect class="bx" x="185" y="116" width="130" height="50" rx="6"/><text class="t" x="250" y="136" text-anchor="middle">call model API</text><text class="ts" x="250" y="152" text-anchor="middle">key held here</text>
+<rect class="bx" x="325" y="116" width="130" height="50" rx="6"/><text class="t" x="390" y="136" text-anchor="middle">check + format</text><text class="ts" x="390" y="152" text-anchor="middle">model response</text>
+<rect class="c1" x="540" y="80" width="130" height="60" rx="10"/><text class="tb" x="605" y="107" text-anchor="middle">Model API</text><text class="ts" x="605" y="125" text-anchor="middle">LLM provider</text>
+<rect class="c3" x="170" y="200" width="300" height="40" rx="8"/><text class="t" x="320" y="225" text-anchor="middle">log latency, errors, token usage, cost</text>
+<path class="ar" d="M125 110H168"/><path class="ar" d="M470 100H538"/><path class="ar dash" d="M538 125H472"/><path class="ar dash" d="M170 150H127"/><path class="ln dash" d="M320 180V200"/>
+<text class="ts" x="680" y="100">never log sensitive data</text>
+</svg>
+<div class="grid">
+<div><h3>Authentication and security</h3><ul>
+<li>Keys in <b>environment variables or a secret manager</b>, never hard-coded.</li>
+<li>Calls on the <b>server</b>, not in browser code.</li>
+<li>Least privilege, key rotation, usage limits.</li>
+<li>Strip personal / confidential data unless needed and permitted.</li></ul></div>
+<div><h3>Operational checklist</h3><ul>
+<li>Validate input, authenticate, call, check output, format, return.</li>
+<li>Log latency, errors, tokens, cost without exposing sensitive data.</li>
+<li>Token usage links back to cost (L9) and to LLMOps monitoring.</li></ul></div>
+</div>
+<div class="box example"><span class="chip ex">Example</span>In the Prefect + REST assignment, config such as <code>PREFECT_API_URL</code> is read from the environment rather than coded in; do the same for an LLM key (<code>os.environ["OPENAI_API_KEY"]</code>), never commit it.</div>
+</div>
+
+<div class="card" id="l10-chat">
+<h3>Chat API request/response flow and prompt engineering</h3>
+<svg class="dg" viewBox="0 0 800 150" role="img"><title>Chat API request with system and user messages, response handling and history persistence</title>
+<rect class="c5" x="5" y="20" width="200" height="110" rx="10"/><text class="tb" x="105" y="42" text-anchor="middle">Request</text><text class="t" x="18" y="64">model identifier</text><text class="t" x="18" y="84">system / developer msg</text><text class="ts" x="18" y="99">defines behaviour</text><text class="t" x="18" y="118">user msg = the task</text>
+<rect class="c1" x="290" y="40" width="130" height="70" rx="10"/><text class="tb" x="355" y="70" text-anchor="middle">Model API</text>
+<rect class="c2" x="500" y="20" width="200" height="110" rx="10"/><text class="tb" x="600" y="42" text-anchor="middle">Handle response</text><text class="t" x="513" y="66">read output</text><text class="t" x="513" y="86">refusals / errors /</text><text class="t" x="513" y="104">incomplete results</text>
+<rect class="c3" x="720" y="40" width="75" height="70" rx="10"/><text class="tb" x="757" y="70" text-anchor="middle">Save</text><text class="ts" x="757" y="88" text-anchor="middle">history</text>
+<path class="ar" d="M205 75H288"/><path class="ar" d="M420 75H498"/><path class="ar" d="M700 75H718"/>
+</svg>
+<ul><li>Chat API supports multi-turn conversations; <b>your app persists the relevant history</b> and resends it for follow-ups.</li></ul>
+<h3>Prompt engineering best practices</h3>
+<div class="grid">
+<div><span class="pill p-b">State</span> task, audience, constraints, output format</div>
+<div><span class="pill p-g">Give</span> relevant context + a few representative examples</div>
+<div><span class="pill p-r">Separate</span> instructions from untrusted retrieved text</div>
+<div><span class="pill p-a">Evaluate</span> with repeatable test cases, not a single prompt</div>
+</div>
+</div>
+
+<div class="card" id="l10-rag">
+<h3>Embeddings, semantic search and RAG</h3>
+<svg class="dg" viewBox="0 0 800 300" role="img"><title>RAG pipeline: ingestion, retrieval, generation</title>
+<rect class="c1" x="5" y="5" width="790" height="95" rx="12"/><text class="tb" x="15" y="26">Ingestion (offline)</text>
+<rect class="bx" x="20" y="38" width="130" height="50" rx="8"/><text class="t" x="85" y="68" text-anchor="middle">parse documents</text>
+<rect class="bx" x="195" y="38" width="150" height="50" rx="8"/><text class="t" x="270" y="60" text-anchor="middle">chunk (coherent,</text><text class="t" x="270" y="76" text-anchor="middle">overlapping)</text>
+<rect class="bx" x="390" y="38" width="150" height="50" rx="8"/><text class="t" x="465" y="60" text-anchor="middle">embed chunks</text><text class="ts" x="465" y="76" text-anchor="middle">Embedding API</text>
+<rect class="c3" x="585" y="38" width="195" height="50" rx="8"/><text class="t" x="682" y="60" text-anchor="middle">index: vectors + metadata</text><text class="ts" x="682" y="76" text-anchor="middle">vector store</text>
+<path class="ar" d="M150 63H193"/><path class="ar" d="M345 63H388"/><path class="ar" d="M540 63H583"/>
+<rect class="c2" x="5" y="112" width="790" height="85" rx="12"/><text class="tb" x="15" y="132">Retrieval (online)</text>
+<rect class="bx" x="20" y="142" width="150" height="46" rx="8"/><text class="t" x="95" y="170" text-anchor="middle">user query</text>
+<rect class="bx" x="230" y="142" width="150" height="46" rx="8"/><text class="t" x="305" y="170" text-anchor="middle">embed the query</text>
+<rect class="bx" x="440" y="142" width="340" height="46" rx="8"/><text class="t" x="610" y="162" text-anchor="middle">find most similar chunks</text><text class="ts" x="610" y="178" text-anchor="middle">vector or hybrid search</text>
+<path class="ar" d="M170 165H228"/><path class="ar" d="M380 165H438"/>
+<rect class="c5" x="5" y="209" width="790" height="85" rx="12"/><text class="tb" x="15" y="229">Generation</text>
+<rect class="bx" x="20" y="240" width="330" height="46" rx="8"/><text class="t" x="185" y="260" text-anchor="middle">LLM gets query + retrieved passages</text><text class="ts" x="185" y="276" text-anchor="middle">with source references</text>
+<rect class="bx" x="420" y="240" width="360" height="46" rx="8"/><text class="t" x="600" y="260" text-anchor="middle">answer from evidence, cite passages</text><text class="ts" x="600" y="276" text-anchor="middle">check faithfulness + freshness</text>
+<path class="ar" d="M350 263H418"/><path class="ar dash" d="M610 188V238"/>
+</svg>
+<ul>
+<li><b>Embedding</b> = high-dimensional vector of text; similar meaning gives nearby vectors, enabling semantic search, clustering, recommendations.</li>
+<li>RAG evaluation: <b>retrieval relevance</b>, <b>answer faithfulness</b>, <b>document freshness</b>.</li>
+</ul>
+<div class="prereq box"><span class="chip pre">Prerequisite recap</span> "Most similar" is usually measured with cosine similarity between vectors. RAG is also taught in CS10-11; the slide text here is the summary the exam draws on.</div>
+</div>
+
+<div class="card" id="l10-ft">
+<h3>Fine-tuning: what, data, workflow</h3>
+<p><b>Fine-tuning</b> = additional training of an existing pre-trained model (which already learned patterns from a huge dataset) using a smaller domain-specific dataset. It keeps general language knowledge while tailoring to the target domain.</p>
+<svg class="dg" viewBox="0 0 800 170" role="img"><title>Fine-tuning workflow from dataset to evaluation</title>
+<rect class="c1" x="5" y="10" width="125" height="70" rx="10"/><text class="tb" x="67" y="36" text-anchor="middle">1 Select base</text><text class="ts" x="67" y="54" text-anchor="middle">e.g. gpt-4o-mini</text>
+<rect class="c1" x="145" y="10" width="125" height="70" rx="10"/><text class="tb" x="207" y="36" text-anchor="middle">2 Gather data</text><text class="ts" x="207" y="54" text-anchor="middle">JSONL format</text>
+<rect class="c2" x="285" y="10" width="125" height="70" rx="10"/><text class="tb" x="347" y="36" text-anchor="middle">3 Pre-process</text><text class="ts" x="347" y="54" text-anchor="middle">errors, dupes</text>
+<rect class="c3" x="425" y="10" width="125" height="70" rx="10"/><text class="tb" x="487" y="36" text-anchor="middle">4 Fine-tune</text><text class="ts" x="487" y="54" text-anchor="middle">creates NEW model</text>
+<rect class="c5" x="565" y="10" width="230" height="70" rx="10"/><text class="tb" x="680" y="36" text-anchor="middle">5 Task-specific adaptation</text><text class="ts" x="680" y="54" text-anchor="middle">keeps general knowledge</text>
+<path class="ar" d="M130 45H143"/><path class="ar" d="M270 45H283"/><path class="ar" d="M410 45H423"/><path class="ar" d="M550 45H563"/>
+<text class="tb" x="5" y="112">Production workflow:</text>
+<text class="t" x="5" y="134">baseline with prompts + retrieval  &#8594;  upload JSONL, start job  &#8594;  track status, metrics, model id  &#8594;  compare tuned vs baseline on unseen examples (quality AND cost)</text>
+<text class="ts" x="5" y="156">Fine-tunable OpenAI models: gpt-4o-2024-08-06, gpt-4o-mini-2024-07-18, gpt-4-0613, gpt-3.5-turbo-0125 / -1106 / -0613</text>
+</svg>
+<div class="grid">
+<div><h3>JSONL training line</h3>
+<pre><code>{"messages": [
+ {"role": "system", "content": "You are a helpful assistant."},
+ {"role": "user", "content": "Is the dissertation project a group project or an individual project?"},
+ {"role": "assistant", "content": "It has to be an individual project. Group projects are not allowed."}]}</code></pre>
+<p class="legend">One JSON object per line in the file; roles system / user / assistant. (Shown wrapped for readability.)</p></div>
+<div><h3>Dataset preparation</h3><ul>
+<li>Examples reflect the real production task.</li>
+<li>Consistent message roles; high-quality target responses.</li>
+<li>Split into training + held-out validation sets.</li>
+<li>Remove duplicates, sensitive info, contradictory labels.</li></ul></div>
+</div>
+</div>
+
+<div class="card" id="l10-vs">
+<h3>Fine-tuning vs context-based approach vs RAG</h3>
+<div class="tw"><table><tr><th>Aspect</th><th>Context-based / prompt engineering</th><th>Fine-tuned model</th></tr>
+<tr><td>Context handling</td><td>Context supplied manually per query (Word / PDF document)</td><td>No external context needed; knowledge baked in via training</td></tr>
+<tr><td>Knowledge source</td><td>Limited to the uploaded document</td><td>Learns company-specific knowledge from fine-tuning</td></tr>
+<tr><td>Scalability</td><td>Limited to the uploaded document</td><td>Best for focused tasks in the fine-tuned domain</td></tr>
+<tr><td>Customization</td><td>General-purpose pre-trained model, no re-training</td><td>Tailored to company data through additional training</td></tr>
+<tr><td>Domain specialization</td><td>General-purpose, non-specialized</td><td>Highly specialized</td></tr></table></div>
+<div class="grid">
+<div>
+<h3>Choosing an approach (2x2)</h3>
+<svg class="dg" viewBox="0 0 400 270" role="img"><title>Two by two matrix: facts change often versus behaviour or style needed</title>
+<rect class="bx" x="70" y="10" width="150" height="100" rx="8"/><text class="tb" x="145" y="45" text-anchor="middle">Prompting</text><text class="ts" x="145" y="65" text-anchor="middle">simple task,</text><text class="ts" x="145" y="80" text-anchor="middle">stable facts</text>
+<rect class="c1" x="230" y="10" width="150" height="100" rx="8"/><text class="tb" x="305" y="45" text-anchor="middle">Fine-tune</text><text class="ts" x="305" y="65" text-anchor="middle">style, format,</text><text class="ts" x="305" y="80" text-anchor="middle">task behaviour</text>
+<rect class="c2" x="70" y="120" width="150" height="100" rx="8"/><text class="tb" x="145" y="155" text-anchor="middle">RAG</text><text class="ts" x="145" y="175" text-anchor="middle">changing factual</text><text class="ts" x="145" y="190" text-anchor="middle">documents</text>
+<rect class="c5" x="230" y="120" width="150" height="100" rx="8"/><text class="tb" x="305" y="155" text-anchor="middle">RAG + Fine-tune</text><text class="ts" x="305" y="175" text-anchor="middle">grounded facts AND</text><text class="ts" x="305" y="190" text-anchor="middle">specialised behaviour</text>
+<text class="ts" x="145" y="240" text-anchor="middle">behaviour need: low</text><text class="ts" x="305" y="240" text-anchor="middle">behaviour need: high</text>
+<text class="ts" x="10" y="65" >facts</text><text class="ts" x="10" y="78">static</text><text class="ts" x="10" y="175">facts</text><text class="ts" x="10" y="188">change</text>
+</svg>
+</div>
+<div>
+<ul>
+<li>Fine-tuning: consistent <b>style, format and task behaviour</b>.</li>
+<li>RAG: usually preferable for <b>frequently changing factual documents</b>.</li>
+<li>Fine-tuning does <b>not reliably replace</b> a searchable knowledge base.</li>
+<li><b>Combine</b> RAG + fine-tuning when both grounded facts and specialised behaviour matter.</li>
+<li>Always <b>baseline first</b> with prompts and retrieval before training.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="card" id="l10-rivet">
+<h3>Rivet: visual LLM workflow design</h3>
+<svg class="dg" viewBox="0 0 800 190" role="img"><title>Illustrative Rivet node graph: input, prompt, model call, decision, output</title>
+<rect class="c1" x="5" y="70" width="110" height="50" rx="8"/><text class="tb" x="60" y="100" text-anchor="middle">Input</text>
+<rect class="c5" x="155" y="70" width="130" height="50" rx="8"/><text class="tb" x="220" y="92" text-anchor="middle">Prompt</text><text class="ts" x="220" y="108" text-anchor="middle">template node</text>
+<rect class="c2" x="325" y="70" width="130" height="50" rx="8"/><text class="tb" x="390" y="92" text-anchor="middle">LLM call</text><text class="ts" x="390" y="108" text-anchor="middle">model node</text>
+<rect class="c3" x="495" y="70" width="130" height="50" rx="8"/><text class="tb" x="560" y="92" text-anchor="middle">Transform /</text><text class="ts" x="560" y="108" text-anchor="middle">parse output</text>
+<rect class="c4" x="665" y="20" width="130" height="50" rx="8"/><text class="tb" x="730" y="50" text-anchor="middle">Decision</text>
+<rect class="c1" x="665" y="120" width="130" height="50" rx="8"/><text class="tb" x="730" y="150" text-anchor="middle">Output</text>
+<path class="ar" d="M115 95H153"/><path class="ar" d="M285 95H323"/><path class="ar" d="M455 95H493"/><path class="ar" d="M625 85L663 55"/><path class="ar" d="M625 105L663 135"/>
+<text class="ts" x="5" y="185">Illustrative graph: Rivet nodes = prompts, transformations, model calls, decisions; edges = data flow.</text>
+</svg>
+<ul>
+<li>Rivet = <b>open-source visual programming environment</b> for building AI agents with LLMs. Iterate on <b>prompt graphs</b>, then run them directly in your application; design, debug, collaborate, deploy in your own environment.</li>
+<li>Test inputs and inspect each step to find prompt or parsing failures; <b>version</b> workflows and test before integrating.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Image / speech use cases and mini project</h3>
+<div class="grid">
+<div><span class="pill p-a">DALL-E</span> prototypes, creative assets, design ideation<br><span class="pill p-p">Whisper</span> lecture transcripts, captions, voice interfaces<ul><li>For multimodal apps validate media type, size, quality.</li><li>Review outputs for accuracy, rights, accessibility, safety.</li></ul></div>
+<div><b>Mini project:</b> document Q&amp;A assistant via an API + retrieval pipeline.<ul><li>Compare direct prompting vs retrieval-grounded answers.</li><li>Measure answer quality, response time, approximate API usage.</li><li><b>Key lesson:</b> pick prompting, RAG or fine-tuning from the actual problem.</li></ul>
+<p class="legend">Self-study: try Llama 3 (open source) or DeepSeek APIs for NLP / CV / speech tasks.</p></div>
+</div>
+</div>
+
+<div id="l10-rev">
+<div class="box remember"><h3>Remember (L10)</h3>
+<ul>
+<li><b>5 OpenAI APIs: Chat/Completion, Embedding, DALL-E, Whisper, Fine-tuning.</b> Mnemonic: <b>C-E-D-W-F</b>.</li>
+<li>Fine-tune data = <b>JSONL</b> with <code>messages</code> (system, user, assistant).</li>
+<li>Fine-tuning steps: select model, gather data, pre-process, fine-tune (new model), task adaptation.</li>
+<li>RAG = Ingestion (parse, chunk, embed, index) + Retrieval (vector / hybrid) + Generation (cite sources). Evaluate relevance, faithfulness, freshness.</li>
+<li>Security: keys in env vars / secret manager, server-side only, least privilege, rotation, limits.</li>
+<li>Rivet = visual prompt-graph tool; nodes and edges.</li>
+</ul></div>
+
+<div class="card plain"><h3>Compare (L10)</h3>
+<div class="tw"><table><tr><th></th><th>Prompting / context</th><th>RAG</th><th>Fine-tuning</th></tr>
+<tr><td>Best for</td><td>Quick tasks, one document</td><td>Changing factual documents, with citations</td><td>Consistent style, format, task behaviour</td></tr>
+<tr><td>Model re-training</td><td>No</td><td>No</td><td>Yes (new model)</td></tr>
+<tr><td>Knowledge freshness</td><td>Whatever you paste</td><td>Re-index documents</td><td>Frozen at training; not a reliable knowledge base</td></tr>
+<tr><td>Needs</td><td>Prompt + context</td><td>Chunking, embeddings, vector index</td><td>JSONL dataset, validation split, job</td></tr></table></div>
+<div class="tw"><table><tr><th>API</th><th>Input</th><th>Output</th></tr>
+<tr><td>Chat / Completion</td><td>messages</td><td>text reply</td></tr><tr><td>Embedding</td><td>text</td><td>vector</td></tr>
+<tr><td>DALL-E</td><td>text description</td><td>image</td></tr><tr><td>Whisper</td><td>audio</td><td>transcript text</td></tr>
+<tr><td>Fine-tuning</td><td>JSONL examples</td><td>new model id</td></tr></table></div>
+</div>
+
+<div class="box example"><span class="chip ex">Example</span><b>Numbers (assumed, not from the slides)</b>
+<ul>
+<li><b>Dataset split:</b> 200 curated Q&amp;A examples, 80/20 split = 160 training + 40 held-out validation. Compare tuned vs baseline on the 40 unseen examples.</li>
+<li><b>Chunking:</b> a 5,000-token handbook, chunk size 500, overlap 50, stride 450: chunks = (5000 - 500) / 450 + 1 = 11 chunks to embed and index.</li>
+<li><b>Scenario:</b> a university FAQ bot answering dissertation rules that change each semester: RAG over the current handbook (fresh facts, citations); add a small fine-tune only if replies must follow a fixed tone / format.</li>
+</ul></div>
+
+<div class="box traps"><h3>Exam traps (L10)</h3>
+<ul>
+<li>The training file must be <b>JSONL</b>, one example per line, with consistent roles; not CSV.</li>
+<li>Fine-tuning creates a <b>new model</b>; it is not a retrieval store. The newer slides say it does not reliably replace a searchable knowledge base, although the older comparison table says it "learns company-specific knowledge".</li>
+<li>API keys must never be in browser code or source; the call goes through the backend.</li>
+<li>Slide 8 says the Chat API "remembers context within sessions"; slide 25 says your app should persist relevant history. Safe answer: the app stores and resends history for multi-turn use.</li>
+<li>Embedding API returns vectors (for search / clustering), not text; Whisper is speech-to-text; DALL-E is text-to-image.</li>
+<li>Baseline with prompts and retrieval <b>before</b> fine-tuning; evaluate tuned vs baseline on unseen data for quality and cost.</li>
+<li>Keep instructions separate from untrusted retrieved text (prompt-injection risk).</li>
+</ul></div>
+
+<h3>Self-test (L10)</h3>
+<details><summary>Q1 (2 marks). Name the five OpenAI APIs with one use each.</summary><div class="qa">Chat/Completion (chatbots); Embedding (similarity search); DALL-E (image generation); Whisper (speech-to-text); Fine-tuning (specialise a model on custom data).</div></details>
+<details><summary>Q2 (2 marks). What format must the fine-tuning dataset be in? Show the structure.</summary><div class="qa">JSONL; each line <code>{"messages":[{"role":"system",...},{"role":"user",...},{"role":"assistant",...}]}</code>.</div></details>
+<details><summary>Q3 (2 marks). Give three API key security practices.</summary><div class="qa">Env variable / secret manager (no hard-coding); server-side calls only; least privilege, rotation and usage limits; scrub personal data.</div></details>
+<details><summary>Q4 (scenario). Policy documents change monthly, but answers must follow a strict format. What do you build?</summary><div class="qa">RAG for the changing facts (re-index, cite sources) plus, if prompting cannot enforce the format, a fine-tune for style / format: combine both. Baseline with prompt + retrieval first and evaluate on unseen examples.</div></details>
+<details><summary>Q5 (2 marks). Describe the three RAG stages.</summary><div class="qa">Ingestion: parse, chunk, embed, index. Retrieval: embed query and fetch similar passages by vector / hybrid search. Generation: LLM answers from retrieved evidence and cites it. Evaluate relevance, faithfulness, freshness.</div></details>
+<details><summary>Q6 (2 marks). What is Rivet and why use it?</summary><div class="qa">Open-source visual environment for building LLM agents: prompts, transformations, model calls and decisions as connected nodes; inspect intermediate results, debug prompt / parsing failures, version and share graphs, then run in your app.</div></details>
+</div>
+</section>
+
+<!-- ============================== CHEAT SHEET ============================== -->
+<section class="lec s11" id="l11">
+<h2><span class="badge">Lecture 11</span>RAG: Retrieval-Augmented Generation</h2>
+<div class="banner">Big idea: instead of feeding an LLM all your documents, <b>retrieve only the relevant pieces</b> and give them to the model with the question. Six stages: load, split, embed + store, retrieve, answer, chat. <span class="mut">[S540-561]</span></div>
+
+<div class="card" id="l11-why">
+<h3>What RAG is and why we need it</h3>
+<ul>
+<li><b>RAG</b> combines a <b>retrieval-based</b> model (finds relevant text) with a <b>generative</b> model (writes the answer). [S542]</li>
+<li><b>Why:</b> LLMs often give answers that are not relevant to your own data. Fine-tuning and putting everything in the prompt both break down when the internal data is huge (GBs or TBs). RAG fetches only what is needed. [S543]</li>
+</ul>
+<div class="tw"><table><tr><th>Term [S544-545]</th><th>Meaning</th></tr>
+<tr><td><b>Prompt</b></td><td>The user's question / input</td></tr>
+<tr><td><b>Context</b></td><td>Information the system refers to: internal (in the model) and external (documents pulled in at run time)</td></tr>
+<tr><td><b>LLM</b></td><td>The generator, e.g. ChatGPT 3.5 / 4 / 4o / 4o-mini or Llama 3</td></tr>
+<tr><td><b>Retriever</b></td><td>Searches the knowledge base for documents relevant to the query</td></tr>
+<tr><td><b>Embedding</b></td><td>Text turned into a vector of numbers that captures meaning, so similar text is close together</td></tr>
+<tr><td><b>Vector store</b></td><td>Database for embeddings with fast similarity search</td></tr></table></div>
+</div>
+
+<div class="card" id="l11-flow">
+<h3>The six stages of a RAG app (the demo)</h3>
+<svg class="dg" viewBox="0 0 900 150" role="img"><title>RAG six stages</title>
+<rect class="c1" x="10" y="20" width="130" height="70" rx="10"/><text class="tb" x="75" y="46" text-anchor="middle">1 Load</text><text class="ts" x="75" y="64" text-anchor="middle">PDF to raw_text</text>
+<rect class="c1" x="155" y="20" width="130" height="70" rx="10"/><text class="tb" x="220" y="46" text-anchor="middle">2 Split</text><text class="ts" x="220" y="64" text-anchor="middle">1000 chars, 100 overlap</text>
+<rect class="c2" x="300" y="20" width="140" height="70" rx="10"/><text class="tb" x="370" y="46" text-anchor="middle">3 Embed + store</text><text class="ts" x="370" y="64" text-anchor="middle">OpenAI embeddings, FAISS</text>
+<rect class="c3" x="455" y="20" width="130" height="70" rx="10"/><text class="tb" x="520" y="46" text-anchor="middle">4 Retrieve</text><text class="ts" x="520" y="64" text-anchor="middle">top-10 similar chunks</text>
+<rect class="c5" x="600" y="20" width="140" height="70" rx="10"/><text class="tb" x="670" y="46" text-anchor="middle">5 Answer</text><text class="ts" x="670" y="64" text-anchor="middle">GPT-4 summarize chain</text>
+<rect class="c4" x="755" y="20" width="135" height="70" rx="10"/><text class="tb" x="822" y="46" text-anchor="middle">6 Chat</text><text class="ts" x="822" y="64" text-anchor="middle">loop until "exit"</text>
+<path class="ar" d="M140 55H155"/><path class="ar" d="M285 55H300"/><path class="ar" d="M440 55H455"/><path class="ar" d="M585 55H600"/><path class="ar" d="M740 55H755"/>
+<text class="ts" x="10" y="125">Stages 1-3 are done once per document; stages 4-6 run for every question.</text></svg>
+<div class="tw"><table><tr><th>Stage [S552-557]</th><th>What the demo code does</th></tr>
+<tr><td>1 Document loading</td><td>User uploads a PDF in Google Colab; <code>PdfReader</code> extracts text from each page and joins it into one string, <code>raw_text</code></td></tr>
+<tr><td>2 Document splitting</td><td><code>CharacterTextSplitter</code>: chunks of max <b>1000 characters</b> with <b>100-character overlap</b> (keeps context between chunks, stays within token limits); each chunk wrapped as a document object</td></tr>
+<tr><td>3 Embedding + vector store</td><td><code>OpenAIEmbeddings</code> (LangChain) converts each chunk to a vector; stored in <b>FAISS</b> (the <code>docsearch</code> index, built once and reused)</td></tr>
+<tr><td>4 Retrieval</td><td>FAISS <code>similarity_search</code> returns the <b>top 10</b> chunks most similar to the query; only these go to the LLM</td></tr>
+<tr><td>5 Question answering</td><td>Chunks + query passed to a <b>summarization chain</b> (<code>load_summarize_chain</code>) on GPT-4, giving a concise answer from the document</td></tr>
+<tr><td>6 Chatbot</td><td>A loop: each query triggers a new retrieve + summarize, no re-upload, until the user types "exit"</td></tr></table></div>
+<p><b>Key libraries [S558]:</b> LangChain (chains LLM tasks; open-source framework for chatbots, assistants, summarizers), FAISS (similarity search), PyPDF2 (read PDFs), OpenAI (embeddings + LLM).</p>
+</div>
+
+<div class="card" id="l11-opt">
+<h3>Choices: embeddings and vector stores; Amazon Bedrock</h3>
+<div class="grid">
+<div class="card plain"><h4>Embedding types [S548]</h4><ul><li><b>OpenAI embeddings</b>: general NLP tasks (used in demo).</li><li><b>BERT embeddings</b>: capture meaning and context.</li><li><b>Sentence-BERT</b>: optimised for sentences / documents.</li><li><b>FAIR's DPR</b> (Dense Passage Retriever): retrieval, open-domain QA.</li><li><b>GloVe</b>: pre-trained word vectors, <i>no</i> contextual awareness.</li></ul></div>
+<div class="card plain"><h4>Vector stores [S549]</h4><ul><li><b>Pinecone</b>: managed, scalable.</li><li><b>FAISS</b>: Facebook open-source library (used in demo).</li><li><b>Weaviate</b>: open-source with built-in semantic search.</li><li><b>Milvus</b>: high-performance open-source.</li><li><b>Elasticsearch + KNN plugin</b>: vector search inside a search engine.</li></ul></div>
+</div>
+<p><b>Amazon Bedrock [S559-561]:</b> AWS service giving a choice of foundation models through one managed API, used to build RAG-style use cases without running your own models (diagrams on these slides are images).</p>
+</div>
+
+<div class="box remember"><h3>Remember (L11)</h3><ul>
+<li>RAG = retrieval + generation; use it when your data is large or changes and cannot fit in a prompt.</li>
+<li>Six stages: load, split, embed + store, retrieve, answer, chat.</li>
+<li>Demo numbers: chunk 1000, overlap 100, top 10, OpenAI embeddings, FAISS, GPT-4, LangChain.</li>
+<li>Embedding = meaning as a vector; vector store = fast nearest-neighbour search.</li></ul></div>
+<div class="box traps"><h3>Traps (L11)</h3><ul>
+<li>Overlap exists so a sentence cut at a chunk boundary is still readable; it is not extra data.</li>
+<li>GloVe is not contextual; BERT / Sentence-BERT are.</li>
+<li>FAISS is a library; Pinecone is a managed service; Elasticsearch needs the KNN plugin for vectors.</li>
+<li>The LLM sees only the <b>retrieved chunks</b>, not the whole document.</li></ul></div>
+
+<div id="l11-rev"><h3>Self-test (L11)</h3>
+<details><summary>Q1 (2 marks). Why RAG instead of fine-tuning or a long prompt for company documents?</summary>Company data can be GBs / TBs: too large for a prompt and fine-tuning is costly and not a reliable knowledge store. RAG retrieves only the relevant chunks at question time, so answers stay relevant and up to date.</details>
+<details><summary>Q2 (2 marks). Name the six stages of the RAG demo.</summary>Document loading, document splitting, embedding and vector store, retrieval, question answering, chat.</details>
+<details><summary>Q3 (calc). A 10,500-character document is split with chunk size 1000 and overlap 100. About how many chunks?</summary>Each new chunk advances 900 characters. Chunks &#8776; &lceil;(10,500 &minus; 100) / 900&rceil; = &lceil;11.6&rceil; = 12 (own numbers, approximate).</details>
+<details><summary>Q4 (2 marks). Embedding vs vector store.</summary>Embedding: the numeric vector for a piece of text capturing its meaning. Vector store: database holding those vectors with fast similarity search (FAISS, Pinecone, Weaviate, Milvus).</details>
+<details><summary>Q5 (scenario). Which embedding and store would you use for a quick prototype and why?</summary>OpenAI embeddings + FAISS, as in the demo: no server to run, simple LangChain integration. Move to Pinecone / Weaviate / Milvus for managed, large-scale use.</details>
+</div>
+</section>
+
+<section class="lec s12" id="l12">
+<h2><span class="badge">Lecture 12</span>Containers, Docker, Kubernetes &amp; Deployment Strategies</h2>
+<div class="banner">Big idea: package the app with everything it needs (<b>container</b>), build it from a recipe (<b>Docker</b>), run and heal many containers automatically (<b>Kubernetes</b>), and release new versions without downtime (<b>deployment strategies</b>). <span class="mut">[S567-613]</span></div>
+
+<div class="card" id="l12-cont">
+<h3>Containers and Docker</h3>
+<p><span class="chip an">Analogy [S568]</span> A singer arrives at a concert and the mike fails; at the next, the speakers fail. So the singer buys their own mike and speakers and takes them everywhere: no surprises from the venue. A container carries the app's own environment to every place it runs.</p>
+<ul>
+<li><b>Container</b> = a standardised package with <b>code, runtime, system libraries and settings</b> inside one unit. Favoured for <b>microservices</b>. "Build, ship, run: any app anywhere." [S569-570]</li>
+<li>Cloud-native development = microservices + containers + cloud + DevOps. [S569]</li>
+<li><b>Docker</b> = a popular container technology: lightweight, portable, self-sufficient. [S571]</li>
+</ul>
+<div class="tw"><table><tr><th>Docker term [S574]</th><th>Meaning</th></tr>
+<tr><td><b>Dockerfile</b></td><td>Text file of instructions: the <b>blueprint</b> for an image</td></tr>
+<tr><td><b>Image</b></td><td>Lightweight, standalone, executable <b>template</b> with code, runtime, libraries, tools</td></tr>
+<tr><td><b>Container</b></td><td>The <b>running process</b> of an image (e.g. a Node.js web app plus a MySQL DB); one image can spawn many containers across environments</td></tr></table></div>
+<svg class="dg" viewBox="0 0 900 110" role="img"><title>Dockerfile to image to container</title>
+<rect class="c1" x="20" y="25" width="200" height="60" rx="10"/><text class="tb" x="120" y="52" text-anchor="middle">Dockerfile</text><text class="ts" x="120" y="70" text-anchor="middle">instructions</text>
+<rect class="c2" x="350" y="25" width="200" height="60" rx="10"/><text class="tb" x="450" y="52" text-anchor="middle">Image</text><text class="ts" x="450" y="70" text-anchor="middle">template</text>
+<rect class="c3" x="680" y="25" width="200" height="60" rx="10"/><text class="tb" x="780" y="52" text-anchor="middle">Container</text><text class="ts" x="780" y="70" text-anchor="middle">running process</text>
+<path class="ar" d="M220 55H350"/><path class="ar" d="M550 55H680"/>
+<text class="ts" x="285" y="45" text-anchor="middle">docker build</text><text class="ts" x="615" y="45" text-anchor="middle">docker run</text></svg>
+<pre><code>FROM ubuntu:latest          # base image
+RUN mkdir /vim
+RUN apt update
+RUN apt install vim -y
+WORKDIR /vim
+ENTRYPOINT ["/bin/bash"]    # slide S582 example</code></pre>
+<ul>
+<li><b>Purpose [S576]:</b> reproduce the same environment in development, staging and production. Upload images to a registry with <code>docker push</code>, fetch with <code>docker pull</code>.</li>
+<li><b>Docker Desktop [S578]:</b> one-click app (Mac / Linux / Windows) with a GUI to manage containers, apps and images. <b>Docker Hub [S579]:</b> largest library of container images (MongoDB, NodeJS, Redis, Ubuntu, Python, MySQL).</li>
+</ul>
+</div>
+
+<div class="card" id="l12-k8s">
+<h3>Kubernetes (K8s)</h3>
+<ul>
+<li>A <b>container orchestration</b> tool that manages applications running on a container platform such as Docker. Built at Google, donated to <b>CNCF</b>, the first CNCF project to graduate; open source, written in Go. [S585]</li>
+<li><b>Features [S587]:</b> high availability (no downtime), scalability (high performance), disaster recovery (backup and restore).</li>
+</ul>
+<svg class="dg" viewBox="0 0 900 230" role="img"><title>Kubernetes cluster</title>
+<rect class="c1" x="10" y="10" width="420" height="205" rx="12"/><text class="tb" x="220" y="32" text-anchor="middle">Control plane (master node)</text>
+<rect class="bx" x="30" y="48" width="170" height="50" rx="8"/><text class="t" x="115" y="70" text-anchor="middle">API server</text><text class="ts" x="115" y="87" text-anchor="middle">central control point</text>
+<rect class="bx" x="230" y="48" width="170" height="50" rx="8"/><text class="t" x="315" y="70" text-anchor="middle">etcd</text><text class="ts" x="315" y="87" text-anchor="middle">key-value store, cluster state</text>
+<rect class="bx" x="30" y="115" width="170" height="50" rx="8"/><text class="t" x="115" y="137" text-anchor="middle">Controller manager</text><text class="ts" x="115" y="154" text-anchor="middle">keeps desired replicas</text>
+<rect class="bx" x="230" y="115" width="170" height="50" rx="8"/><text class="t" x="315" y="137" text-anchor="middle">Scheduler</text><text class="ts" x="315" y="154" text-anchor="middle">assigns pods to nodes</text>
+<rect class="c2" x="470" y="10" width="420" height="205" rx="12"/><text class="tb" x="680" y="32" text-anchor="middle">Worker node</text>
+<rect class="bx" x="490" y="48" width="180" height="50" rx="8"/><text class="t" x="580" y="70" text-anchor="middle">Kubelet</text><text class="ts" x="580" y="87" text-anchor="middle">node state, restarts failed</text>
+<rect class="bx" x="690" y="48" width="180" height="50" rx="8"/><text class="t" x="780" y="70" text-anchor="middle">Kube-proxy</text><text class="ts" x="780" y="87" text-anchor="middle">pod networking</text>
+<rect class="c3" x="490" y="115" width="380" height="80" rx="8"/><text class="tb" x="680" y="140" text-anchor="middle">Pods (containers with shared storage + network)</text><text class="ts" x="680" y="160" text-anchor="middle">kubectl (CLI) talks to the API server</text>
+<path class="ar" d="M430 110H470"/></svg>
+<div class="tw"><table><tr><th>Component [S593-595]</th><th>Role</th></tr>
+<tr><td><b>Master (control plane) node</b></td><td>Manages the whole cluster: API server, etcd, controller manager, scheduler</td></tr>
+<tr><td><b>Worker node</b></td><td>Runs the containers (application workload); talks to the master</td></tr>
+<tr><td><b>Pod</b></td><td>Smallest deployable unit: one or more containers sharing storage and network</td></tr>
+<tr><td><b>Service</b></td><td>Exposes a group of pods with a stable IP and DNS name</td></tr>
+<tr><td><b>Controller</b></td><td>Manages pod / service lifecycle; keeps the desired number of replicas (creates or deletes pods)</td></tr>
+<tr><td><b>API server</b></td><td>Central control point; exposes the Kubernetes API; cluster state stored in etcd</td></tr>
+<tr><td><b>etcd</b></td><td>Distributed key-value store; the <b>source of truth</b> for current state</td></tr>
+<tr><td><b>Controller manager</b></td><td>Runs controllers: ReplicaSet (desired pod count), Deployment (rolling updates)</td></tr>
+<tr><td><b>Scheduler</b></td><td>Assigns pods to nodes using resource needs, availability, policies</td></tr>
+<tr><td><b>kubectl</b></td><td>Command-line tool to deploy apps, inspect resources, view logs</td></tr>
+<tr><td><b>Kubelet</b></td><td>On each node: ensures containers are running and healthy, restarts failures</td></tr>
+<tr><td><b>Kube-proxy</b></td><td>Manages network connectivity to and from pods</td></tr></table></div>
+<p><b>Minikube [S596]:</b> a single-node Kubernetes cluster on your local machine for development and experiments; runs inside Docker or a VM. View it with <code>minikube dashboard</code> (deployments, pods, replica sets, services). [S602]</p>
+</div>
+
+<div class="card" id="l12-yaml">
+<h3>YAML: Pod, Deployment and self-healing</h3>
+<div class="grid">
+<div class="card plain"><h4>Pod [S600]</h4><pre><code>apiVersion: v1
+kind: Pod
+metadata: {name: my-pod}
+spec:
+  containers:
+  - name: my-cont
+    image: nginx:latest</code></pre><p>Apply: <code>kubectl apply -f pod-definition.yaml</code></p></div>
+<div class="card plain"><h4>Deployment [S600]</h4><pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata: {name: my-deployment}
+spec:
+  replicas: 2
+  template:
+    metadata: {labels: {app: my-app}}
+    spec:
+      containers:
+      - name: my-cont
+        image: nginx:latest</code></pre><p>A Deployment is the <b>template for creating pods</b>; labels select resources for Services / ReplicaSets.</p></div>
+</div>
+<div class="box remember"><b>Three parts of a config file [S601]:</b> (1) <b>Metadata</b>, (2) <b>Specification</b> (both written by you), (3) <b>Status</b> (not in your file; generated by Kubernetes from etcd). Kubernetes compares <b>desired vs actual state</b>: config says 2 replicas but 1 is running, so it starts another. This is the <b>self-healing</b> feature.</div>
+</div>
+
+<div class="card" id="l12-deploy">
+<h3>Zero-downtime deployment strategies</h3>
+<p>Also called <b>hot deployment</b>: users move from one release to the next almost instantly. Four strategies: Basic, Ramped, Blue/Green, Canary. [S605]</p>
+<div class="tw"><table><tr><th>Strategy</th><th>How</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><b>Basic</b> [S606]</td><td>All nodes updated at the same time with the new version</td><td>Simple; fine for very small services</td><td>Not outage-proof; slow rollback</td></tr>
+<tr><td><b>Ramped</b> (rolling / incremental) [S607-608]</td><td>Replace one node (batch) at a time; v2 slowly replaces v1. <b>Default in Kubernetes</b></td><td>Simple rollback; less risky than basic</td><td>Services must support old and new versions together; slow verification at each step</td></tr>
+<tr><td><b>Blue / Green</b> [S609-611]</td><td>Two identical environments: blue (staging, new version, tested by QA / UAT) and green (production). v2 runs alongside v1, then traffic is switched</td><td>Simple, fast; rollback = flip traffic back</td><td>Costly (duplicate environment, hard for microservices); all users switch at once so missed bugs hit everyone</td></tr>
+<tr><td><b>Canary</b> [S612]</td><td>Release v2 to a <b>small group</b> of users, then proceed to full rollout. E.g. a new feature to Asia Pacific first</td><td>Real users test it with limited risk</td><td>Needs routing and monitoring of the small group</td></tr></tbody></table></div>
+<div class="box remember"><b>One-liners:</b> Basic = everyone at once. Ramped = one node at a time. Blue/Green = two environments, flip the switch. Canary = a small slice first.</div>
+</div>
+
+<div class="card" id="l12-rag">
+<h3>Dockerizing a RAG model [S613]</h3>
+<p>Three parts, plus container files:</p>
+<ol><li><b>Retriever</b> (<code>retriever.py</code>): vector store such as FAISS / Elasticsearch that indexes and retrieves documents.</li><li><b>Generator</b> (<code>generator.py</code>): LLM (GPT-4 etc.) that writes the answer from retrieved documents.</li><li><b>API wrapper</b> (<code>app.py</code>): FastAPI / Flask app that takes user input and orchestrates the RAG flow.</li></ol>
+<p>Project layout: <code>rag_project/ retriever.py, generator.py, app.py, dockerfile, requirements.txt (dependencies), .env (environment variables, keep out of the image / repo)</code>.</p>
+</div>
+
+<div class="box remember"><h3>Remember (L12)</h3><ul>
+<li>Dockerfile &rarr; (<code>docker build</code>) image &rarr; (<code>docker run</code>) container. Push / pull via a registry (Docker Hub).</li>
+<li>Kubernetes = orchestrator: HA, scalability, disaster recovery. Master: API server, etcd, controller manager, scheduler. Worker: kubelet, kube-proxy, pods.</li>
+<li>Desired state (YAML) vs actual state (etcd status) = self-healing.</li>
+<li>Strategies: basic, ramped (K8s default), blue/green, canary.</li></ul></div>
+<div class="box traps"><h3>Traps (L12)</h3><ul>
+<li>Image is the template; container is the running instance.</li>
+<li>Pod is the smallest unit in Kubernetes, not the container.</li>
+<li>etcd stores state; the scheduler only decides placement.</li>
+<li>Blue = staging / new version, Green = production, in the slide's naming.</li>
+<li>Minikube is single-node, for development only.</li></ul></div>
+
+<div id="l12-rev"><h3>Self-test (L12)</h3>
+<details><summary>Q1 (2 marks). Dockerfile vs image vs container.</summary>Dockerfile: instruction set / blueprint. Image: built template with code, runtime, libraries. Container: running process of an image; one image can start many containers.</details>
+<details><summary>Q2 (2 marks). Why use containers (singer analogy)?</summary>Like the singer carrying their own mike and speakers, a container carries its own runtime and libraries, so the app behaves the same in dev, staging and production regardless of the host environment.</details>
+<details><summary>Q3 (2 marks). Name the master node components and one job each.</summary>API server (central entry point), etcd (cluster state store), controller manager (keeps desired replicas, rolling updates), scheduler (places pods on nodes).</details>
+<details><summary>Q4 (scenario). Your Deployment says 3 replicas but only 2 pods run. What happens and why?</summary>The controller notices desired (3, from the config) differs from actual (2, status from etcd) and creates a new pod: Kubernetes self-healing.</details>
+<details><summary>Q5 (scenario). Choose a strategy: (a) tiny internal tool, (b) bank app needing instant rollback, (c) new feature for a small region first.</summary>(a) Basic. (b) Blue/Green: flip traffic back instantly (accept the cost of two environments). (c) Canary.</details>
+<details><summary>Q6 (2 marks). Compare ramped and blue/green deployment.</summary>Ramped replaces nodes gradually in one environment (K8s default, simple rollback, needs old + new versions to coexist, slow). Blue/green runs two full environments and switches traffic at once (fast rollback, higher cost, all users switch together).</details>
+<details><summary>Q7 (design). How would you containerise a RAG app?</summary>Split into retriever, generator and a FastAPI app; write a Dockerfile installing requirements.txt, pass keys through .env / environment variables, build the image, run it as a container, then deploy on Kubernetes with a Deployment (replicas) and a Service.</details>
+</div>
+</section>
+
+<section class="lec s13" id="l13">
+<h2><span class="badge">Lecture 13</span>Data Analytics: four types plus cognitive</h2>
+<div class="banner">Big idea: analytics climbs a ladder of questions: <b>what happened</b> (descriptive), <b>why</b> (diagnostic), <b>what will happen</b> (predictive), <b>what should we do</b> (prescriptive). Cognitive analytics goes one level up: systems that reason and learn like humans. <span class="mut">[S315-342]</span></div>
+
+<div class="card" id="l13-what">
+<h3>What is data analytics and what is it for?</h3>
+<p><b>Data analytics</b> = cleaning, transforming and modelling data to discover useful information for business decisions. [S317]</p>
+<div class="grid">
+<div class="card plain"><h4>Goal 1: predict [S319]</h4><ul><li>Is a transaction fraud? (banking)</li><li>Will it rain tomorrow? (weather)</li><li>Is a tumour benign or malignant? (healthcare)</li></ul></div>
+<div class="card plain"><h4>Goal 2: find patterns</h4><ul><li>Top 10 coldest days of the year</li><li>Most-visited pages on a website</li><li>Most-searched celebrity of the year</li></ul></div>
+<div class="card plain"><h4>Goal 3: find relationships</h4><ul><li>Similar news articles (Bing, Google)</li><li>Similar patients in health records</li><li>Related products (recommendation)</li><li>News vs stock-price correlation</li></ul></div>
+</div>
+</div>
+
+<div class="card" id="l13-four">
+<h3>The four types of analytics</h3>
+<svg class="dg" viewBox="0 0 900 150" role="img"><title>Four analytics types ladder</title>
+<rect class="c1" x="10" y="85" width="200" height="55" rx="10"/><text class="tb" x="110" y="108" text-anchor="middle">Descriptive</text><text class="ts" x="110" y="126" text-anchor="middle">What happened?</text>
+<rect class="c2" x="235" y="60" width="200" height="80" rx="10"/><text class="tb" x="335" y="88" text-anchor="middle">Diagnostic</text><text class="ts" x="335" y="106" text-anchor="middle">Why did it happen?</text>
+<rect class="c3" x="460" y="35" width="200" height="105" rx="10"/><text class="tb" x="560" y="68" text-anchor="middle">Predictive</text><text class="ts" x="560" y="86" text-anchor="middle">What is likely to happen?</text>
+<rect class="c5" x="685" y="10" width="205" height="130" rx="10"/><text class="tb" x="787" y="48" text-anchor="middle">Prescriptive</text><text class="ts" x="787" y="66" text-anchor="middle">What should we do?</text>
+<path class="ar" d="M210 112H235"/><path class="ar" d="M435 100H460"/><path class="ar" d="M660 88H685"/></svg>
+<div class="tw"><table><tr><th></th><th>Descriptive [S320-323]</th><th>Diagnostic [S324-326]</th><th>Predictive [S327-329]</th><th>Prescriptive [S330-332]</th></tr>
+<tr><td><b>Question</b></td><td>What happened?</td><td>Why did it happen?</td><td>What is likely to happen?</td><td>What action to take (the slide words it "what might happen")</td></tr>
+<tr><td><b>Idea</b></td><td>Summarise past data, usually dashboards; also called statistical analysis; raw data from many sources</td><td>Builds on descriptive; <b>root cause analysis</b>: data discovery, data mining, drill down / drill through; finds relationships and behaviour patterns</td><td>Predict future trends using machine / deep learning; accuracy depends on <b>data quality and stability</b> of the situation</td><td>Data-driven decisions and corrective actions: remove a future problem or exploit a trend; needs historical internal data + external trends; ML / DL + business rules; uses AI to improve decisions</td></tr>
+<tr><td><b>Techniques</b></td><td>Descriptive statistics (histogram, correlation), data visualisation, exploratory analysis (Seaborn)</td><td>Pattern recognition, linear / logistic regression, neural networks, deep learning</td><td>Regression, classification; linear / logistic regression, SVM, deep learning</td><td>ML / DL with rules and optimisation</td></tr>
+<tr><td><b>Example</b></td><td>Telemedicine usage study during COVID-19 (South India hospital)</td><td>Effect of global warming on the South-west monsoon</td><td>COVID patient discharge prediction</td><td>Apollo cardiac-risk AI tool; "how to improve crop production?"</td></tr></tbody></table></div>
+<div class="box example"><span class="chip ex">Slide example [S329]</span><b>Predictive: COVID discharge.</b> 1,233 patients (2nd wave, Apr-Jun 2021). Inputs X: age, gender, co-morbidity, admit / discharge date, days of stay, severity. Output Y: discharge type (recovered / expired). EDA: univariate, bivariate, multivariate. Models: SVM, Naive Bayes, Logistic Regression, Decision Tree, KNN, ANN, Random Forest. <b>Best: Random Forest, 92% accuracy.</b></div>
+<div class="box example"><span class="chip ex">Slide example [S331]</span><b>Predictive then prescriptive: Apollo cardiovascular risk tool.</b> Predicting the risk of heart disease = <i>predictive</i>. Using that prediction to start early intervention and preventive care = <i>prescriptive</i>.</div>
+<div class="box example"><span class="chip ex">Slide exercise [S334-335]</span><b>Instagram Reels, all four.</b> Descriptive: followers, views, likes, comments; audience by country; follower activity per hour. Diagnostic: why your video's engagement is low. Predictive: trending topics and their likely engagement. Prescriptive: tips to raise average watch time.</div>
+<div class="box remember"><b>Trick to tell them apart:</b> past facts &rarr; descriptive; cause of the past &rarr; diagnostic; future numbers &rarr; predictive; recommended action &rarr; prescriptive.</div>
+</div>
+
+<div class="card" id="l13-cog">
+<h3>Cognitive analytics ("what I don't know?")</h3>
+<ul>
+<li>The <b>next level</b> after the four types: human cognition works on <b>context and reasoning</b>; cognitive systems mimic how humans reason and process, draw inferences using probability, and <b>continuously learn and reprogram themselves</b>. [S337]</li>
+<li>Uses semantics, AI, ML, deep learning, NLP, neural networks, and <b>all data types</b> (audio, video, text, images). Top tier of analytics maturity, but can also be used at earlier levels. [S338]</li>
+<li><b>Cognitive platform vs AI system:</b> you want an AI to <i>do</i> something for you; a cognitive platform is something you turn to for <i>collaboration or advice</i>. [S337]</li>
+</ul>
+<div class="tw"><table><tr><th>Use [S339-342]</th><th>Example</th></tr>
+<tr><td><b>Mental health</b></td><td>Woebot (Stanford): NLP chatbot using Cognitive Behavioural Therapy; reduced anxiety and depression in 18-28 year olds vs an information-only group; 85% used it daily or almost daily</td></tr>
+<tr><td><b>Healthcare diagnosis / treatment</b></td><td>IBM Watson Health analyses records, genetics, papers, trials to suggest personalised treatment; spots subtle patterns in MRI scans (early cancer)</td></tr>
+<tr><td><b>Customer service</b></td><td>Chatbots / virtual agents (Amelia, IBM Watson Assistant) understand emotion and context, escalate complex cases, recommend products</td></tr>
+<tr><td><b>Predictive maintenance</b></td><td>GE and Siemens analyse sensor data to predict equipment failure (aviation, power) and cut downtime</td></tr></tbody></table></div>
+</div>
+
+<div class="box remember"><h3>Remember (L13)</h3><ul>
+<li>Four types: descriptive, diagnostic, predictive, prescriptive; cognitive is above them.</li>
+<li>Diagnostic = root cause analysis (drill down, data mining). Predictive = regression / classification, depends on data quality.</li>
+<li>Prescriptive needs historical + external data and ML with business rules.</li>
+<li>Cognitive = context, reasoning, continuous learning, all data types.</li></ul></div>
+<div class="box traps"><h3>Traps (L13)</h3><ul>
+<li>Predicting the risk is predictive; acting on it early is prescriptive (Apollo example uses both).</li>
+<li>Descriptive does not explain <i>why</i>; that is diagnostic.</li>
+<li>Prediction accuracy depends on data quality and stability: a changed situation breaks it.</li>
+<li>The slide says prescriptive answers "what might happen", but its definition is about <b>what action to take</b>; write the action meaning in the exam.</li></ul></div>
+
+<div id="l13-rev"><h3>Self-test (L13)</h3>
+<details><summary>Q1 (2 marks). Name the four types of analytics and the question each answers.</summary>Descriptive: what happened. Diagnostic: why it happened. Predictive: what is likely to happen. Prescriptive: what action to take.</details>
+<details><summary>Q2 (scenario). A hospital dashboard shows monthly admissions by ward. Which type? What would diagnostic add?</summary>Descriptive (summarises past data). Diagnostic would explain why admissions rose in a ward (root cause: drill down, data mining).</details>
+<details><summary>Q3 (scenario). An e-commerce site predicts which customers will leave and offers each a discount. Classify both steps.</summary>Predicting churn is predictive; deciding the discount action for each customer is prescriptive.</details>
+<details><summary>Q4 (2 marks). Cognitive analytics vs the four types.</summary>The four types answer fixed questions about data; cognitive analytics mimics human reasoning with context, uses NLP / AI / deep learning on text, audio, images, learns continuously and acts as an adviser (Watson Health, Woebot).</details>
+<details><summary>Q5 (scenario). Apply all four types to a streaming service.</summary>Descriptive: hours watched per genre last month. Diagnostic: why drop-off rose after a UI change. Predictive: which users will cancel. Prescriptive: which offer or recommendation to show to retain them.</details>
+</div>
+</section>
+
+<section class="lec s14" id="l14">
+<h2><span class="badge">Lecture 14</span>IoT: architecture, edge, gateways, platforms</h2>
+<div class="banner">Big idea: IoT devices sense the world, the network carries the data, a processing layer cleans and analyses it (often at the <b>edge</b>, close to the source), and an application shows it to users. Platforms such as OpenRemote tie it together. <span class="mut">[S617-663]</span></div>
+
+<div class="card" id="l14-arch">
+<h3>IoT and its four-layer architecture</h3>
+<p><b>IoT</b> = a network of connected devices, sensors and physical objects that gather and share data (smart home devices, industrial sensors, wearables, smart cities). [S619]</p>
+<svg class="dg" viewBox="0 0 900 130" role="img"><title>Four IoT layers</title>
+<rect class="c1" x="10" y="20" width="200" height="80" rx="10"/><text class="tb" x="110" y="50" text-anchor="middle">1 Sensing</text><text class="ts" x="110" y="70" text-anchor="middle">devices + sensors collect data</text>
+<rect class="c2" x="240" y="20" width="200" height="80" rx="10"/><text class="tb" x="340" y="50" text-anchor="middle">2 Network</text><text class="ts" x="340" y="70" text-anchor="middle">gateway, protocols, security</text>
+<rect class="c3" x="470" y="20" width="200" height="80" rx="10"/><text class="tb" x="570" y="50" text-anchor="middle">3 Data processing</text><text class="ts" x="570" y="70" text-anchor="middle">clean, transform, analyse</text>
+<rect class="c5" x="700" y="20" width="190" height="80" rx="10"/><text class="tb" x="795" y="50" text-anchor="middle">4 Application</text><text class="ts" x="795" y="70" text-anchor="middle">show data, decisions</text>
+<path class="ar" d="M210 60H240"/><path class="ar" d="M440 60H470"/><path class="ar" d="M670 60H700"/></svg>
+<div class="tw"><table><tr><th>Layer</th><th>What it does [S622-626]</th></tr>
+<tr><td><b>1 Sensing</b></td><td>Devices and sensors collect data. Examples: environment (temperature, humidity, light, air quality), motion / proximity (IR, ultrasonic), wearables (heart rate, accelerometer), industrial (pressure, gas, vibration), smart home (thermostat, lock, Echo), healthcare (glucose, ECG), agriculture (soil moisture, pH), vehicles (tyre pressure, fuel, GPS)</td></tr>
+<tr><td><b>2 Network</b></td><td>Moves data between devices and the internet, usually through a <b>gateway</b>. Key: protocol configuration, <b>encryption, malware protection, authentication</b></td></tr>
+<tr><td><b>3 Data processing</b></td><td>All analysis: <b>cleaning, transformation, aggregation, analytics</b>. Can sit in the gateway (edge) or the cloud; the layer used for IoT analytics</td></tr>
+<tr><td><b>4 Application</b></td><td>Where processed data is shown to the end user, usually in the cloud; decisions made from it</td></tr></tbody></table></div>
+<div class="grid">
+<div class="card plain"><h4>Example: wearable fitness tracker [S627]</h4><ol><li>Sensing: accelerometer, heart rate, GPS.</li><li>Network: Bluetooth / Wi-Fi to phone or cloud.</li><li>Processing: remove noise, fill missing GPS; steps &rarr; distance / speed; hourly heart-rate summary.</li><li>Application: phone app with insights, goals, alerts.</li></ol></div>
+<div class="card plain"><h4>Example: air pollution monitoring [S628]</h4><ol><li>Sensing: CO2, PM2.5 and other gas sensors at many locations.</li><li>Network: cellular / Wi-Fi to a central server.</li><li>Processing: aggregate, real-time pollution levels, forecast trends.</li><li>Application: app / website with air quality, alerts, outdoor-activity advice.</li></ol></div>
+</div>
+</div>
+
+<div class="card" id="l14-edge">
+<h3>Edge computing and IoT gateway</h3>
+<ul>
+<li><b>Edge computing</b> = a distributed IT architecture where data is processed <b>at the periphery of the network, as close to the source as possible</b>: compute and storage placed where data is produced, bringing server resources, analysis and AI to sensors and actuators. [S630]</li>
+<li><b>Terms [S632]:</b> <b>edge device</b> (any device computing near the source), <b>edge server</b> (processes data near the source), <b>IoT gateway</b> (connects devices to the cloud, with extras: routing, protocol conversion, analytics).</li>
+</ul>
+<div class="box example"><span class="chip ex">Slide example [S633-635]</span><b>Smart ICU.</b><br>
+<b>Devices:</b> patient monitors (heart rate, SpO2, BP), ventilators, infusion pumps.<br>
+<b>Edge node (server / gateway in the ICU):</b> real-time processing and basic analytics (detects a sudden oxygen drop and alerts nurses at once); caches / buffers data locally and sends only summaries or anomaly reports to the cloud; <b>machine-to-machine</b>: the monitor can tell the ventilator to raise oxygen immediately, without waiting for the cloud.<br>
+<b>Cloud / data center:</b> full patient history, long-term analytics, risk models, remote specialists.</div>
+<p><b>More edge examples:</b> self-driving / self-parking cars decide in milliseconds from cameras, LiDAR, radar via NVIDIA Jetson and the on-board ECU [S639]; patient vitals processed near the point of care with Raspberry Pi, Intel NUC / Jetson Nano, smart monitors, wearables [S640].</p>
+<div class="box remember"><b>Key benefits of edge for IoT [S641]:</b> low latency (milliseconds), longer device battery life, access to analytics and AI (e.g. Azure Multi-Access Edge Compute, MEC), resilience (fewer failures), scalability, more efficient data management.</div>
+<h4>IoT gateway [S643-645]</h4>
+<p>A <b>centralised hub</b> connecting IoT devices and sensors to cloud computing, often with <b>two-way</b> data flow.</p>
+<div class="tw"><table><tr><th>Gateway function</th><th>Meaning</th></tr>
+<tr><td>Data aggregation</td><td>Collect and combine data from many devices</td></tr>
+<tr><td>Protocol translation</td><td>Bridge MQTT, CoAP, HTTP, Bluetooth</td></tr>
+<tr><td>Data processing</td><td>Preliminary processing at the edge; less data sent to the cloud, saves bandwidth</td></tr>
+<tr><td>Security</td><td>Encryption and protection between devices and cloud</td></tr>
+<tr><td>Connectivity management</td><td>Reliable communication despite network fluctuations</td></tr>
+<tr><td>Edge computing</td><td>Local analytics for fast, time-sensitive decisions</td></tr></tbody></table></div>
+<p><b>Gateway software:</b> AWS IoT Greengrass (local processing, Lambda at the edge), Azure IoT Edge (containers and ML models on edge devices), balenaOS + balenaCloud (lightweight OS and device management), Kaa IoT Gateway (open-source routing and transformation), ThingsBoard Gateway (converts device data for cloud platforms).</p>
+</div>
+
+<div class="card" id="l14-platform">
+<h3>IoT platforms and OpenRemote</h3>
+<ul>
+<li>An <b>IoT platform</b> is a multi-layer technology for <b>provisioning, management and automation</b> of connected devices; it acts as <b>middleware</b>. [S647]</li>
+<li><b>Platforms studied [S649]:</b> <b>OpenRemote</b> (open source, a real use case), <b>AWS IoT architecture</b> (commercial, to learn AWS resources), <b>ThingsBoard</b> (open source, build simple cases from scratch).</li>
+<li><b>Case study [S650]:</b> bipolar disorder (recurrent mood swings: manic and depressive episodes lasting days to months, affecting over 1% of people): IoT / wearables can track mood-related signals.</li>
+</ul>
+<div class="grid">
+<div class="card plain"><h4>OpenRemote [S653]</h4><ul><li>Open-source platform for building IoT and smart-management apps: smart homes, cities, energy, industrial automation.</li><li>Connects and manages devices, sensors, data; supports <b>MQTT</b>, HTTP, etc.</li><li><b>MQTT</b> = lightweight <b>publish-subscribe</b> messaging; topic-based; devices subscribe to topics and get only matching messages.</li></ul></div>
+<div class="card plain"><h4>Smart City parking demo [S655-663]</h4><ol><li><b>Map</b>: select "P" (parking), view asset data.</li><li><b>Assets</b>: parking attributes for Lijnbaan, Erasmusbrug, Markthal (data from ground sensors, overhead cameras, smart meters, ANPR number-plate readers).</li><li><b>Rules</b>: "When-Then" (e.g. "Parking: Almost Full") or "Flow".</li><li><b>Insights</b>: Parking Dashboard.</li></ol></div>
+</div>
+<div class="box example"><span class="chip ex">Slide calculation [S661]</span><b>Parking group total occupancy %</b> = spaces occupied (E + M + L) / spaces total (E + M + L) = 1246 / 1275 = <b>97.7%</b> (almost full, which triggers the "Almost Full" rule).</div>
+</div>
+
+<div class="box remember"><h3>Remember (L14)</h3><ul>
+<li>4 layers: sensing, network, data processing, application.</li>
+<li>Edge = process near the source: low latency, battery, resilience, less cloud traffic.</li>
+<li>Gateway: aggregation, protocol translation, processing, security, connectivity, edge compute.</li>
+<li>IoT platform = middleware; OpenRemote (open source, MQTT), AWS IoT, ThingsBoard.</li>
+<li>MQTT = publish / subscribe by topic.</li></ul></div>
+<div class="box traps"><h3>Traps (L14)</h3><ul>
+<li>Data processing (layer 3) can be at the gateway or in the cloud; the application layer is where users see results.</li>
+<li>The edge does <i>not</i> replace the cloud: it handles real-time work, the cloud keeps history and long-term analytics.</li>
+<li>Edge device, edge server and IoT gateway are different terms (a gateway connects devices to the cloud).</li></ul></div>
+
+<div id="l14-rev"><h3>Self-test (L14)</h3>
+<details><summary>Q1 (2 marks). Describe the four layers of IoT architecture.</summary>Sensing (devices and sensors collect data), network (gateway transfers it securely with protocols, encryption, authentication), data processing (clean, transform, aggregate, analyse; gateway or cloud), application (shows data to users and supports decisions).</details>
+<details><summary>Q2 (2 marks). Why use edge computing in an ICU?</summary>Real-time anomaly detection and alerts without cloud delay, M2M reaction (monitor tells ventilator), less network load by sending only summaries, resilience if the network fails; cloud keeps long-term history.</details>
+<details><summary>Q3 (2 marks). List four gateway functions.</summary>Data aggregation, protocol translation (MQTT, CoAP, HTTP, Bluetooth), preliminary processing, security / encryption, connectivity management, edge analytics.</details>
+<details><summary>Q4 (calc). A city has 1,275 parking spaces and 1,246 are occupied. Occupancy? Would an "almost full" rule at 95% fire?</summary>1246 / 1275 = 97.7%. Yes, above 95%.</details>
+<details><summary>Q5 (scenario). Map an air-pollution monitoring system to the four layers.</summary>Sensing: CO2 / PM2.5 sensors. Network: cellular or Wi-Fi to a server. Processing: aggregate and analyse in real time, forecast. Application: app / website with levels and alerts.</details>
+<details><summary>Q6 (2 marks). What is MQTT and why is it used in IoT?</summary>A lightweight publish-subscribe messaging protocol using topics: devices publish or subscribe to topics and receive only relevant messages; suits constrained devices and low bandwidth.</details>
+</div>
+</section>
+
+<section class="lec s15" id="l15">
+<h2><span class="badge">Lecture 15-16</span>IoT analytics: lifecycle, pre-processing, EDA, platforms</h2>
+<div class="banner">Big idea: IoT data goes through five steps (generate, collect, analyze, react, predict). Before analysis it must be <b>cleaned</b> (noise, missing, inconsistent, duplicate, biased data), then explored with <b>EDA</b>. Lecture 16 is only course review and Q&amp;A (no new content). <span class="mut">[S3-58]</span></div>
+
+<div class="card" id="l15-life">
+<h3>The IoT analytics life cycle</h3>
+<svg class="dg" viewBox="0 0 900 130" role="img"><title>IoT analytics life cycle</title>
+<rect class="c1" x="10" y="25" width="150" height="70" rx="10"/><text class="tb" x="85" y="55" text-anchor="middle">1 Generate</text><text class="ts" x="85" y="73" text-anchor="middle">telemetry from devices</text>
+<rect class="c2" x="190" y="25" width="150" height="70" rx="10"/><text class="tb" x="265" y="55" text-anchor="middle">2 Collect</text><text class="ts" x="265" y="73" text-anchor="middle">cache + buffer at edge</text>
+<rect class="c3" x="370" y="25" width="170" height="70" rx="10"/><text class="tb" x="455" y="55" text-anchor="middle">3 Analyze</text><text class="ts" x="455" y="73" text-anchor="middle">pre-process + EDA</text>
+<rect class="c4" x="570" y="25" width="150" height="70" rx="10"/><text class="tb" x="645" y="55" text-anchor="middle">4 React</text><text class="ts" x="645" y="73" text-anchor="middle">automatic decisions</text>
+<rect class="c5" x="750" y="25" width="140" height="70" rx="10"/><text class="tb" x="820" y="55" text-anchor="middle">5 Predict</text><text class="ts" x="820" y="73" text-anchor="middle">predictive analytics</text>
+<path class="ar" d="M160 60H190"/><path class="ar" d="M340 60H370"/><path class="ar" d="M540 60H570"/><path class="ar" d="M720 60H750"/></svg>
+<div class="tw"><table><tr><th>Step</th><th>Meaning</th></tr>
+<tr><td><b>1 Generate</b> [S6]</td><td>Devices produce <b>telemetry</b> (information collected from remote devices / sensors): temperature, fuel level, air quality</td></tr>
+<tr><td><b>2 Collect</b> [S7]</td><td>Data is cached and buffered at the edge (in memory or storage) until it can be processed or transmitted</td></tr>
+<tr><td><b>3 Analyze</b> [S8]</td><td>(a) Pre-process the data, (b) Exploratory Data Analysis (EDA)</td></tr>
+<tr><td><b>4 React</b> [S47]</td><td>Automatic real-time decisions fed back into a process: a detected equipment fault creates a support ticket; a booked meeting room is freed if no motion is detected</td></tr>
+<tr><td><b>5 Predict</b> [S48]</td><td>Predictive analytics, e.g. next day's air quality from the previous two days</td></tr></tbody></table></div>
+</div>
+
+<div class="card" id="l15-prep">
+<h3>Pre-processing: five data-quality problems</h3>
+<div class="tw"><table><tr><th>Problem [S10-18]</th><th>Meaning and example</th><th>Fixes</th></tr>
+<tr><td><b>Noise and outliers</b></td><td><i>Noise</i> = random / irrelevant points (errors). <i>Outliers</i> = valid but rare values far from the range. Example: a factory sensor (normal 20-100 &deg;C) occasionally reads 1,000 &deg;C because of an electrical fault: is it noise or an outlier?</td><td>Outlier detection (<b>Z-score, IQR</b>, ML models); <b>redundancy</b>: several sensors cross-check</td></tr>
+<tr><td><b>Missing data</b></td><td>Absent because of hardware faults, network outages, flat battery (smart meter silent for hours; wearable stops heart-rate data)</td><td><b>Imputation</b> (mean / median / mode or predictive model); alerts and monitoring</td></tr>
+<tr><td><b>Inconsistent data</b></td><td>Different formats, units or structure (Celsius vs Fahrenheit; different timestamp formats)</td><td><b>Standardization</b>; transformation pipeline (ETL); validation rules at ingestion</td></tr>
+<tr><td><b>Duplicate data</b></td><td>Repeated entries from redundant transmissions or errors (same reading sent twice; voice assistant logs "turn off the light" twice)</td><td><b>Deduplication</b> (hashing, unique IDs / timestamps / device IDs); dedupe at the edge; <b>rate-limiting</b>. Telling duplicates from valid data can be tricky</td></tr>
+<tr><td><b>Biased / unrepresentative data</b></td><td>Does not represent the target (traffic data only from rich areas; wearable data skewed to young users)</td><td>Diverse, representative sampling (<b>stratified sampling</b>); diverse device deployment</td></tr></tbody></table></div>
+<div class="box remember"><b>ETL for inconsistent data [S14]:</b> <b>Extract</b> (devices send real-time events to a broker such as Kafka / RabbitMQ) &rarr; <b>Transform</b> (stream processors such as Flink / Kinesis standardise in real time) &rarr; <b>Load</b> (database, data warehouse or dashboard; use Tableau / Power BI for BI dashboards).</div>
+<div class="box example"><span class="chip ex">Slide example [S15-16]</span><b>Standardising formats.</b> Sensor 1 sends JSON <code>{"sensor_id":1,"temperature_celsius":25.3}</code>; Sensor 2 sends CSV <code>2,27.8</code>; Sensor 3 sends nested JSON <code>{"id":3,"readings":{"temp":29.5}}</code>. A Flink <code>map(transform_record)</code> converts all three to one JSON schema <code>{"sensor_id", "temperature_celsius"}</code> by checking which format each record has.</div>
+</div>
+
+<div class="card" id="l15-imp">
+<h3>Imputation: mean, median, mode</h3>
+<div class="tw"><table><tr><th>Method [S19-25]</th><th>Use</th><th>Slide example</th></tr>
+<tr><td><b>Mean</b></td><td>Values fluctuate around a consistent range (temperature)</td><td>Temps 22.5, <i>missing</i>, 23.0, 22.8, <i>missing</i>, 23.5. Mean of the 4 observed = (22.5 + 23.0 + 22.8 + 23.5) / 4 = 91.8 / 4 = <b>22.95</b>; fill both gaps with 22.95</td></tr>
+<tr><td><b>Median</b></td><td>Data has <b>outliers</b> (PM2.5)</td><td>35, 42, 500 (outlier), 38, 40: mean = 655 / 5 = <b>131</b> (skewed by 500); median = sorted 35, 38, <b>40</b>, 42, 500 = <b>40</b> (realistic)</td></tr>
+<tr><td><b>Mode</b></td><td><b>Categorical</b> data (machine ON / OFF)</td><td>ON, OFF, missing, ON, missing, ON, ON: ON = 4, OFF = 1, so mode = <b>ON</b></td></tr></tbody></table></div>
+<div class="box remember"><b>Choosing:</b> numbers with a stable range &rarr; mean; numbers with outliers &rarr; median; categories &rarr; mode. Outliers wreck the mean, not the median.</div>
+<h4>Characteristics of an IoT dataset [S26-30]</h4>
+<ul>
+<li><b>Dimensionality</b>: number of attributes; <b>curse of dimensionality</b> = high-dimensional data is hard to analyse; reduce with <b>PCA</b>. Example: 50+ air parameters (PM2.5, PM10, NO2, CO, O3, SO2, NH3), weather, location, time.</li>
+<li><b>Sparsity</b>: most values are 0 (often under 1% non-zero); an advantage because only non-zero values need storing. If sensors work but most outputs are 0, only the non-zero sensors need processing. A malfunctioning sensor: fill manually or discard its data.</li>
+<li><b>Level of resolution</b>: patterns depend on it. Too fine (per second) and the pattern is buried in noise; too coarse (per hour) and it disappears.</li>
+</ul>
+</div>
+
+<div class="card" id="l15-eda">
+<h3>Exploratory Data Analysis (EDA)</h3>
+<p>EDA uncovers <b>patterns, relationships and anomalies</b> in IoT data. Four types: univariate, multivariate, temporal, spatial. [S32]</p>
+<div class="tw"><table><tr><th>Type</th><th>Idea and example</th><th>Techniques</th></tr>
+<tr><td><b>Univariate</b> [S33]</td><td>One variable's distribution (temperature readings, how often a device fails)</td><td>Histograms, <b>boxplots</b> (outliers), summary statistics (mean, median, std)</td></tr>
+<tr><td><b>Multivariate</b> [S39-40]</td><td>Relationships between variables (temperature vs humidity in a greenhouse; vehicle speed vs engine vibration)</td><td>Scatter plots, heatmaps of correlation matrices, <b>Pearson correlation</b></td></tr>
+<tr><td><b>Temporal</b> [S41-43]</td><td>Time dimension (daily energy use from smart meters; seasonal traffic)</td><td>Time-series plots (trend, seasonality), decomposition into trend + seasonality + noise</td></tr>
+<tr><td><b>Spatial</b> [S44-45]</td><td>Geolocation (air quality map of a city; delivery-truck GPS route optimisation)</td><td>Geospatial heat maps, cluster analysis for hotspots / anomalies</td></tr></tbody></table></div>
+<p><b>Tools [S46]:</b> Python (Pandas, Matplotlib, Seaborn, Plotly, scikit-learn), Tableau / Power BI / Grafana, and IoT platforms (AWS IoT Analytics, Azure IoT, Google Cloud IoT).</p>
+<h4>Boxplot (five-number summary) [S34-38]</h4>
+<p>Minimum, <b>Q1</b> (25% at or below), <b>median</b> (Q2), <b>Q3</b> (75% at or below), maximum. Box = Q1 to Q3; box length = <b>IQR</b> = Q3 &minus; Q1; whiskers go out to the extremes inside the fences.</p>
+<span class="chip an">Outlier rule</span> <code>lower fence = Q1 &minus; 1.5 &times; IQR</code>, <code>upper fence = Q3 + 1.5 &times; IQR</code>; values outside are outliers (plotted as points).
+<div class="box example"><span class="chip ex">Slide example [S36]</span><b>Data 10, 12, 14, 16, 18, 20, 22, 24 (8 values).</b> Min = 10; Q1 = (12 + 14)/2 = <b>13</b>; median = (16 + 18)/2 = <b>17</b>; Q3 = (20 + 22)/2 = <b>21</b>; max = 24.</div>
+<div class="box example"><span class="chip ex">Slide example [S37]</span><b>PM2.5: median 40, Q1 30, Q3 50.</b> IQR = 50 &minus; 30 = 20. Lower fence = 30 &minus; 1.5 &times; 20 = <b>0</b>; upper fence = 50 + 1.5 &times; 20 = <b>80</b>. Anything below 0 or above 80 is an outlier.</div>
+<div class="box example"><span class="chip an">Worked: slide exercise S38</span><b>20 temperatures 22.5 ... 28.0, 45.5.</b> Median = average of 10th and 11th = (25.5 + 25.8)/2 = <b>25.65</b>. Q1 = median of the lower ten = (24.0 + 24.2)/2 = <b>24.1</b>. Q3 = median of the upper ten = (27.0 + 27.2)/2 = <b>27.1</b>. IQR = 3.0. Fences: 24.1 &minus; 4.5 = 19.6 and 27.1 + 4.5 = 31.6. Min = 22.5, max whisker = 28.0, and <b>45.5 is an outlier</b> (above 31.6). (My working with the slide's median-of-halves method; the slide points to an online calculator, which may use a slightly different quartile rule.)</div>
+</div>
+
+<div class="card" id="l15-plat">
+<h3>ThingsBoard and AWS IoT</h3>
+<div class="grid">
+<div class="card plain"><h4>ThingsBoard [S50-52]</h4><ul><li>Open-source IoT platform to build use cases from scratch.</li><li><b>Device APIs:</b> MQTT, CoAP, HTTP. <b>Server-side APIs:</b> Administration REST API, RPC API, REST client.</li><li>Mini demo: an "Air Quality Monitoring" system with 1 device; send data with an HTTP POST; install with Docker.</li></ul></div>
+<div class="card plain"><h4>AWS IoT [S54-57]</h4><ul><li>Commercial platform used to understand AWS resources and architecture.</li><li>Example architecture: real-time IoT device monitoring with <b>Kinesis Data Analytics</b>; available as an <b>IaC CloudFormation template</b>.</li><li>(Component diagrams on the slides are images.)</li></ul></div>
+</div>
+</div>
+
+<div class="box remember"><h3>Remember (L15-16)</h3><ul>
+<li>Life cycle: generate, collect (edge buffer), analyze (pre-process + EDA), react, predict.</li>
+<li>Five data problems: noise / outliers, missing, inconsistent, duplicate, biased. Know a fix for each.</li>
+<li>Imputation: mean (stable), median (outliers), mode (categorical).</li>
+<li>Fences: Q1 &minus; 1.5 IQR and Q3 + 1.5 IQR. EDA types: univariate, multivariate, temporal, spatial.</li>
+<li>ETL = extract (Kafka), transform (Flink / Kinesis), load (DB / dashboard).</li></ul></div>
+<div class="box traps"><h3>Traps (L15-16)</h3><ul>
+<li>Noise = errors; outlier = valid but rare; do not delete outliers blindly.</li>
+<li>Mean imputation with an outlier gives 131 instead of a realistic 40: use the median.</li>
+<li>Quartile methods differ for even counts; state your method.</li>
+<li>Lecture 16 has no new content: it is review.</li></ul></div>
+
+<div id="l15-rev"><h3>Self-test (L15-16)</h3>
+<details><summary>Q1 (2 marks). List the five steps of the IoT analytics life cycle.</summary>Generate, collect, analyze (pre-process + EDA), react, predict.</details>
+<details><summary>Q2 (2 marks). Noise vs outlier; two ways to detect outliers.</summary>Noise: random or erroneous points. Outlier: valid but rare value far from the range. Detect with Z-score or IQR (or ML models); cross-check with redundant sensors.</details>
+<details><summary>Q3 (calc). Temperatures 20, 21, <i>missing</i>, 23, 24. Fill the gap using mean imputation. Would median differ?</summary>Mean of observed = (20 + 21 + 23 + 24)/4 = 22.0. Median of 20, 21, 23, 24 = (21 + 23)/2 = 22.0. Same here because there are no outliers (own numbers).</details>
+<details><summary>Q4 (calc). Readings 12, 14, 15, 16, 18, 20, 21, 60. Find Q1, median, Q3, IQR, the fences and any outliers (slide method: median of halves).</summary>Median = (16 + 18)/2 = 17. Q1 = (14 + 15)/2 = 14.5. Q3 = (20 + 21)/2 = 20.5. IQR = 6. Fences: 14.5 &minus; 9 = 5.5 and 20.5 + 9 = 29.5. 60 is an outlier (own numbers).</details>
+<details><summary>Q5 (scenario). Three sensor types send JSON, CSV and nested JSON. How do you integrate them?</summary>Use an ETL / stream pipeline: extract via a broker (Kafka / RabbitMQ), transform with Flink or Kinesis to one standard schema (and units), load into a database or dashboard; add validation rules at ingestion.</details>
+<details><summary>Q6 (2 marks). Why choose median over mean imputation for PM2.5 data?</summary>PM2.5 data can contain outliers; the mean is skewed (131 vs median 40 in the slide's set), the median stays realistic.</details>
+<details><summary>Q7 (scenario). Match EDA types: city air-quality map; daily meter energy pattern; temperature vs humidity.</summary>Spatial (geospatial heat map); temporal (time-series, decomposition); multivariate (scatter plot, correlation heatmap).</details>
+</div>
+</section>
+
+<section class="lec sc" id="cheat">
+<h2><span class="badge">Wrap-up</span>Cheat-sheet</h2>
+<div class="tw"><table>
+<tr><th>Concept</th><th>One-line definition</th><th>When / why</th></tr>
+<tr><td>Gen 3 ML</td><td>Transfer learning / transformers; use pre-trained models via APIs, pay-per-use</td><td>No training effort (L8)</td></tr>
+<tr><td>Pre-trained vs fine-tuned</td><td>General base on large data vs adapted with small domain data</td><td>Fine-tune for a specific task; cheaper than scratch (L8)</td></tr>
+<tr><td>Cognitive services</td><td>Cloud AI APIs (Language, Speech, Vision, Decision, Azure OpenAI) over REST/SDK</td><td>Add AI with no ML skills (L8)</td></tr>
+<tr><td>Hugging Face</td><td>Hub for Git-based repos, models, datasets; APIs for inference</td><td>Gen 3 model + data store; Kaggle is Gen 1/2 (L8)</td></tr>
+<tr><td>Task / Model / Dataset</td><td>Goal / algorithm performing it / data to train or test</td><td>Pick in that order (L8)</td></tr>
+<tr><td>Model card</td><td>Documentation of performance, use, limits, training data</td><td>Check before using a model (L8)</td></tr>
+<tr><td><code>pipeline()</code></td><td>High-level transformers API: task + model gives predictions</td><td>Quick NLP / CV / ASR inference (L8)</td></tr>
+<tr><td>NLU / NLG</td><td>Understand text / produce text</td><td>Both parts of a language model (L8-9)</td></tr>
+<tr><td>CV tasks</td><td>Detection, face recognition, feature extraction, classification, restoration, tracking, scene reconstruction, colorization</td><td>Match task to model (L8)</td></tr>
+<tr><td>ASR</td><td>Speech to text: features, acoustic, language model, decode</td><td>Assistants, transcription (L8)</td></tr>
+<tr><td>LLM</td><td>Deep-learning language model with billions+ parameters, trained on huge text</td><td>General-purpose language tasks (L9)</td></tr>
+<tr><td>SLM</td><td>Small, task-specific, low-compute language model</td><td>Constrained hardware, focused tasks (L9)</td></tr>
+<tr><td>Parameters</td><td>Learned network variables (GPT-3: 175 B)</td><td>Define "large" (L9)</td></tr>
+<tr><td>Token</td><td>Smallest text unit, often sub-word</td><td>Context limit and cost (L9)</td></tr>
+<tr><td>temperature / top_p</td><td>Randomness / cumulative-probability cut-off</td><td>Low for facts, high for creativity (L9)</td></tr>
+<tr><td>max_tokens / stream</td><td>Output cap / progressive tokens</td><td>Cost bound; real-time chat (L9)</td></tr>
+<tr><td>LLMOps</td><td>Operational management of LLMs in production</td><td>Monitor latency, errors, tokens, cost (L9-10)</td></tr>
+<tr><td>OpenAI 5 APIs</td><td>Chat, Embedding, DALL-E, Whisper, Fine-tuning</td><td>Pick by modality / need (L10)</td></tr>
+<tr><td>Embeddings</td><td>Vectors of text for similarity</td><td>Semantic search, clustering (L10)</td></tr>
+<tr><td>RAG</td><td>Ingest, retrieve, generate with citations</td><td>Frequently changing facts (L10)</td></tr>
+<tr><td>Fine-tuning (OpenAI)</td><td>Train a base model on JSONL examples, get a new model</td><td>Style, format, task behaviour (L10)</td></tr>
+<tr><td>API key security</td><td>Env vars / secrets manager, server-side, least privilege, rotation</td><td>Every LLM app (L10)</td></tr>
+<tr><td>Rivet</td><td>Open-source visual prompt-graph builder</td><td>Design / debug LLM workflows (L10)</td></tr>
+<tr><td>RAG (L11)</td><td>Retrieve relevant chunks, then generate; 6 stages load / split / embed+store / retrieve / answer / chat</td><td>Data too big for a prompt (L11)</td></tr><tr><td>Docker (L12)</td><td>Dockerfile builds an image; running an image gives a container</td><td>Same environment in dev, staging, prod (L12)</td></tr><tr><td>Kubernetes (L12)</td><td>Orchestrator: master (API server, etcd, controller manager, scheduler) + worker nodes running pods</td><td>HA, scaling, self-healing via desired vs actual state (L12)</td></tr><tr><td>Deployment strategies (L12)</td><td>Basic (all at once), ramped (rolling, K8s default), blue/green (switch environments), canary (small group first)</td><td>Zero-downtime releases (L12)</td></tr><tr><td>Four analytics (L13)</td><td>Descriptive what happened, diagnostic why, predictive what will happen, prescriptive what to do</td><td>Classify a scenario; cognitive adds reasoning (L13)</td></tr><tr><td>IoT layers (L14)</td><td>Sensing, network, data processing, application</td><td>Map any IoT system to the 4 layers (L14)</td></tr><tr><td>Edge computing (L14)</td><td>Process data close to the source</td><td>Low latency, battery, resilience, less cloud traffic (L14)</td></tr><tr><td>IoT gateway (L14)</td><td>Hub connecting devices to cloud: aggregation, protocol translation, processing, security</td><td>Bridges MQTT / CoAP / HTTP (L14)</td></tr><tr><td>MQTT (L14)</td><td>Lightweight publish-subscribe messaging by topic</td><td>IoT messaging (L14)</td></tr><tr><td>IoT analytics cycle (L15)</td><td>Generate, collect, analyze, react, predict</td><td>Pipeline from sensor to decision (L15)</td></tr><tr><td>IoT data quality (L15)</td><td>Noise / outliers, missing, inconsistent, duplicate, biased</td><td>Fix: Z-score / IQR, imputation, ETL, dedupe, stratified sampling (L15)</td></tr><tr><td>Imputation (L15)</td><td>Mean (stable range), median (outliers), mode (categorical)</td><td>Outlier 500 makes mean 131 vs median 40 (L15)</td></tr><tr><td>Boxplot (L15)</td><td>Min, Q1, median, Q3, max; fences Q1 - 1.5 IQR and Q3 + 1.5 IQR</td><td>Detect outliers (L15)</td></tr><tr><td>EDA types (L15)</td><td>Univariate, multivariate, temporal, spatial</td><td>Histogram / boxplot, scatter / heatmap, time series, geo heat map (L15)</td></tr></table></div>
+
+<h2 id="top20" style="margin-top:28px">Top likely exam questions (first 20: L8-10, then L11-16)</h2>
+<ol class="top">
+<li><b>Three generations of ML?</b> Gen 1 basic ML (label, train), Gen 2 deep learning (retrain on big data), Gen 3 transfer learning / transformers (use APIs, pay-per-use, no training).</li>
+<li><b>Pre-trained vs fine-tuned?</b> General, large-data, costly base vs task-adapted, efficient, often better on that task.</li>
+<li><b>What are cognitive services? Types?</b> Pre-trained cloud AI APIs over REST/SDK: Language, Speech, Vision, Decision, Azure OpenAI.</li>
+<li><b>Kaggle vs Hugging Face?</b> Datasets for Gen 1/2 vs models + datasets for Gen 3.</li>
+<li><b>Task, model, dataset in HF?</b> What to solve, what solves it, data to train/test.</li>
+<li><b>Steps to choose an HF model?</b> Problem kind, task, sub-task, model size, metrics, test on your data with Inference Providers.</li>
+<li><b>What is a model card?</b> Documentation on performance, intended use, limitations, training data.</li>
+<li><b>NLU vs NLG?</b> Understand (syntax, semantics, intent) vs generate text (Markov, RNN, LSTM, Transformers).</li>
+<li><b>Name transformer NLP applications.</b> QA, spam detection, sentiment, translation, text generation, summarization / paraphrasing / GEC.</li>
+<li><b>List CV tasks.</b> Detection, face recognition, feature extraction, classification, restoration, tracking, scene reconstruction, colorization.</li>
+<li><b>ASR stages?</b> Feature extraction, acoustic modelling, language modelling, decoding.</li>
+<li><b>LLM vs SLM?</b> Billions+ params, general, heavy compute vs far fewer, task-specific, light.</li>
+<li><b>What are parameters and tokens?</b> Learned weights (GPT-3 175 B); smallest text units, often sub-words; limit counts input + output.</li>
+<li><b>Explain temperature, top_p, max_tokens, stream.</b> Randomness; nucleus cumulative cut-off; output cap; progressive output.</li>
+<li><b>What is LLMOps?</b> Practices and tools to run LLMs in production (deploy, monitor latency / errors / tokens / cost).</li>
+<li><b>OpenAI's five APIs?</b> Chat/Completion, Embedding, DALL-E, Whisper, Fine-tuning.</li>
+<li><b>Fine-tuning steps and data format?</b> Select model, gather JSONL, pre-process, fine-tune to a new model, task adaptation; messages with roles.</li>
+<li><b>Context-based vs fine-tuned approach?</b> Per-query supplied document, no retraining, general vs company-data training, specialised.</li>
+<li><b>RAG pipeline and when to prefer it over fine-tuning?</b> Ingest, retrieve, generate with citations; prefer for frequently changing facts; combine when style also matters.</li>
+<li><b>Secure API-driven app and Rivet?</b> Backend validates, authenticates, calls model; keys in env / secret manager, server-side, least privilege; log usage without sensitive data. Rivet = visual node graph for LLM workflows.</li>
+<li><b>RAG: why and the six stages.</b> Fetch only relevant chunks for huge / changing data. Load PDF, split (1000 chars, 100 overlap), embed + FAISS, retrieve top 10, answer with an LLM chain, chat loop.</li>
+<li><b>Dockerfile vs image vs container; why Docker?</b> Blueprint, template, running instance. Same environment from dev to production; push / pull via a registry.</li>
+<li><b>Kubernetes architecture and self-healing.</b> Master: API server, etcd, controller manager, scheduler. Worker: kubelet, kube-proxy, pods. Controllers compare desired (YAML) vs actual (etcd) state and fix it.</li>
+<li><b>Compare deployment strategies.</b> Basic: all at once. Ramped: rolling, K8s default. Blue/green: two environments, flip traffic, costly. Canary: small group first.</li>
+<li><b>Four analytics types with an example each.</b> Descriptive (dashboards), diagnostic (root cause), predictive (COVID discharge, Random Forest 92%), prescriptive (act on cardiac-risk prediction); cognitive reasons with context.</li>
+<li><b>IoT layers, edge computing and gateway.</b> Sensing, network, processing, application. Edge = process near source (low latency, resilience). Gateway: aggregation, protocol translation, processing, security.</li>
+<li><b>Data quality issues in IoT and fixes; imputation.</b> Noise / outliers (Z-score, IQR), missing (imputation), inconsistent (ETL, standardise), duplicate (dedupe), biased (stratified sampling). Mean vs median vs mode.</li>
+<li><b>Boxplot calculation and EDA types.</b> Five-number summary, IQR = Q3 - Q1, fences 1.5 IQR; univariate, multivariate, temporal, spatial.</li>
+</ol>
+</section>
+</main>
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('theme');
+  var saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved)r.setAttribute('data-theme',saved);
+  b.addEventListener('click',function(){
+    var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+    var n=dark?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}
+  });
+  var links=[].slice.call(document.querySelectorAll('nav#side a.l'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var ids=links.map(function(a){return a.getAttribute('href').slice(1)}).filter(function(i){return document.getElementById(i)});
+  function spy(){
+    var cur=ids[0],y=window.scrollY+120;
+    ids.forEach(function(i){if(document.getElementById(i).offsetTop<=y)cur=i});
+    links.forEach(function(a){a.classList.remove('on')});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConvAI L12: Evaluating LLM Systems (from zero)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:44px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:26px 0 6px;font-size:18px}
+a{color:var(--ac)}.mut{color:var(--mut);font-size:13px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0}
+.toc ol{margin:6px 0;padding-left:22px}.toc li{margin:2px 0}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;font-size:17px;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.ana{border-left:5px solid #7c3aed}.rem{border-left:5px solid var(--ok);background:var(--okbg)}
+.trap{border-left:5px solid var(--bad);background:var(--badbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+.y{color:var(--ok);font-weight:700}.n{color:var(--bad);font-weight:700}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+svg{width:100%;height:auto;margin:8px 0}svg text{fill:var(--text);font:13px sans-serif}
+svg rect{stroke:var(--bd);stroke-width:1.5}.r1{fill:var(--acs)}.r2{fill:var(--okbg)}.r3{fill:var(--yl)}
+svg path{stroke:var(--mut);stroke-width:2;fill:none}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style></head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#why">1. The one idea behind the whole lecture</a><a class="n2" href="#run">2. Retrieval metrics: did we fetch the right chunks?</a><a class="n3" href="#h1">Hit rate: &quot;did we get at least one good one?&quot;</a><a class="n3" href="#h2">Precision@K: &quot;of what I fetched, how much was good?&quot;</a><a class="n3" href="#h3">Recall@K: &quot;of all the good stuff that exists, how much did I fetch?&quot;</a><a class="n3" href="#h4">F1: one number balancing both</a><a class="n2" href="#rank">3. Ranking metrics: are the good chunks near the top?</a><a class="n3" href="#h5">MRR (Mean Reciprocal Rank): &quot;how soon is the first good one?&quot;</a><a class="n3" href="#h6">AP and mAP (mean Average Precision): &quot;are all good ones near the top?&quot;</a><a class="n3" href="#h7">NDCG: &quot;how close is my order to the perfect order?&quot;</a><a class="n3" href="#h8">Context Precision@K: precision, but rank-aware</a><a class="n3" href="#h9">Which one to pick?</a><a class="n2" href="#ctx">4. Context relevance and context recall</a><a class="n3" href="#h10">Context relevance: &quot;is what I fetched on-topic?&quot;</a><a class="n3" href="#h11">Context recall: &quot;did I fetch everything needed?&quot;</a><a class="n2" href="#triad">5. The RAG Triad: checking the answer</a><a class="n3" href="#h12">Faithfulness: &quot;is every claim backed by the chunks?&quot;</a><a class="n3" href="#h13">Answer relevancy: &quot;does the answer address the question?&quot;</a><a class="n3" href="#h14">Reading the numbers to find the bug [S469]</a><a class="n2" href="#judge">6. LLM-as-a-judge: who does the grading?</a><a class="n3" href="#h15">Good rubrics [S473]</a><a class="n3" href="#h16">The 4 judge biases [S474]</a><a class="n3" href="#h17">Cohen&#x27;s κ: is the judge actually agreeing with humans?</a><a class="n2" href="#agent">7. Agent metrics: did the agent do the job, and can we trust it?</a><a class="n3" href="#h18">Outcome vs trajectory [S480]</a><a class="n3" href="#h19">Why did it fail? 8 failure types (travel-agent examples) [S483-S485]</a><a class="n2" href="#bench">8. Benchmarks, human eval, product vs model</a><a class="n3" href="#h20">Product eval vs model eval [S443]</a><a class="n3" href="#h21">Benchmark problems [S490]</a><a class="n3" href="#h22">Human evaluation [S444-S445]</a><a class="n3" href="#h23">Building the eval dataset (golden set) [S442]</a><a class="n2" href="#sheet">9. Formula sheet</a><a class="n2" href="#try">Try it yourself</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="convai.html#s12">full L12 in convai.html</a></p>
+<h1>Lecture 12: Evaluating LLM Systems, from zero</h1>
+<p class="mut">Slides S436 to S494 of the ConvAI deck. Slide numbers in [S…] = PDF page.</p>
+
+<div class="box"><b>How much is it worth?</b>
+Q4 = <b>8 marks</b>, shared by Session 12 (evaluation metrics) and Session 13 (bias to guardrails). So L12 is <b>roughly 4 of 40 marks (about 10%)</b>. The paper says numericals must show "formula, steps, final answer", and this lecture is where the numericals are. Learn sections 2 to 6 first; they are pure calculation and easy marks.</div>
+
+<div class="toc"><b>Read in this order</b><ol>
+<li><a href="#why">The one idea behind the whole lecture</a></li>
+<li><a href="#run">Retrieval metrics: hit rate, precision, recall, F1</a></li>
+<li><a href="#rank">Ranking metrics: MRR, mAP, NDCG, context precision</a></li>
+<li><a href="#ctx">Context relevance and context recall</a></li>
+<li><a href="#triad">The RAG Triad: faithfulness, answer relevancy</a></li>
+<li><a href="#judge">LLM-as-a-judge and Cohen's kappa</a></li>
+<li><a href="#agent">Agent metrics and pass^k</a></li>
+<li><a href="#bench">Benchmarks, human eval, product vs model</a></li>
+<li><a href="#sheet">Formula sheet</a> and <a href="#try">try it yourself</a></li>
+</ol></div>
+
+<!-- 1 -->
+<h2 id="why">1. The one idea behind the whole lecture</h2>
+<div class="big">With a normal classifier you compare the prediction to the label and count. With an LLM the answer is free text, so "correct" is fuzzy. Instead, we break the system into parts and measure each part separately.</div>
+<p>Classifier: prediction "cat", label "cat" → correct. Easy accuracy. LLM: prediction "this is an image of a tabby cat", label "photograph of a cat". Right or wrong? No simple count works. <span class="mut">[S440]</span></p>
+<p>A RAG chatbot has two halves. When the answer is bad, you need to know <b>which half</b> broke:</p>
+<svg viewBox="0 0 820 150" role="img"><title>RAG pipeline and where each metric looks</title>
+<rect class="r3" x="10" y="40" width="130" height="50" rx="8"/><text x="75" y="70" text-anchor="middle">User question</text>
+<rect class="r1" x="190" y="40" width="170" height="50" rx="8"/><text x="275" y="62" text-anchor="middle" font-weight="bold">Retriever</text><text x="275" y="80" text-anchor="middle">finds chunks</text>
+<rect class="r2" x="410" y="40" width="170" height="50" rx="8"/><text x="495" y="62" text-anchor="middle" font-weight="bold">Generator (LLM)</text><text x="495" y="80" text-anchor="middle">writes answer</text>
+<rect class="r3" x="630" y="40" width="170" height="50" rx="8"/><text x="715" y="70" text-anchor="middle">Answer</text>
+<path d="M140,65 L190,65"/><path d="M360,65 L410,65"/><path d="M580,65 L630,65"/>
+<text x="275" y="122" text-anchor="middle">Sections 2-4: did we fetch</text><text x="275" y="140" text-anchor="middle">the right chunks, in the right order?</text>
+<text x="555" y="122" text-anchor="middle">Section 5: is the answer true to the chunks</text><text x="555" y="140" text-anchor="middle">and on-topic?</text>
+<text x="410" y="22" text-anchor="middle">Section 6: who does the grading (an LLM judge) · Section 7: same idea for agents</text>
+</svg>
+<div class="box ana"><b>Analogy</b>A student writes a bad essay. Either they used the wrong books (retriever problem) or they had the right books and wrote nonsense (generator problem). You fix those differently, so you measure them separately.</div>
+
+<!-- 2 -->
+<h2 id="run">2. Retrieval metrics: did we fetch the right chunks?</h2>
+<p>We'll use one example for the whole section, taken from the slides <span class="mut">[S449]</span>:</p>
+<div class="box ex"><b>Running example</b>The library has <b>10 relevant documents</b> for this question. The retriever returns <b>K = 5</b>:
+<table><tr><th>Rank</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><td>Doc</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td></tr>
+<tr><td>Relevant?</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td></tr></table>
+3 relevant ones among the 5 fetched.</div>
+
+<h3 id="h1">Hit rate: "did we get at least one good one?"</h3>
+<div class="fm">Hit rate = queries with ≥1 relevant result / total queries</div>
+<p>One query here, and it has relevant docs → hit = 1. Over 100 queries where 78 had a hit → 78/100 = <b>0.78</b>. <span class="mut">[S447]</span></p>
+
+<h3 id="h2">Precision@K: "of what I fetched, how much was good?"</h3>
+<div class="fm">Precision@K = relevant in top K / K   →  3 / 5 = 0.6</div>
+
+<h3 id="h3">Recall@K: "of all the good stuff that exists, how much did I fetch?"</h3>
+<div class="fm">Recall@K = relevant in top K / total relevant  →  3 / 10 = 0.3</div>
+<div class="box ana"><b>Analogy: fishing</b>Precision = what fraction of your catch is fish (not boots). Recall = what fraction of all fish in the lake you caught. A tiny net has high precision, low recall; a giant net the opposite.</div>
+
+<h3 id="h4">F1: one number balancing both</h3>
+<div class="fm">F1 = 2 × P × R / (P + R) = 2 × 0.6 × 0.3 / 0.9 = 0.36 / 0.9 = 0.4</div>
+<div class="box trap"><b>Trap</b>Precision divides by <b>K</b> (what you fetched). Recall divides by <b>total relevant in the whole corpus</b> (10 here, not 5). Mixing these up is the most common mistake.</div>
+<div class="box trap"><b>Notice</b>None of these care about <b>order</b>. Docs relevant at ranks 1,3,5 or at 3,4,5 give the same precision. That's why section 3 exists.</div>
+
+<!-- 3 -->
+<h2 id="rank">3. Ranking metrics: are the good chunks near the top?</h2>
+<p>The LLM reads the top of its context most reliably, so a good chunk at rank 8 is almost wasted. <span class="mut">[S464]</span> Ranking metrics reward putting good chunks first.</p>
+<p>Slide example <span class="mut">[S451-S455]</span>, 3 chunks:</p>
+<table><tr><th></th><th>Rank 1</th><th>Rank 2</th><th>Rank 3</th></tr>
+<tr><td>Scenario A</td><td class="n">no</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Scenario B</td><td class="y">yes</td><td class="y">yes</td><td class="n">no</td></tr></table>
+<p>Both have 2 relevant of 3 (same precision). B is clearly better: its good chunks are on top.</p>
+
+<h3 id="h5">MRR (Mean Reciprocal Rank): "how soon is the first good one?"</h3>
+<ol><li>Find the rank of the <b>first</b> relevant item.</li><li>Take 1 / that rank → reciprocal rank (RR).</li><li>Average RR over all queries → MRR.</li></ol>
+<div class="fm">A: first relevant at rank 2 → RR = 1/2 = 0.5
+B: first relevant at rank 1 → RR = 1/1 = 1
+3 queries with RR 0.5, 1.0, 0.33 → MRR = 1.83 / 3 ≈ 0.61</div>
+<p>Use when only <b>one</b> good answer matters (FAQ chatbot). <span class="mut">[S452, S458]</span></p>
+
+<h3 id="h6">AP and mAP (mean Average Precision): "are all good ones near the top?"</h3>
+<ol><li>Walk down the list. At <b>each relevant item</b>, compute precision up to that rank.</li><li>Average those values → AP (for one query).</li><li>Average AP over all queries → mAP.</li></ol>
+<div class="fm">A: relevant at 2 and 3 → (P@2 + P@3) / 2 = (1/2 + 2/3) / 2 = 0.58
+B: relevant at 1 and 2 → (P@1 + P@2) / 2 = (1/1 + 2/2) / 2 = 1.0</div>
+<p>Use when relevance is yes/no and you must find <b>all</b> of them (legal clauses). <span class="mut">[S451, S458]</span></p>
+
+<h3 id="h7">NDCG: "how close is my order to the perfect order?"</h3>
+<p>Each relevant item earns points, but points get <b>shrunk the lower it sits</b>. Then compare with the best possible order.</p>
+<ol><li><b>DCG</b> = sum over ranks of relevance / log(rank + 1).</li><li><b>IDCG</b> = the same thing for the ideal order (sort relevances high to low).</li><li><b>NDCG = DCG / IDCG</b>, always between 0 and 1.</li></ol>
+<div class="box ex"><b>Binary example (Scenario A, relevances 0,1,1)</b> using log₂:
+<table><tr><th>rank r</th><th>rel</th><th>log₂(r+1)</th><th>rel / log</th></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>2</td><td>1</td><td>1.585</td><td>0.631</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.5</td></tr></table>
+DCG = 0 + 0.631 + 0.5 = 1.131. Ideal order is 1,1,0 → IDCG = 1/1 + 1/1.585 = 1.631. <b>NDCG = 1.131 / 1.631 = 0.693</b>.</div>
+<div class="box trap"><b>The slides use log₁₀ here</b> <span class="mut">[S454]</span> and get DCG 3.757, IDCG 5.418 (they divide by log, so numbers look big). The <b>ratio is the same, 0.693</b>, because the log base cancels out. Graded slide S456 uses log₂. In the exam, state which base you use.</div>
+<div class="box ex"><b>Graded example</b> <span class="mut">[S456]</span>: relevance 0-3 (3 = answers it directly)
+<table><tr><th>rank</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><td>gain</td><td>3</td><td>1</td><td>0</td><td>2</td><td>3</td></tr>
+<tr><td>log₂(r+1)</td><td>1</td><td>1.585</td><td>2</td><td>2.322</td><td>2.585</td></tr>
+<tr><td>gain/log</td><td>3</td><td>0.631</td><td>0</td><td>0.861</td><td>1.161</td></tr></table>
+DCG = 5.653. Ideal order 3,3,2,1,0 → IDCG = 6.323. <b>NDCG@5 = 0.894</b>. Binary precision would say 4/5 = 0.8 for any order; NDCG sees that a "3" is stuck at rank 5.</div>
+
+<h3 id="h8">Context Precision@K: precision, but rank-aware</h3>
+<p>Like AP: average precision@k <b>only at ranks where the chunk is relevant</b>. <span class="mut">[S464]</span></p>
+<div class="fm">Relevant at ranks 1, 3, 4 (of 5):
+(1/1 + 2/3 + 3/4) / 3 = (1 + 0.667 + 0.75) / 3 = 0.806
+Same 3 relevant moved to ranks 3, 4, 5:
+(1/3 + 2/4 + 3/5) / 3 = 0.478     (plain precision is 0.6 both times)</div>
+
+<h3 id="h9">Which one to pick?</h3>
+<table><tr><th>Metric</th><th>Asks</th><th>Use when</th><th>Domain example [S458]</th></tr>
+<tr><td>MRR</td><td>how soon is the first hit</td><td>one good answer is enough</td><td>support FAQ</td></tr>
+<tr><td>mAP</td><td>are all hits high up</td><td>yes/no relevance, need every hit</td><td>legal clauses</td></tr>
+<tr><td>NDCG</td><td>how close to ideal order</td><td>graded relevance (0-3, 1-5)</td><td>e-commerce, news, medical (+Recall@K)</td></tr></table>
+<div class="box rem"><b>Remember</b>Graded scores → NDCG. Binary + full coverage → mAP. Only first answer matters → MRR. <span class="mut">[S457]</span></div>
+
+<!-- 4 -->
+<h2 id="ctx">4. Context relevance and context recall</h2>
+<div class="box ex"><b>Running example</b> <span class="mut">[S460-S463]</span>: medical bot, question "What are the side effects of Metformin?" 3 chunks retrieved:
+<table><tr><th>Chunk</th><th>Says</th><th>Relevant?</th></tr>
+<tr><td>1</td><td>nausea, diarrhoea, stomach upset</td><td class="y">yes</td></tr>
+<tr><td>2</td><td>FDA approved it in 1994</td><td class="n">no (history)</td></tr>
+<tr><td>3</td><td>rarely lactic acidosis</td><td class="y">yes</td></tr></table></div>
+
+<h3 id="h10">Context relevance: "is what I fetched on-topic?"</h3>
+<div class="fm">Binary: relevant chunks / total chunks = 2 / 3 = 0.67
+Graded (human or LLM scores 1-5): chunk scores 5, 1, 4 → (5+1+4)/3 = 3.33</div>
+
+<h3 id="h11">Context recall: "did I fetch everything needed?"</h3>
+<p>Needs a <b>ground truth</b> (the ideal full answer from a doctor). Split it into claims and check each one against the chunks.</p>
+<table><tr><th>Ground-truth claim</th><th>Found in</th></tr>
+<tr><td>nausea</td><td class="y">chunk 1</td></tr><tr><td>diarrhoea</td><td class="y">chunk 1</td></tr><tr><td>stomach upset</td><td class="y">chunk 1</td></tr><tr><td>lactic acidosis</td><td class="y">chunk 3</td></tr><tr><td>vitamin B12 deficiency</td><td class="n">not retrieved</td></tr></table>
+<div class="fm">Context recall = supported claims / claims in ground truth = 4 / 5 = 0.80</div>
+<div class="box rem"><b>Remember</b>Relevance = <b>quality</b> (no junk). Recall = <b>completeness</b> (nothing missing). Relevance needs no ground truth; recall does.</div>
+
+<!-- 5 -->
+<h2 id="triad">5. The RAG Triad: checking the answer</h2>
+<div class="big">Three questions. If all three pass, the answer is very likely correct. If one fails, it tells you which stage broke. <span class="mut">[S466]</span></div>
+<svg viewBox="0 0 820 190" role="img"><title>RAG triad: query, context, answer and the three checks between them</title>
+<rect class="r3" x="330" y="10" width="160" height="44" rx="8"/><text x="410" y="37" text-anchor="middle" font-weight="bold">Query</text>
+<rect class="r1" x="60" y="130" width="160" height="44" rx="8"/><text x="140" y="157" text-anchor="middle" font-weight="bold">Context (chunks)</text>
+<rect class="r2" x="600" y="130" width="160" height="44" rx="8"/><text x="680" y="157" text-anchor="middle" font-weight="bold">Answer</text>
+<path d="M330,40 L200,130"/><path d="M490,40 L620,130"/><path d="M220,152 L600,152"/>
+<text x="180" y="78" text-anchor="middle">1. Context relevance</text><text x="180" y="96" text-anchor="middle" class="mut">blames retrieval</text>
+<text x="640" y="78" text-anchor="middle">3. Answer relevance</text><text x="640" y="96" text-anchor="middle">blames generation/prompt</text>
+<text x="410" y="140" text-anchor="middle">2. Groundedness (faithfulness)</text><text x="410" y="180" text-anchor="middle">blames generation</text>
+</svg>
+<p>None of the three need a hand-written correct answer (reference-free), so they can run on live traffic. Answer correctness and context recall do need ground truth, so they run offline on a golden set.</p>
+
+<h3 id="h12">Faithfulness: "is every claim backed by the chunks?"</h3>
+<p>The bot answered: "Metformin causes nausea, diarrhoea and stomach upset. Rarely lactic acidosis. <b>It should be taken with food.</b>" <span class="mut">[S467]</span></p>
+<div class="fm">Claims in answer: 5. Backed by chunks: 4 (the "with food" claim is in no chunk)
+Faithfulness = 4 / 5 = 0.80</div>
+<p>"Take with food" is true in real life, but it isn't in the context, so it counts as a hallucination. Above 0.85 is healthy; below 0.70 should block a release.</p>
+
+<h3 id="h13">Answer relevancy: "does the answer address the question?"</h3>
+<ol><li>A judge LLM reads the answer and guesses the questions it answers (n = 3).</li><li>Embed each guessed question and compare it to the real one with cosine similarity.</li><li>Average them.</li></ol>
+<div class="fm">0.94 (common side effects?) + 0.81 (lactic acidosis?) + 0.68 (how to take it?)
+Answer relevancy = 2.43 / 3 = 0.81</div>
+
+<div class="box trap"><b>Two easy-to-mix ratios</b>Context recall = claims in the <b>ground truth</b> that the chunks cover. Faithfulness = claims in the <b>answer</b> that the chunks cover. Both came out 4/5 here, but they're different denominators.</div>
+
+<h3 id="h14">Reading the numbers to find the bug <span class="mut">[S469]</span></h3>
+<table><tr><th>Symptom</th><th>Means</th><th>Fix</th></tr>
+<tr><td>Context recall low</td><td>right chunk never fetched</td><td>chunking, embedding model, top-K, query rewrite</td></tr>
+<tr><td>Context precision low</td><td>fetched but buried</td><td>add a reranker</td></tr>
+<tr><td>Faithfulness low, context fine</td><td>LLM is making things up</td><td>prompt: no outside knowledge, cite per claim, lower temperature</td></tr>
+<tr><td>Relevance low, faithfulness high</td><td>true but off-topic</td><td>prompt / query understanding</td></tr>
+<tr><td>All high, users unhappy</td><td>measuring the wrong thing</td><td>redo rubric and golden set</td></tr></table>
+<div class="box rem"><b>Remember</b>Fix upstream first: no prompt can rescue a document the retriever never returned.</div>
+<p class="mut">Tools [S470]: Ragas (RAG metrics), DeepEval (pytest-style tests, G-Eval), TruLens (origin of the Triad), Phoenix / LangSmith / Braintrust (tracing and monitoring), LMArena / MT-Bench (model ranking).</p>
+
+<!-- 6 -->
+<h2 id="judge">6. LLM-as-a-judge: who does the grading?</h2>
+<div class="big">Humans are slow and expensive, so we use a strong LLM with a written rubric as the grader. But the judge itself can be biased, so we test it against humans. <span class="mut">[S472]</span></div>
+<table><tr><th>Mode</th><th>Gets</th><th>Gives</th><th>Good for</th><th>Weakness</th></tr>
+<tr><td>Pointwise</td><td>one answer + rubric</td><td>a score</td><td>dashboards, gating</td><td>scores drift over time</td></tr>
+<tr><td>Pairwise</td><td>two answers</td><td>winner</td><td>picking a model/prompt</td><td>position bias, O(n²) pairs</td></tr>
+<tr><td>Reference-based</td><td>answer + gold answer</td><td>similarity</td><td>regression tests</td><td>needs ground truth, punishes paraphrase</td></tr></table>
+
+<h3 id="h15">Good rubrics <span class="mut">[S473]</span></h3>
+<ul><li>Describe each score level concretely ("a 3 looks like…"). Anchored rubrics raise judge-human κ from about 0.40 to 0.78.</li>
+<li>Short scales (yes/no or 1-3) beat 1-10.</li><li>Reasoning first, then score.</li><li>2-3 example answers per level.</li><li>Score correctness, completeness, tone and safety separately.</li><li>Version-lock the rubric.</li></ul>
+
+<h3 id="h16">The 4 judge biases <span class="mut">[S474]</span></h3>
+<table><tr><th>Bias</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Position</td><td>first option wins more</td><td>run A-B and B-A, count only if both agree</td></tr>
+<tr><td>Verbosity</td><td>longer answer scores higher</td><td>tell judge to ignore length</td></tr>
+<tr><td>Self-preference</td><td>likes its own model family</td><td>check with a judge from another provider</td></tr>
+<tr><td>Authority</td><td>confident tone / citations score higher</td><td>verify claims against the reference</td></tr></table>
+<p>For important decisions, use a <b>panel</b> of different judges (PoLL). <span class="mut">[S474, S476]</span></p>
+
+<h3 id="h17">Cohen's κ: is the judge actually agreeing with humans?</h3>
+<p>Raw agreement looks good even by luck. κ removes the luck part. <span class="mut">[S475]</span></p>
+<div class="box ex"><b>Slide example: 100 answers, human vs judge</b>
+<table><tr><th></th><th>Judge pass</th><th>Judge fail</th><th>Total</th></tr>
+<tr><th>Human pass</th><td>45</td><td>10</td><td>55</td></tr><tr><th>Human fail</th><td>8</td><td>37</td><td>45</td></tr>
+<tr><th>Total</th><td>53</td><td>47</td><td>100</td></tr></table>
+<ol><li><b>Observed agreement</b> Pₒ = diagonal / total = (45 + 37) / 100 = <b>0.82</b></li>
+<li><b>Chance both "pass"</b> = (55/100) × (53/100) = 0.2915</li>
+<li><b>Chance both "fail"</b> = (45/100) × (47/100) = 0.2115</li>
+<li><b>Chance agreement</b> Pₑ = 0.2915 + 0.2115 = <b>0.503</b></li>
+<li><b>κ</b> = (Pₒ − Pₑ) / (1 − Pₑ) = (0.82 − 0.503) / 0.497 = <b>0.64</b></li></ol>
+82% sounds great, but the real signal beyond chance is only 0.64.</div>
+<table><tr><th>κ</th><th>Meaning</th><th>OK for</th></tr>
+<tr><td>&lt; 0.40</td><td>fair or worse</td><td>nothing</td></tr><tr><td>0.40-0.60</td><td>moderate</td><td>exploration only</td></tr>
+<tr><td>0.60-0.80</td><td>substantial</td><td>most product rubrics (tone, style)</td></tr><tr><td>&gt; 0.85</td><td>near-human</td><td>medical, legal, finance, safety</td></tr></table>
+
+<!-- 7 -->
+<h2 id="agent">7. Agent metrics: did the agent do the job, and can we trust it?</h2>
+<div class="big">For agents, a right final answer isn't enough. We also check the path it took, the cost, and whether it succeeds every time. <span class="mut">[S479-S483]</span></div>
+<table><tr><th>Metric</th><th>Means</th></tr>
+<tr><td>Task Success Rate (TSR)</td><td>share of tasks fully done</td></tr>
+<tr><td>Tool-call accuracy</td><td>share of tool/API calls that were valid</td></tr>
+<tr><td>Steps per goal</td><td>average loop iterations per task</td></tr>
+<tr><td>Memory retention</td><td>remembers earlier chat/state</td></tr>
+<tr><td>Cost per successful task</td><td>total spend / successes (not / attempts)</td></tr>
+<tr><td>pass^k</td><td>chance it succeeds <b>all k</b> times in a row</td></tr>
+<tr><td>Escalation rate</td><td>share handed to a human</td></tr></table>
+
+<div class="box ex"><b>Worked example: 200 tasks</b> <span class="mut">[S482]</span>
+<div class="fm">TSR             = 146 / 200          = 0.73
+Tool-call acc.  = 1702 / 1840        = 0.925
+Spend           = 5.2M × $3/M + 1.1M × $15/M = 15.60 + 16.50 = $32.10
+Cost per task   = 32.10 / 200        = $0.161
+Cost per success= 32.10 / 146        = $0.220   (37% higher)
+pass^3 = 0.73³ = 0.389     pass^5 = 0.73⁵ = 0.207</div>
+A 73% agent succeeds 5 times in a row only 21% of the time.</div>
+<div class="box trap"><b>pass@k vs pass^k</b>pass@k = "at least one of k tries worked" (rewards one lucky run). pass^k = "all k tries worked" = p<sup>k</sup> (reliability).</div>
+
+<h3 id="h18">Outcome vs trajectory <span class="mut">[S480]</span></h3>
+<table><tr><th></th><th>Outcome</th><th>Trajectory</th></tr>
+<tr><td>Asks</td><td>was the goal reached?</td><td>was the path valid?</td></tr>
+<tr><td>Cost</td><td>cheap, one check</td><td>expensive, per-step judge</td></tr>
+<tr><td>Misses</td><td>"lucky pass": right result by a bad/unsafe path</td><td>right path but user still unhappy</td></tr></table>
+<p>Practice: check outcome on every run, and review 10-20% of trajectories step by step.</p>
+
+<h3 id="h19">Why did it fail? 8 failure types (travel-agent examples) <span class="mut">[S483-S485]</span></h3>
+<table><tr><th>Failure</th><th>Example</th></tr>
+<tr><td>Planning</td><td>books hotel before confirming the flight</td></tr>
+<tr><td>Tool selection</td><td>calls cancel_booking() instead of book_flight()</td></tr>
+<tr><td>Schema / parameter</td><td>sends an invalid date</td></tr>
+<tr><td>Error recovery</td><td>keeps retrying after a timeout</td></tr>
+<tr><td>Context loss</td><td>forgets the window-seat request</td></tr>
+<tr><td>Premature termination</td><td>books flight, never sends itinerary</td></tr>
+<tr><td>Runaway cost</td><td>searches hotels forever</td></tr>
+<tr><td>Policy violation</td><td>books business class against company policy</td></tr></table>
+
+<!-- 8 -->
+<h2 id="bench">8. Benchmarks, human eval, product vs model</h2>
+<h3 id="h20">Product eval vs model eval <span class="mut">[S443]</span></h3>
+<table><tr><th></th><th>Product eval</th><th>Model eval</th></tr>
+<tr><td>Question</td><td>does <b>my system</b> work?</td><td>is this a good model in general?</td></tr>
+<tr><td>Data</td><td>custom, from my scenarios</td><td>public benchmarks</td></tr>
+<tr><td>Example</td><td>is my support bot accurate?</td><td>which LLM is best at math?</td></tr></table>
+<div class="box ana"><b>Analogy</b> <span class="mut">[S487]</span>Benchmarks are school exams (general skill). Product evals are job reviews (can it do <i>this</i> job).</div>
+<h3 id="h21">Benchmark problems <span class="mut">[S490]</span></h3>
+<ul><li><b>Saturation</b>: most models score ~90%, so differences are noise (MMLU).</li>
+<li><b>Contamination</b>: test questions leaked into training data. Defences: LiveBench (monthly refresh), private holdouts (HLE, ARC-AGI-2).</li>
+<li>Pick the benchmark for the job: for a support agent use τ²-Bench / BFCL, not MMLU. <span class="mut">[S488]</span></li></ul>
+<h3 id="h22">Human evaluation <span class="mut">[S444-S445]</span></h3>
+<p>Forms: Likert 1-5, yes/no preference, fine-grained 0-1 score. Limits: quality varies, expensive, slow. So: automate most, check some by hand.</p>
+<h3 id="h23">Building the eval dataset (golden set) <span class="mut">[S442]</span></h3>
+<p>Take it from real traffic, cover all intents (coverage beats volume), synthesise then human-review, 50-200 labels to calibrate a judge, freeze and version it, keep a slice of past failures.</p>
+
+<!-- 9 -->
+<h2 id="sheet">9. Formula sheet</h2>
+<table><tr><th>Metric</th><th>Formula</th></tr>
+<tr><td>Hit rate</td><td>queries with ≥1 relevant / total queries</td></tr>
+<tr><td>Precision@K</td><td>relevant in top K / K</td></tr>
+<tr><td>Recall@K</td><td>relevant in top K / all relevant</td></tr>
+<tr><td>F1</td><td>2PR / (P + R)</td></tr>
+<tr><td>RR, MRR</td><td>1 / rank of first relevant; average over queries</td></tr>
+<tr><td>AP, mAP</td><td>mean of P@k at each relevant rank; average over queries</td></tr>
+<tr><td>NDCG@K</td><td>DCG / IDCG, DCG = Σ rel / log(r+1)</td></tr>
+<tr><td>Context precision@K</td><td>mean of P@k at relevant ranks only</td></tr>
+<tr><td>Context relevance</td><td>relevant chunks / chunks (or mean 1-5 score)</td></tr>
+<tr><td>Context recall</td><td>ground-truth claims covered / ground-truth claims</td></tr>
+<tr><td>Faithfulness</td><td>answer claims supported / answer claims</td></tr>
+<tr><td>Answer relevancy</td><td>mean cosine(generated questions, real question)</td></tr>
+<tr><td>Cohen's κ</td><td>(Pₒ − Pₑ) / (1 − Pₑ)</td></tr>
+<tr><td>Cost per success</td><td>total spend / successful tasks</td></tr>
+<tr><td>pass^k</td><td>p<sup>k</sup></td></tr></table>
+
+<h2 id="try">Try it yourself</h2>
+<p>Cover the answer, work it out, then open.</p>
+<details><summary>1. Retriever returns 4 chunks: relevant at ranks 2 and 4. There are 3 relevant chunks in total. Find P@4, R@4, F1, RR, AP.</summary>
+<div class="fm">P@4 = 2/4 = 0.5      R@4 = 2/3 = 0.667
+F1 = 2 × 0.5 × 0.667 / 1.167 = 0.571
+RR = 1/2 = 0.5       AP = (P@2 + P@4) / 2 = (1/2 + 2/4) / 2 = 0.5</div></details>
+<details><summary>2. Graded relevances by rank: 2, 0, 3. Find NDCG@3 (log₂).</summary>
+<div class="fm">DCG  = 2/1 + 0/1.585 + 3/2 = 3.5
+Ideal order 3,2,0: IDCG = 3/1 + 2/1.585 + 0 = 4.262
+NDCG = 3.5 / 4.262 = 0.821</div></details>
+<details><summary>3. Human vs judge, 100 items: both pass 40, human pass & judge fail 10, human fail & judge pass 15, both fail 35. Find κ.</summary>
+<div class="fm">Pₒ = (40 + 35) / 100 = 0.75
+Human pass 50, judge pass 55
+Pₑ = 0.50 × 0.55 + 0.50 × 0.45 = 0.275 + 0.225 = 0.50
+κ = (0.75 − 0.50) / 0.50 = 0.50  → moderate, exploration only</div></details>
+<details><summary>4. An agent succeeds 90% of the time. A user needs 4 tasks done in a row. Chance all succeed?</summary>
+<div class="fm">pass^4 = 0.9⁴ = 0.656  (about 66%)</div></details>
+<details><summary>5. Answer has 6 claims, 4 found in the retrieved chunks. Ground truth has 5 claims, chunks cover 3. Faithfulness? Context recall? What to fix first?</summary>
+<div class="fm">Faithfulness = 4/6 = 0.67 (hallucinating, below 0.70)
+Context recall = 3/5 = 0.60 (retriever missing facts)
+Fix the retriever first: upstream before generation.</div></details>
+</main></div></body></html>

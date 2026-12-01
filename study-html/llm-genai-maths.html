@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM-GenAI: every numerical, explained slowly</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style></head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#m0">0. Maths toolkit from zero</a><a class="n3" href="#h1">0.1 Fractions, decimals, percentages</a><a class="n3" href="#h2">0.2 Powers and roots</a><a class="n3" href="#h3">0.3 The number e, and exp</a><a class="n3" href="#h4">0.4 Logarithms (log and ln)</a><a class="n3" href="#h5">0.5 Σ (sigma) = &quot;add them all up&quot;</a><a class="n3" href="#h6">0.6 Matrix shapes: the only rule</a><a class="n3" href="#h7">0.7 Big numbers and memory units</a><a class="n3" href="#h8">0.8 σ (sigmoid): turns any number into a probability</a><a class="n3" href="#m0t">0b. Lookup tables (use these if you have no calculator)</a><a class="n2" href="#f1">1. Matrix shapes: embedding, LM head, weight tying</a><a class="n2" href="#f2">2. Multi-head attention shapes</a><a class="n2" href="#f3">3. Attention scores by hand</a><a class="n2" href="#f4">4. Softmax and temperature</a><a class="n2" href="#f5">5. Greedy, top-k and top-p sampling</a><a class="n2" href="#f6">6. Scaling laws: Kaplan vs Chinchilla</a><a class="n2" href="#e1">7. GPU memory for model weights</a><a class="n2" href="#e2">8. KV-cache memory</a><a class="n2" href="#e3">9. Quantization: symmetric and asymmetric</a><a class="n3" href="#h9">Symmetric (absmax) [S313]</a><a class="n3" href="#h10">Asymmetric (zero-point) [S314]</a><a class="n2" href="#e4">10. LoRA parameter count</a><a class="n2" href="#e5">11. Mixture of Experts: total vs active parameters</a><a class="n2" href="#e6">12. Speculative decoding: accept/reject</a><a class="n2" href="#a1">13. Reward model loss (Bradley-Terry)</a><a class="n2" href="#a2">14. PPO: probability ratio, clipping, KL penalty</a><a class="n2" href="#a3">15. GRPO advantage</a><a class="n2" href="#a4">16. DPO loss</a><a class="n2" href="#v1">17. Perplexity</a><a class="n2" href="#v2">18. Word-level precision, recall, F1</a><a class="n2" href="#v3">19. BLEU</a><a class="n2" href="#v4">20. ROUGE-1, ROUGE-2, ROUGE-L</a><a class="n2" href="#v5">21. RAG metrics (RAGAS style)</a><a class="n2" href="#r1">22. BM25</a><a class="n2" href="#r2">23. Cosine similarity (dense retrieval)</a><a class="n2" href="#r3">24. Reciprocal Rank Fusion (hybrid search)</a><a class="n2" href="#g1">25. Agent token cost: Router vs Subagents</a><a class="n2" href="#exam">Exam-style practice (with mark-wise answers)</a><a class="n3" href="#x1">E1. Summary evaluation: BLEU and ROUGE [3 + 2 = 5 Marks]</a><a class="n3" href="#x2">E2. Perplexity of two checkpoints [2 + 2 + 2 = 6 Marks]</a><a class="n3" href="#x3">E3. Temperature changes the nucleus [4 Marks]</a><a class="n3" href="#x4">E4. Will it fit on one GPU? [2 + 2 + 2 = 6 Marks]</a><a class="n3" href="#x5">E5. Quantize one weight [3 Marks]</a><a class="n3" href="#x6">E6. LoRA budget [4 Marks]</a><a class="n3" href="#x7">E7. Speculative decoding by hand [4 Marks]</a><a class="n3" href="#x8">E8. Reward model and DPO [2 + 3 = 5 Marks]</a><a class="n3" href="#x9">E9. GRPO plus PPO clipping [4 Marks]</a><a class="n3" href="#x10">E10. Full RAG evaluation [6 Marks]</a><a class="n3" href="#x11">E11. BM25 + dense = hybrid [3 + 2 = 5 Marks]</a><a class="n3" href="#x12">E12. Scaling-law budget [3 Marks]</a><a class="n3" href="#x13">E13. Shapes and parameter count [3 Marks]</a><a class="n2" href="#end">How to write any numerical in the exam</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="llm-genai.html">LLM-GenAI main page</a> · <a href="../LLM-GenAI/qp/practice-sets-3-4.html">practice Sets 3-4</a></p>
+<h1>LLM-GenAI: every numerical, explained slowly</h1>
+<p class="mut">Every calculation type in the end-sem deck (<code>Watermark-NSP1-s126-LLMforGenAI.pdf</code>) and in the two given papers. [S123] = slide 123. Each topic follows the same pattern: <b>what it means → the formula in plain words → the slide's example, one step at a time → common mistake → try one yourself</b>.</p>
+
+<div class="big">Start with Section 0 even if it feels basic. Almost every numerical in this course only needs: fractions, multiply/divide, "e to the power", "log", and averages. Nothing more.</div>
+
+<div class="toc"><b>Contents</b>
+<a href="#m0">0. Maths toolkit from zero</a>
+<a href="#m0t">0b. Lookup tables (ln, e^x, σ)</a>
+<a href="#f1">1. Matrix shapes: embedding & LM head</a>
+<a href="#f2">2. Multi-head attention shapes</a>
+<a href="#f3">3. Attention scores by hand (Q·K, softmax)</a>
+<a href="#f4">4. Softmax & temperature</a>
+<a href="#f5">5. Greedy, top-k, top-p</a>
+<a href="#f6">6. Scaling laws (Chinchilla)</a>
+<a href="#e1">7. GPU memory for weights</a>
+<a href="#e2">8. KV-cache memory</a>
+<a href="#e3">9. Quantization: symmetric & asymmetric</a>
+<a href="#e4">10. LoRA parameter count</a>
+<a href="#e5">11. MoE total vs active</a>
+<a href="#e6">12. Speculative decoding accept/reject</a>
+<a href="#a1">13. Reward model (Bradley-Terry) loss</a>
+<a href="#a2">14. PPO: ratio, clipping, KL penalty</a>
+<a href="#a3">15. GRPO advantage</a>
+<a href="#a4">16. DPO loss</a>
+<a href="#v1">17. Perplexity</a>
+<a href="#v2">18. Word precision / recall / F1</a>
+<a href="#v3">19. BLEU (sentence & corpus)</a>
+<a href="#v4">20. ROUGE-1, ROUGE-2, ROUGE-L</a>
+<a href="#v5">21. RAG metrics (RAGAS)</a>
+<a href="#r1">22. BM25</a>
+<a href="#r2">23. Cosine similarity</a>
+<a href="#r3">24. Reciprocal Rank Fusion</a>
+<a href="#g1">25. Agent token cost</a>
+<a href="#exam">Exam-style practice (13 Qs)</a>
+<a href="#end">Exam answer template</a>
+</div>
+
+<!-- ============ 0 ============ -->
+<h2 id="m0">0. Maths toolkit from zero</h2>
+
+<h3 id="h1">0.1 Fractions, decimals, percentages</h3>
+<p>A fraction is just "top ÷ bottom". <b>3/5</b> means 3 ÷ 5 = <b>0.6</b>. To turn a decimal into a percentage, × 100: 0.6 = <b>60%</b>.</p>
+<div class="fm">3/5 = 0.6 = 60%        1/4 = 0.25 = 25%        2/3 = 0.667 = 66.7%</div>
+<p>Percentage change = (new − old) ÷ old × 100. Example: 6.05 → 6.36 gives (6.36 − 6.05) ÷ 6.05 = 0.31 ÷ 6.05 = 0.051 = <b>5.1% higher</b>.</p>
+
+<h3 id="h2">0.2 Powers and roots</h3>
+<p><b>x²</b> means x × x. <b>x³</b> = x × x × x. <b>0.73⁵</b> = 0.73 × 0.73 × 0.73 × 0.73 × 0.73.</p>
+<p>A root undoes a power. <b>√9</b> = 3 because 3² = 9. <b>∛8</b> (the "cube root", also written 8<sup>1/3</sup>) = 2 because 2³ = 8.</p>
+<div class="box slow"><b>Slowly: what does "to the power 1/3" mean?</b>x<sup>1/3</sup> asks "which number, multiplied by itself 3 times, gives x?" For 40<sup>1/3</sup>: 3 × 3 × 3 = 27 (too small), 3.5³ = 42.9 (too big), 3.42³ ≈ 40. So 40<sup>1/3</sup> ≈ 3.42. On a calculator, type <code>40 ^ (1/3)</code> (with the brackets!).</div>
+
+<h3 id="h3">0.3 The number e, and exp</h3>
+<p><b>e</b> is just a fixed number, like π. <b>e ≈ 2.718</b>. "exp(x)" and "e<sup>x</sup>" mean the same thing: 2.718 to the power x.</p>
+<div class="fm">e^0 = 1        e^1 = 2.718        e^2 = 7.389        e^(−1) = 1/e = 0.368</div>
+<p>Rules you'll use: e<sup>0</sup> = 1 always. A <b>negative</b> power means "1 divided by": e<sup>−0.5</sup> = 1 / e<sup>0.5</sup> = 1 / 1.649 = 0.607. A bigger x gives a much bigger e<sup>x</sup>, which is why softmax makes the biggest score dominate.</p>
+<p>Calculator: the key is <code>eˣ</code> (often SHIFT + <code>ln</code>). Phone calculator (turn it sideways): <code>eˣ</code>. Google: type <code>e^1.8</code>.</p>
+
+<h3 id="h4">0.4 Logarithms (log and ln)</h3>
+<p>A log is the <b>reverse of a power</b>. It answers: "what power gives me this number?"</p>
+<table><tr><th>Written</th><th>Asks</th><th>Example</th></tr>
+<tr><td>ln x (natural log, base e)</td><td>e to what power = x?</td><td>ln 2.718 = 1, ln 1 = 0, ln 0.5 = −0.693</td></tr>
+<tr><td>log₁₀ x (base 10)</td><td>10 to what power = x?</td><td>log₁₀ 100 = 2, log₁₀ 1.5 = 0.176</td></tr>
+<tr><td>log₂ x (base 2)</td><td>2 to what power = x?</td><td>log₂ 8 = 3, log₂ 3 = 1.585</td></tr></table>
+<div class="box slow"><b>Three facts that cover 90% of exam logs</b>
+<ol><li><b>ln of a number below 1 is negative.</b> Probabilities are always ≤ 1, so ln(probability) is always ≤ 0. That's why formulas put a minus sign in front: −ln(0.5) = +0.693.</li>
+<li><b>ln(a × b) = ln a + ln b.</b> Logs turn multiplication into addition. So ln(0.4 × 0.5) = ln 0.4 + ln 0.5 = −0.916 + −0.693 = −1.609.</li>
+<li><b>ln and exp cancel.</b> e<sup>ln x</sup> = x. So exp(average of ln values) is a "geometric mean". BLEU and perplexity both use this.</li></ol></div>
+<p>Calculator: <code>ln</code> key = natural log; <code>log</code> key = base 10. For log₂ x, type <code>ln(x) ÷ ln(2)</code>.</p>
+<div class="box trap"><b>Which log does the slide use?</b>BLEU, perplexity, DPO and the reward model use <b>ln</b> (natural log). The BM25 example uses <b>log₁₀</b> [S409]. NDCG uses log₂. Always write the base in your answer.</div>
+
+<h3 id="h5">0.5 Σ (sigma) = "add them all up"</h3>
+<div class="fm">Σ xᵢ  for x = 3, 5, 2   →   3 + 5 + 2 = 10
+(1/N) Σ xᵢ               →   10 / 3 = 3.33   (this is just the average)</div>
+
+<h3 id="h6">0.6 Matrix shapes: the only rule</h3>
+<p>A matrix of shape <b>[rows × columns]</b>. You can multiply <b>[a × b] × [b × c]</b> only when the <b>inner numbers match</b> (both b). The answer has the <b>outer numbers</b>: <b>[a × c]</b>.</p>
+<div class="fm">[1 × 50,000] × [50,000 × 4,096] = [1 × 4,096]      inner 50,000 = 50,000 ✓
+[6 × 768]    × [768 × 64]       = [6 × 64]</div>
+<p><b>Transpose</b> (ᵀ) just flips the shape: if E is [50,000 × 4,096], Eᵀ is [4,096 × 50,000].</p>
+
+<h3 id="h7">0.7 Big numbers and memory units</h3>
+<div class="fm">1 thousand (K) = 1,000       1 million (M) = 1,000,000
+1 billion (B) = 1,000,000,000            1 trillion (T) = 1,000 B
+8B × 20 = 160B        15T ÷ 160B = 15,000B ÷ 160B = 93.75</div>
+<p>Bytes per number: <b>FP32 = 4 bytes, FP16/BF16 = 2, INT8 = 1, INT4 = 0.5</b>. 1 GB ≈ 10<sup>9</sup> bytes, so "7B params × 2 bytes = 14 GB" works directly.</p>
+
+<h3 id="h8">0.8 σ (sigmoid): turns any number into a probability</h3>
+<div class="fm">σ(x) = 1 / (1 + e^(−x))
+σ(0) = 0.5   (no preference)      σ(big +) → 1      σ(big −) → 0</div>
+<p>Worked: σ(0.9) = 1 / (1 + e<sup>−0.9</sup>) = 1 / (1 + 0.407) = 1 / 1.407 = <b>0.711</b>.</p>
+
+<h3 id="m0t">0b. Lookup tables (use these if you have no calculator)</h3>
+<table><tr><th colspan="2">ln x</th><th colspan="2">eˣ</th><th colspan="2">σ(x)</th></tr>
+<tr><td>ln 0.9</td><td>−0.105</td><td>e^−1</td><td>0.368</td><td>σ(−2)</td><td>0.119</td></tr>
+<tr><td>ln 0.8</td><td>−0.223</td><td>e^−0.5</td><td>0.607</td><td>σ(−1)</td><td>0.269</td></tr>
+<tr><td>ln 0.75</td><td>−0.288</td><td>e^−0.333</td><td>0.717</td><td>σ(−0.5)</td><td>0.378</td></tr>
+<tr><td>ln 0.7</td><td>−0.357</td><td>e^0.5</td><td>1.649</td><td>σ(−0.2)</td><td>0.450</td></tr>
+<tr><td>ln 0.667</td><td>−0.405</td><td>e^0.8</td><td>2.226</td><td>σ(0)</td><td>0.500</td></tr>
+<tr><td>ln 0.6</td><td>−0.511</td><td>e^1</td><td>2.718</td><td>σ(0.2)</td><td>0.550</td></tr>
+<tr><td>ln 0.5</td><td>−0.693</td><td>e^1.5</td><td>4.482</td><td>σ(0.5)</td><td>0.622</td></tr>
+<tr><td>ln 0.4</td><td>−0.916</td><td>e^1.8</td><td>6.050</td><td>σ(0.9)</td><td>0.711</td></tr>
+<tr><td>ln 0.333</td><td>−1.099</td><td>e^2</td><td>7.389</td><td>σ(1)</td><td>0.731</td></tr>
+<tr><td>ln 0.25</td><td>−1.386</td><td>e^2.25</td><td>9.488</td><td>σ(2)</td><td>0.881</td></tr>
+<tr><td>ln 0.2</td><td>−1.609</td><td>e^2.5</td><td>12.18</td><td></td><td></td></tr>
+<tr><td>ln 0.1</td><td>−2.303</td><td>e^3</td><td>20.09</td><td></td><td></td></tr></table>
+
+<!-- ============ FOUNDATIONS ============ -->
+<h2 id="f1">1. Matrix shapes: embedding, LM head, weight tying</h2>
+<p><b>What it means:</b> every token ID has a row in the embedding table E. At the end, the model multiplies by Eᵀ to get one score (logit) per vocabulary word. "Weight tying" means both steps use the same E.</p>
+<div class="box ex"><b>Slide question [S333-S338]: |V| = 50,000, d = 4,096, weights tied</b>
+<ol class="steps">
+<li><b>Shape of E</b> = [|V| × d] = <b>[50,000 × 4,096]</b>. Eᵀ = <b>[4,096 × 50,000]</b> (just flipped).</li>
+<li><b>One token's embedding:</b> one-hot [1 × 50,000] × E [50,000 × 4,096]. The inner numbers match, so the result is <b>[1 × 4,096]</b>. In practice it just picks row t of E (a lookup).</li>
+<li><b>Logits:</b> u = h × Eᵀ = [1 × 4,096] × [4,096 × 50,000] = <b>[1 × 50,000]</b>: one score per word. <b>Softmax</b> turns them into probabilities.</li>
+<li><b>Parameters saved by tying</b> = |V| × d = 50,000 × 4,096 = <b>204,800,000 ≈ 205 M</b>.</li>
+<li>For generation, use the logits at the <b>last position N</b>. Thanks to causal masking, it has seen all previous tokens.</li></ol></div>
+<p class="mut">Llama-3-8B [S37]: 128,256 × 4,096 ≈ 525 M; untied = 2 × 525 M ≈ 1.05 B ≈ 13% of 8 B.</p>
+<details><summary>Try one: |V| = 32,000, d = 2,048. Shape of the logits, and parameters saved by tying?</summary>
+<div class="fm">logits = [1 × 2,048] × [2,048 × 32,000] = [1 × 32,000]
+saved  = 32,000 × 2,048 = 65,536,000 ≈ 65.5 M</div></details>
+
+<h2 id="f2">2. Multi-head attention shapes</h2>
+<p><b>What it means:</b> the d-wide vector is split equally among h heads. Each head works on d/h numbers, then the heads are glued back together.</p>
+<div class="box ex"><b>Slide question [S339-S340]: N = 6 tokens, d = 768, h = 12</b>
+<ol class="steps">
+<li>Per-head size: d<sub>k</sub> = d<sub>v</sub> = d / h = 768 / 12 = <b>64</b>.</li>
+<li>Per-head weights W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>: [d × d<sub>k</sub>] = <b>[768 × 64]</b>.</li>
+<li>Input X = [N × d] = [6 × 768]. Q = X × W<sup>Q</sup> = [6 × 768] × [768 × 64] = <b>[6 × 64]</b>. Same for K and V.</li>
+<li>One head's output = [6 × 64]. Glue 12 heads side by side: [6 × (12 × 64)] = <b>[6 × 768]</b>.</li>
+<li>W<sup>O</sup> = [(h·d<sub>v</sub>) × d] = <b>[768 × 768]</b>. Final output [6 × 768] × [768 × 768] = <b>[6 × 768]</b>, the same shape as the input, so layers can stack.</li>
+<li>Why the compute stays the same: each head costs N²·(d/h), and h heads cost h × N²·(d/h) = <b>N²·d</b>, the same as one big head.</li></ol></div>
+<p class="mut">Original Transformer: d = 512, h = 8 → 64 [S19-S21]. Llama-3-8B: d = 4096, h = 32 → 128.</p>
+<details><summary>Try one: N = 10, d = 1024, h = 16. d_k? Shape of Q per head? Shape after concatenation?</summary>
+<div class="fm">d_k = 1024/16 = 64     Q per head = [10 × 64]     concat = [10 × 1024]     W_O = [1024 × 1024]</div></details>
+
+<h2 id="f3">3. Attention scores by hand</h2>
+<p><b>What it means:</b> the query token asks "how similar am I to each key?" (dot product), divides by √d<sub>k</sub> so the numbers don't blow up, turns the scores into weights with softmax, then blends the values by those weights. [S17, S296]</p>
+<div class="fm">Attention(Q,K,V) = softmax( Q·Kᵀ / √d_k ) · V</div>
+<div class="box slow"><b>Slowly: a dot product</b>Multiply matching positions and add. [1, 0] · [1, 1] = (1×1) + (0×1) = 1. [2, 3] · [4, 1] = 8 + 3 = 11.</div>
+<div class="box ex"><b>Worked (small numbers, d<sub>k</sub> = 2)</b> <span class="mut">numbers invented for practice; the formula is from S17</span><br>
+q = [1, 0]; keys k₁ = [1, 0], k₂ = [0, 1], k₃ = [1, 1]; values v₁ = [1, 0], v₂ = [0, 2], v₃ = [3, 1]
+<ol class="steps">
+<li>Dot products: q·k₁ = 1, q·k₂ = 0, q·k₃ = 1.</li>
+<li>Divide by √2 = 1.414: <b>0.707, 0, 0.707</b>.</li>
+<li>e to each: e<sup>0.707</sup> = 2.028, e<sup>0</sup> = 1, e<sup>0.707</sup> = 2.028. Sum = 5.056.</li>
+<li>Softmax weights = each ÷ sum: <b>0.401, 0.198, 0.401</b> (they add to 1).</li>
+<li>Output = 0.401·[1,0] + 0.198·[0,2] + 0.401·[3,1] = [0.401 + 0 + 1.203, 0 + 0.396 + 0.401] = <b>[1.604, 0.797]</b>.</li></ol></div>
+<div class="box trap"><b>Mistake</b>Forgetting the √d<sub>k</sub> division, or dividing by d<sub>k</sub> instead of its square root.</div>
+
+<h2 id="f4">4. Softmax and temperature</h2>
+<p><b>What it means:</b> softmax turns raw scores (logits) into probabilities that add up to 1. Temperature T divides the logits first. <b>T &gt; 1 flattens</b> the distribution (more random), <b>T &lt; 1 sharpens</b> it (more greedy). [S214-S215, S219]</p>
+<div class="fm">pᵢ = e^(zᵢ / T) / Σⱼ e^(zⱼ / T)</div>
+<div class="box ex"><b>Worked: logits z = [2, 1, 0]</b> <span class="mut">practice numbers</span>
+<table><tr><th></th><th>T = 1</th><th>T = 2</th><th>T = 0.5</th></tr>
+<tr><td>divide by T</td><td>2, 1, 0</td><td>1, 0.5, 0</td><td>4, 2, 0</td></tr>
+<tr><td>e to each</td><td>7.389, 2.718, 1</td><td>2.718, 1.649, 1</td><td>54.60, 7.389, 1</td></tr>
+<tr><td>sum</td><td>11.107</td><td>5.367</td><td>62.99</td></tr>
+<tr><td><b>probabilities</b></td><td><b>0.665, 0.245, 0.090</b></td><td><b>0.506, 0.307, 0.186</b></td><td><b>0.867, 0.117, 0.016</b></td></tr></table>
+Higher T flattened it (0.665 → 0.506); lower T sharpened it (0.665 → 0.867). The slide's gold/magic example shows the same thing: at T = 1.5, gold drops from 40% to 20% and magic rises from 3% to 15% [S219].</div>
+<details><summary>Try one: logits [1, 0]. Probabilities at T = 1?</summary>
+<div class="fm">e^1 = 2.718, e^0 = 1, sum = 3.718 → 2.718/3.718 = 0.731, 1/3.718 = 0.269</div></details>
+
+<h2 id="f5">5. Greedy, top-k and top-p sampling</h2>
+<ul><li><b>Greedy:</b> always pick the highest probability.</li>
+<li><b>Top-k:</b> keep exactly the k most likely tokens, then <b>renormalise</b> (divide each by their total).</li>
+<li><b>Top-p (nucleus):</b> keep the <b>smallest set</b> whose probabilities add up to <b>at least p</b>, then renormalise.</li></ul>
+<div class="box ex"><b>Slide example [S216]: "I took my dog…"</b> for 0.40, to 0.25, with 0.17, and 0.13, by 0.05
+<ol class="steps"><li><b>Top-k = 3:</b> keep for, to, with. Their total = 0.40 + 0.25 + 0.17 = <b>0.82</b>.</li>
+<li>Renormalise: 0.40/0.82 = <b>0.487</b>, 0.25/0.82 = <b>0.304</b>, 0.17/0.82 = <b>0.207</b> (add to 1 ✓).</li>
+<li><b>Top-p = 0.8:</b> add from the top: 0.40 → 0.65 → 0.82 ≥ 0.8, stop. Same 3 tokens, same renormalised numbers.</li></ol>
+The second slide example [S217-S218] (gold 40, a 25, treasure 15 → 80%) works the same way.</div>
+<div class="box trap"><b>Mistake</b>Top-p stops at the first point where the sum <b>reaches or passes</b> p. Don't stop just before it. And always renormalise.</div>
+<details><summary>Try one: probs 0.5, 0.2, 0.15, 0.1, 0.05 with top-p = 0.75. Which tokens, and their new probabilities?</summary>
+<div class="fm">0.5 → 0.7 (still &lt; 0.75) → 0.85 ≥ 0.75 → keep 3 tokens, total 0.85
+0.5/0.85 = 0.588, 0.2/0.85 = 0.235, 0.15/0.85 = 0.176</div></details>
+
+<h2 id="f6">6. Scaling laws: Kaplan vs Chinchilla</h2>
+<div class="box ex"><b>Slide question [S341-S343, S100]</b>
+<ol class="steps"><li><b>Kaplan (2020):</b> 10× compute → about 5× params, 2× data (grow the model faster). Example: GPT-3, 175B params on 300B tokens.</li>
+<li><b>Chinchilla (2022):</b> grow both equally, about 3.1× each, because 3.1 × 3.1 ≈ 10. Rule of thumb: <b>about 20 tokens per parameter</b>. Chinchilla 70B × 20 = 1.4T tokens.</li>
+<li><b>8B model:</b> 8B × 20 = <b>160B tokens</b>.</li>
+<li><b>Llama 3 8B used 15T:</b> 15T ÷ 160B = 15,000B ÷ 160B = <b>93.75× over-trained</b>. This is deliberate: a smaller model trained longer is cheaper to serve.</li></ol></div>
+<details><summary>Try one: compute-optimal tokens for a 3B model? If it is trained on 2T tokens, how many times over?</summary>
+<div class="fm">3B × 20 = 60B tokens      2T ÷ 60B = 2,000B ÷ 60B = 33.3×</div></details>
+
+<!-- ============ EFFICIENCY ============ -->
+<h2 id="e1">7. GPU memory for model weights</h2>
+<div class="fm">Weights memory = number of parameters × bytes per parameter      [S243]</div>
+<div class="box ex"><b>Worked</b>
+<ol class="steps"><li>Llama 2 7B in FP16: 7 × 10⁹ × 2 bytes = 14 × 10⁹ bytes = <b>14 GB</b>.</li>
+<li>Same model in INT4: 7 × 0.5 = <b>3.5 GB</b>, about 4× smaller.</li>
+<li>GPT-3 175B in FP16: 175 × 2 = <b>350 GB</b>, so it needs at least 5× A100 80 GB (5 × 80 = 400 ≥ 350 plus KV cache).</li>
+<li>70B in FP32 (4 bytes): 70 × 4 = <b>280 GB</b> [S244].</li></ol></div>
+<details><summary>Try one: 8B model in FP16 and in 4-bit?</summary><div class="fm">FP16: 8 × 2 = 16 GB      4-bit: 8 × 0.5 = 4 GB</div></details>
+
+<h2 id="e2">8. KV-cache memory</h2>
+<p><b>What it means:</b> during generation, every past token's K and V vectors are stored so they aren't recomputed. This store grows with every token. [S238]</p>
+<div class="fm">KV bytes per token = 2 (K and V) × layers × KV heads × head_dim × bytes
+Total = per token × tokens in context × number of requests</div>
+<p class="mut">The deck gives the idea ("num_heads × head_dim per token per layer", S308) and the totals (S243). The full multiplication above is the standard one; state it as your formula in the exam.</p>
+<div class="box ex"><b>Worked: Llama 2 7B</b> (32 layers, 32 heads, head_dim 128, FP16, 4,096 tokens)
+<ol class="steps"><li>Per token: 2 × 32 × 32 × 128 × 2 = <b>524,288 bytes = 0.5 MB</b>.</li>
+<li>× 4,096 tokens = 2,147,483,648 bytes = <b>2 GB</b>, which matches the slide's "KV Cache 2.0 GB" [S243].</li>
+<li>With GQA using 8 KV heads instead of 32: 32 ÷ 8 = 4× smaller → <b>0.5 GB</b>.</li></ol></div>
+<details><summary>Try one: same model, 8,192 tokens, 16 users. KV total with full heads and with GQA (8 KV heads)?</summary>
+<div class="fm">0.5 MB × 8,192 = 4 GB per user → × 16 = 64 GB      GQA: 64 ÷ 4 = 16 GB</div></details>
+
+<h2 id="e3">9. Quantization: symmetric and asymmetric</h2>
+<p><b>What it means:</b> squeeze floating-point numbers into small integers (e.g. −127…127). You need a <b>scale</b> s to stretch the range. To get the number back (dequantize), divide by s. A small rounding error remains.</p>
+<h3 id="h9">Symmetric (absmax) [S313]</h3>
+<div class="fm">s = (2^(b−1) − 1) / α          α = largest absolute value
+x_q = round(s × x)             x_back = x_q / s</div>
+<div class="box ex"><b>Slide numbers: 8-bit, α = 10.8, x = −1.95</b>
+<ol class="steps"><li>2<sup>(8−1)</sup> − 1 = 2⁷ − 1 = 128 − 1 = <b>127</b>.</li>
+<li>s = 127 / 10.8 = <b>11.76</b>.</li>
+<li>x_q = round(11.76 × −1.95) = round(−22.93) = <b>−23</b>.</li>
+<li>Dequantize: −23 / 11.76 = <b>−1.956</b>. The error is about 0.006.</li></ol></div>
+<h3 id="h10">Asymmetric (zero-point) [S314]</h3>
+<div class="fm">s = 255 / (α − β)              β = smallest value, α = largest
+z = round(−s × β) − 128        (zero-point, so the range can be off-centre)
+x_q = round(s × x) + z         x_back = (x_q − z) / s</div>
+<div class="box ex"><b>Slide numbers: β = −7.59, α = 10.8, x = −1.95</b>
+<ol class="steps"><li>α − β = 10.8 − (−7.59) = 10.8 + 7.59 = <b>18.39</b> (minus a minus = plus).</li>
+<li>s = 255 / 18.39 = <b>13.87</b>.</li>
+<li>z = round(−13.87 × −7.59) − 128 = round(105.2) − 128 = 105 − 128 = <b>−23</b>.</li>
+<li>x_q = round(13.87 × −1.95) + (−23) = round(−27.04) − 23 = −27 − 23 = <b>−50</b>.</li>
+<li>Back: (−50 − (−23)) / 13.87 = −27 / 13.87 = <b>−1.947</b>.</li></ol></div>
+<div class="box trap"><b>Mistakes</b>Using 255 for symmetric (it's 127 for 8-bit). Forgetting that subtracting a negative number means adding.</div>
+<details><summary>Try one: symmetric 8-bit, α = 4.0, x = 1.3. Find s, x_q, x_back.</summary>
+<div class="fm">s = 127 / 4.0 = 31.75      x_q = round(31.75 × 1.3) = round(41.28) = 41
+x_back = 41 / 31.75 = 1.291   (error 0.009)</div></details>
+
+<h2 id="e4">10. LoRA parameter count</h2>
+<p><b>What it means:</b> instead of updating a huge matrix W [A × B], train two thin ones, [A × r] and [r × B], and multiply them. [S166-S167]</p>
+<div class="fm">Full update params = A × B          LoRA params = A×r + r×B = r × (A + B)</div>
+<div class="box ex"><b>Slide example: W = [10,000 × 20,000], r = 8</b>
+<ol class="steps"><li>Full: 10,000 × 20,000 = <b>200,000,000</b>.</li>
+<li>LoRA: 10,000 × 8 + 8 × 20,000 = 80,000 + 160,000 = <b>240,000</b>.</li>
+<li>Fraction: 240,000 / 200,000,000 = 0.0012 = 0.12%, so a <b>99.88% reduction</b>.</li></ol></div>
+<details><summary>Try one: W = [4,096 × 4,096], r = 16.</summary>
+<div class="fm">Full = 16,777,216      LoRA = 16 × (4,096 + 4,096) = 131,072
+131,072 / 16,777,216 = 0.78%  → 99.22% fewer</div></details>
+
+<h2 id="e5">11. Mixture of Experts: total vs active parameters</h2>
+<p>Only a few experts run per token (active), but <b>all</b> experts must sit in GPU memory (total). [S146-S149]</p>
+<div class="box ex"><b>Llama 4 Maverick: 400B total, 17B active</b> [S147]
+<ol class="steps"><li>Compute per token is like a 17B model: 17 / 400 = <b>4.25%</b> of the weights are used per token.</li>
+<li>Memory in FP16 is still 400 × 2 = <b>800 GB</b>, because every expert must be loaded.</li></ol></div>
+
+<h2 id="e6">12. Speculative decoding: accept/reject</h2>
+<p><b>What it means:</b> a small draft model guesses K tokens; the big target checks them all in one pass. p = target probability, q = draft probability. [S262-S266]</p>
+<div class="fm">If q(x) ≤ p(x)  → keep x
+If q(x) > p(x)  → reject with probability 1 − p(x)/q(x)
+On reject: resample from p'(x) = max(0, p − q) / Z,  Z = Σ max(0, p − q). Discard the rest of the draft.</div>
+<div class="box ex"><b>Slide example: "The cat sat on", K = 3</b>
+<ol class="steps"><li>Position 1, "the": p = 0.60, q = 0.50. q ≤ p → <b>keep</b>.</li>
+<li>Position 2, "mat": p = 0.30, q = 0.50. q > p → reject chance = 1 − 0.30/0.50 = 1 − 0.6 = <b>0.40</b>. The coin gives u = 0.25 &lt; 0.40 → <b>reject</b>.</li>
+<li>Build p': floor max(0, 0.50 − 0.20) = 0.30; mat max(0, 0.30 − 0.50) = 0; rug max(0, 0.15 − 0.30) = 0; lawn max(0, 0.05 − 0) = 0.05. Z = 0.35.</li>
+<li>p'(floor) = 0.30/0.35 = <b>0.857</b>, p'(lawn) = 0.05/0.35 = <b>0.143</b>. Sampled "floor".</li>
+<li>Result: "the floor" = <b>2 tokens from 1 target pass</b>. The draft's position-3 guess is wasted work.</li></ol></div>
+<div class="box slow"><b>Slowly: max(0, something)</b>It means "if the answer is negative, write 0 instead". max(0, −0.2) = 0; max(0, 0.3) = 0.3.</div>
+
+<!-- ============ ALIGNMENT ============ -->
+<h2 id="a1">13. Reward model loss (Bradley-Terry)</h2>
+<p><b>What it means:</b> humans preferred answer i over j. The reward model gives each a score; the bigger the gap, the more confident it is that i is better. [S441]</p>
+<div class="fm">P(i ≻ j) = σ( r_i − r_j )          Loss = −ln P</div>
+<div class="box ex"><b>Slide numbers: r_i = 1.2, r_j = 0.3</b>
+<ol class="steps"><li>Gap = 1.2 − 0.3 = <b>0.9</b>.</li>
+<li>P = σ(0.9) = 1 / (1 + e<sup>−0.9</sup>) = 1 / (1 + 0.407) = <b>0.71</b> (71% confident).</li>
+<li>Loss = −ln(0.71) = <b>0.34</b>. Training pushes the gap wider, so P → 1 and loss → 0.</li></ol></div>
+
+<h2 id="a2">14. PPO: probability ratio, clipping, KL penalty</h2>
+<div class="fm">ratio r_t = π_new(a|s) / π_old(a|s)
+objective = min( r_t × A ,  clip(r_t, 1−ε, 1+ε) × A )
+total reward R = r(x,y) − β × KL(π_θ ‖ π_ref)           [S448, S451-S452]</div>
+<div class="box slow"><b>Slowly: clip(r, 0.8, 1.2) with ε = 0.2</b>"Squash r into the range 0.8 to 1.2." If r = 1.5 → 1.2. If r = 0.6 → 0.8. If r = 1.1 → stays 1.1.</div>
+<div class="box ex"><b>Worked</b> <span class="mut">practice numbers, ε = 0.2</span>
+<ol class="steps"><li><b>Good action</b> (A = +2), new policy made it 1.5× more likely: unclipped 1.5 × 2 = 3.0; clipped 1.2 × 2 = 2.4. min = <b>2.4</b>. The gain is capped, so it can't move too far in one step.</li>
+<li><b>Bad action</b> (A = −1), ratio 0.6: unclipped 0.6 × −1 = −0.6; clipped 0.8 × −1 = −0.8. min = <b>−0.8</b>.</li>
+<li><b>KL penalty:</b> RM score 2.0, β = 0.1, KL = 5 → R = 2.0 − 0.1 × 5 = <b>1.5</b>. A higher β pulls the model back toward the reference and prevents reward hacking [S450].</li></ol></div>
+
+<h2 id="a3">15. GRPO advantage</h2>
+<p><b>What it means:</b> sample a group of G answers to one prompt, score them, and compare each to the group average. No critic model is needed. [S455-S456]</p>
+<div class="fm">A_i = (r_i − mean) / std</div>
+<div class="box slow"><b>Slowly: standard deviation (std)</b>
+<ol><li>Find the mean.</li><li>Subtract the mean from each value and square the result.</li><li>Average those squares (this is the variance).</li><li>Take the square root.</li></ol>
+For [1, 1, 0, 0]: mean 0.5 → differences +0.5, +0.5, −0.5, −0.5 → squares 0.25 each → average 0.25 → √0.25 = <b>0.5</b>.</div>
+<div class="box ex"><b>Slide example: "17 × 24?", G = 4, rewards [1, 1, 0, 0]</b>
+<ol class="steps"><li>mean = 0.5, std = 0.5 (shown above).</li>
+<li>Correct: (1 − 0.5)/0.5 = <b>+1.0</b>. Wrong: (0 − 0.5)/0.5 = <b>−1.0</b>.</li>
+<li>The update raises the probability of the +1 answers and lowers the −1 ones.</li></ol></div>
+<details><summary>Try one: rewards [1, 0, 0, 0].</summary>
+<div class="fm">mean = 0.25
+squares: (0.75)² = 0.5625, (−0.25)² = 0.0625 ×3 → total 0.75 → /4 = 0.1875 → std = √0.1875 = 0.433
+A(correct) = 0.75/0.433 = +1.73      A(wrong) = −0.25/0.433 = −0.58</div>
+<p>One rare correct answer gets a big push up.</p></details>
+
+<h2 id="a4">16. DPO loss</h2>
+<p><b>What it means:</b> there's no reward model. The "reward" is how much more the policy likes an answer than the reference model does. [S462-S463]</p>
+<div class="fm">r̂(o) = β × [ log π_θ(o|x) − log π_ref(o|x) ]
+margin = r̂_w − r̂_l          P = σ(margin)          Loss = −ln P</div>
+<div class="box ex"><b>Slide question: β = 0.1</b> (w = preferred, l = rejected)
+<table><tr><th></th><th>log π_θ</th><th>log π_ref</th></tr><tr><td>o_w</td><td>−14</td><td>−15</td></tr><tr><td>o_l</td><td>−11</td><td>−14</td></tr></table>
+<ol class="steps"><li>r̂_w = 0.1 × (−14 − (−15)) = 0.1 × (−14 + 15) = 0.1 × 1 = <b>0.1</b>.</li>
+<li>r̂_l = 0.1 × (−11 + 14) = 0.1 × 3 = <b>0.3</b>.</li>
+<li>margin = 0.1 − 0.3 = <b>−0.2</b> (negative: the model currently prefers the <i>rejected</i> answer).</li>
+<li>P = σ(−0.2) = <b>0.45</b>; Loss = −ln 0.45 = <b>0.80</b>.</li>
+<li>With β = 0.5: r̂_w = 0.5, r̂_l = 1.5, margin = −1.0, σ(−1) = 0.27, loss = <b>1.31</b>.</li></ol></div>
+<div class="box trap"><b>Mistake</b>log π_θ − log π_ref with negatives: −14 − (−15) = −14 + 15 = +1. Do the brackets first.</div>
+<details><summary>Try one: β = 0.2; preferred: policy −10, ref −12; rejected: policy −9, ref −9.</summary>
+<div class="fm">r̂_w = 0.2 × (−10 + 12) = 0.4      r̂_l = 0.2 × (−9 + 9) = 0
+margin = 0.4     P = σ(0.4) = 0.599     Loss = −ln 0.599 = 0.51</div></details>
+
+<!-- ============ EVALUATION ============ -->
+<h2 id="v1">17. Perplexity</h2>
+<p><b>What it means:</b> "how surprised is the model by the real text?" PPL = 10 means it's as unsure as picking among 10 equally likely words. <b>Lower is better; 1 is perfect.</b> [S510-S511, S533]</p>
+<div class="fm">PPL = exp( −(1/N) × Σ ln P(token) ) = e^NLL
+Shortcut: PPL = ( 1 / (P₁ × P₂ × … × P_N) )^(1/N)</div>
+<div class="box ex"><b>Slide Ex 1: P(sat) = 0.4, P(down) = 0.5, N = 2</b>
+<ol class="steps"><li>ln 0.4 = −0.916, ln 0.5 = −0.693 (from the table).</li>
+<li>Add: −1.609. Divide by N = 2: −0.805. Flip the sign: NLL = <b>0.805</b>.</li>
+<li>PPL = e<sup>0.805</sup> ≈ <b>2.24</b>.</li>
+<li>Check with the shortcut: 1/(0.4 × 0.5) = 1/0.2 = 5 → 5<sup>1/2</sup> = √5 = 2.24 ✓.</li></ol></div>
+<div class="box ex"><b>Set 2 Q3: LLM-X probs 0.5, 0.25, 0.2; LLM-Y NLL = 1.8</b>
+<ol class="steps"><li>X: product = 0.5 × 0.25 × 0.2 = 0.025 → 1/0.025 = 40 → 40<sup>1/3</sup> = <b>3.42</b>.</li>
+<li>Y: e<sup>1.8</sup> = <b>6.05</b>.</li>
+<li>X is lower, so it has the better intrinsic fit. But the two models have different tokenizers, so the numbers aren't truly comparable, and a lower PPL doesn't guarantee better task results.</li></ol></div>
+<div class="box ex"><b>Slide Ex 2 (quantization):</b> NLL 1.80 → 1.85: e<sup>1.80</sup> = 6.05, e<sup>1.85</sup> = 6.36 → (6.36 − 6.05)/6.05 = <b>5% higher</b>. That's usually acceptable for about 4× less memory.<br>
+<b>Ex 3:</b> if every token gets probability p, then PPL = 1/p. p = 1 → 1; p = 0.01 → 100.</div>
+<details><summary>Try one: probs 0.5, 0.5, 0.25.</summary>
+<div class="fm">product = 0.0625 → 1/0.0625 = 16 → 16^(1/3) = 2.52</div></details>
+
+<h2 id="v2">18. Word-level precision, recall, F1</h2>
+<div class="fm">P = matched words / words in OUTPUT        (BLEU-style)
+R = matched words / words in REFERENCE     (ROUGE-style)
+F1 = 2 × P × R / (P + R)                    [S512]</div>
+<div class="box ex"><b>Slide example: reference "The server ran out of memory." (6 words)</b>
+<table><tr><th>Answer</th><th>Matched</th><th>P</th><th>R</th><th>F1</th></tr>
+<tr><td>A correct: "Memory on the server was exhausted."</td><td>3</td><td>3/6 = 0.50</td><td>3/6 = 0.50</td><td>0.50</td></tr>
+<tr><td>B <b>wrong</b>: "The server ran out of time."</td><td>5</td><td>0.83</td><td>0.83</td><td><b>0.83</b></td></tr>
+<tr><td>C correct: "…out of memory because of a cache leak." (11)</td><td>6</td><td>6/11 = 0.55</td><td>6/6 = 1.00</td><td>0.71</td></tr></table>
+F1 for C: 2 × 0.55 × 1.00 / (0.55 + 1.00) = 1.10 / 1.55 = 0.71. Word overlap puts the <b>wrong</b> answer B on top, which is the main weakness of these metrics.</div>
+
+<h2 id="v3">19. BLEU</h2>
+<p><b>What it means:</b> what fraction of the candidate's word groups (n-grams) appear in the reference? A <b>brevity penalty</b> punishes answers that are too short. [S513-S516]</p>
+<div class="fm">pₙ = Σ Count_clip / Σ Count            Count_clip = min(count in candidate, max count in reference)
+BP = 1 if c > r,   else e^(1 − r/c)      c = candidate length, r = reference length
+BLEU-N = BP × exp( Σ wₙ × ln pₙ ),   wₙ = 1/N</div>
+<div class="box slow"><b>Slowly: what is a bigram?</b>Every pair of neighbouring words. "the cat on mat" has bigrams: "the cat", "cat on", "on mat" (3 of them). A sentence of n words has n − 1 bigrams.</div>
+<div class="box ex"><b>Slide example 1: candidate "the cat on mat", reference "the cat is on the mat"</b>
+<ol class="steps"><li><b>p1:</b> the(1, ref has 2 → clip 1), cat 1, on 1, mat 1 → 4 / 4 = <b>1.00</b>.</li>
+<li><b>p2:</b> candidate bigrams: the cat ✓, cat on ✗, on mat ✗ → 1 / 3 = <b>0.33</b>.</li>
+<li><b>p3, p4:</b> no 3-word or 4-word sequence matches → <b>0</b>.</li>
+<li><b>BP:</b> c = 4 ≤ r = 6 → e<sup>(1 − 6/4)</sup> = e<sup>(1 − 1.5)</sup> = e<sup>−0.5</sup> = <b>0.61</b>.</li>
+<li><b>BLEU-1</b> = 0.61 × exp(1 × ln 1) = 0.61 × e⁰ = 0.61 × 1 = <b>0.61</b>.</li>
+<li><b>BLEU-2</b> = 0.61 × exp(½ ln 1 + ½ ln 0.33) = 0.61 × exp(0 + ½ × −1.10) = 0.61 × e<sup>−0.55</sup> = 0.61 × 0.58 = <b>0.35</b>.</li>
+<li><b>BLEU-4 = 0</b>, because ln 0 = −∞ and e<sup>−∞</sup> = 0.</li></ol></div>
+<div class="box slow"><b>Shortcut for BLEU-2</b>exp(½ ln p1 + ½ ln p2) is just √(p1 × p2). So BLEU-2 = BP × √(p1 × p2) = 0.61 × √(1 × 0.333) = 0.61 × 0.577 = 0.35 ✓. (For BLEU-4 it's the 4th root of p1×p2×p3×p4.)</div>
+<div class="box ex"><b>Set 1 Q3: R = "the drug reduces blood pressure in adults" (7), C = "the drug reduces pressure" (4)</b>
+<ol class="steps"><li>p1 = 4/4 = 1.0. Bigrams of C: the drug ✓, drug reduces ✓, reduces pressure ✗ → p2 = 2/3 = 0.667.</li>
+<li>BP = e<sup>(1 − 7/4)</sup> = e<sup>−0.75</sup> = 0.472.</li>
+<li>BLEU-2 = 0.472 × √(1 × 0.667) = 0.472 × 0.816 = <b>0.385</b>.</li></ol></div>
+<div class="box ex"><b>Slide example 2: corpus BLEU [S534-S535]</b> Add the counts over all sentences <b>first</b>, then apply the formula once.
+<ol class="steps"><li>p1 = (4+6)/(4+6) = 1.00; p2 = (1+5)/(3+5) = 0.75; p3 = (0+4)/(2+4) = 0.67; p4 = (0+3)/(1+3) = 0.75.</li>
+<li>c = 4 + 6 = 10, r = 6 + 6 = 12 → BP = e<sup>(1 − 1.2)</sup> = e<sup>−0.2</sup> = 0.82.</li>
+<li>BLEU-4 = 0.82 × exp(¼ × (0 − 0.29 − 0.41 − 0.29)) = 0.82 × exp(−0.2475) = 0.82 × 0.78 = <b>0.64 → reported 64</b>.</li>
+<li>The average of the sentence scores (0 and 1) = 0.50 is <b>not</b> BLEU.</li></ol></div>
+<div class="box trap"><b>Mistakes</b>Forgetting to clip repeated words. Using BP when the candidate is longer (then BP = 1). Averaging sentence BLEUs for a test set.</div>
+<details><summary>Try one: reference "the patient should take the tablet after food" (8), candidate "the the the patient take tablet" (6). p1, p2, BP, BLEU-2?</summary>
+<div class="fm">p1: the ×3 clipped to 2, patient, take, tablet → 5/6 = 0.833
+p2: bigrams "the the","the the","the patient","patient take","take tablet" → only "the patient" → 1/5 = 0.2
+BP = e^(1 − 8/6) = e^(−0.333) = 0.717
+BLEU-2 = 0.717 × √(0.833 × 0.2) = 0.717 × 0.408 = 0.29</div></details>
+
+<h2 id="v4">20. ROUGE-1, ROUGE-2, ROUGE-L</h2>
+<p><b>What it means:</b> the mirror of BLEU. It asks how much of the <b>reference</b> the candidate covers (recall). [S517-S519, S536]</p>
+<div class="fm">ROUGE-N recall = Σ min(count_cand, count_ref) / total n-grams in REFERENCE
+precision = same top / total n-grams in CANDIDATE          F1 = 2PR/(P+R)</div>
+<div class="box ex"><b>Slide: candidate "the cat on mat", reference "the cat is on the mat"</b>
+<ol class="steps"><li><b>ROUGE-1:</b> matches the 1, cat 1, is 0, on 1, mat 1 = 4. R = 4/6 = <b>0.67</b>, P = 4/4 = 1.00, F1 = 2 × 1 × 0.67 / 1.67 = <b>0.80</b>.</li>
+<li><b>ROUGE-2:</b> the reference has 5 bigrams (the cat, cat is, is on, on the, the mat), the candidate has 3. Only "the cat" matches → R = 1/5 = <b>0.20</b>, P = 1/3 = 0.33, F1 = 2 × 0.33 × 0.20 / 0.53 = <b>0.25</b>.</li>
+<li>ROUGE-2 is much lower because dropping words breaks the word pairs.</li></ol></div>
+<div class="box ex"><b>ROUGE-L (longest common subsequence)</b> <span class="mut">the definition is on S517; this example is for practice</span><br>
+LCS = the longest set of words that appear in the <b>same order</b> in both, with gaps allowed.<br>
+Reference "the cat is on the mat", candidate "mat on the cat": every word is present (ROUGE-1 recall = 4/6), but the longest same-order run is only 2 words ("on the" or "the cat"). So ROUGE-L recall = 2/6 = <b>0.33</b>. ROUGE-L notices the scrambled order.</div>
+
+<h2 id="v5">21. RAG metrics (RAGAS style)</h2>
+<table><tr><th>Metric</th><th>Formula in words</th><th>Needs gold answer?</th></tr>
+<tr><td>Context precision (simple)</td><td>relevant chunks ÷ retrieved chunks</td><td>no</td></tr>
+<tr><td>Context precision (rank-aware)</td><td>average of precision@k at the ranks that are relevant</td><td>no</td></tr>
+<tr><td>Context recall</td><td>gold facts found in chunks ÷ all gold facts</td><td>yes</td></tr>
+<tr><td>Faithfulness</td><td>answer claims supported by chunks ÷ all answer claims</td><td>no</td></tr>
+<tr><td>Answer correctness</td><td>F1 of answer claims vs gold facts (TP, FP, FN)</td><td>yes</td></tr>
+<tr><td>Hit rate@k</td><td>questions whose source is in the top k ÷ all questions</td><td>source label</td></tr></table>
+<div class="box ex"><b>Slide example: maternity leave [S526-S528, S537]</b>
+<ol class="steps"><li>4 chunks, relevant at ranks 1 and 3. <b>Simple context precision</b> = 2/4 = <b>0.50</b>.</li>
+<li><b>Rank-aware:</b> at rank 1, precision@1 = 1/1 = 1.00 ✓; at rank 3, precision@3 = 2/3 = 0.67 ✓. Average only the ✓ ranks: (1.00 + 0.67)/2 = <b>0.83</b>. (Relevant at 3 and 4 instead: (1/3 + 2/4)/2 = 0.42.)</li>
+<li><b>Context recall:</b> gold facts "26 weeks" ✓ and "paid" ✓ → 2/2 = <b>1.00</b>.</li>
+<li><b>Faithfulness:</b> 4 answer claims, 3 found in chunks → 3/4 = <b>0.75</b>.</li>
+<li><b>Answer correctness:</b> TP = 2 (in gold), FP = 2 (extra claims), FN = 0. P = 2/(2+2) = 0.50, R = 2/(2+0) = 1.00, F1 = 2 × 0.5 × 1 / 1.5 = <b>0.67</b>.</li>
+<li><b>Hit rate@5:</b> 46 of 50 questions → <b>0.92</b>.</li>
+<li>Diagnosis: retrieval is fine; faithfulness 0.75 shows the generator added an unsupported claim, so fix the generator first.</li></ol></div>
+<div class="box ex"><b>Set 1 Q3(b):</b> 3 claims, 2 supported → faithfulness 2/3 = 0.67. 5 chunks, 3 relevant → context precision 3/5 = 0.60 (simple). 2 needed facts, both found → context recall 2/2 = 1.00.</div>
+<div class="box slow"><b>TP, FP, FN in one line each</b>TP = said it and it's right. FP = said it but it's not in the gold answer. FN = in the gold answer but you didn't say it.</div>
+
+<!-- ============ RETRIEVAL ============ -->
+<h2 id="r1">22. BM25</h2>
+<p><b>What it means:</b> a keyword score. A query word counts more if it appears often in this chunk (tf) and is rare across all chunks (idf). Long chunks are slightly penalised. [S407-S410]</p>
+<div class="fm">idf(t) = log₁₀( N / df )            N = number of docs, df = docs containing t
+score(t, D) = idf × tf / ( tf + k × (1 − b + b × |D| / avg) )      (the deck's form)
+total = add the scores of every query word</div>
+<div class="box ex"><b>Slide example: Q = "apple banana", k = 1.5, b = 0.75</b><br>
+D1 "apple banana apple apple" (4), D2 "banana fruit banana orange" (4), D3 "apple orange fruit" (3)
+<ol class="steps"><li>avg length = (4 + 4 + 3)/3 = <b>3.67</b>.</li>
+<li>idf(apple): in D1, D3 → df = 2 → log₁₀(3/2) = log₁₀ 1.5 = <b>0.176</b>. idf(banana): in D1, D2 → also <b>0.176</b>.</li>
+<li>Length part for a 4-word doc: 1.5 × (0.25 + 0.75 × 4/3.67) = 1.5 × (0.25 + 0.817) = 1.5 × 1.067 = <b>1.60</b>. For a 3-word doc: 1.5 × (0.25 + 0.75 × 3/3.67) = 1.5 × 0.863 = <b>1.29</b>.</li>
+<li>D1 apple (tf 3): 0.176 × 3 / (3 + 1.60) = 0.528 / 4.60 = <b>0.115</b>. D1 banana (tf 1): 0.176 × 1 / (1 + 1.60) = <b>0.068</b>. D1 total = <b>0.182</b>.</li>
+<li>D2 banana (tf 2): 0.176 × 2 / (2 + 1.60) = <b>0.098</b>. D3 apple (tf 1): 0.176 / (1 + 1.29) = <b>0.077</b>.</li>
+<li>Rank: <b>D1 (0.182) > D2 (0.098) > D3 (0.077)</b>.</li></ol></div>
+<div class="box trap"><b>Note</b>Textbook BM25 also multiplies the top by (k + 1). That's a constant factor, so the ranking doesn't change. The slide leaves it out. Say which form you use.</div>
+
+<h2 id="r2">23. Cosine similarity (dense retrieval)</h2>
+<div class="fm">cos(q, d) = (q · d) / ( |q| × |d| )       |v| = √(sum of squares)</div>
+<div class="box ex"><b>Worked</b> <span class="mut">practice numbers</span>: q = [1, 2], d = [2, 1]
+<ol class="steps"><li>Dot: 1×2 + 2×1 = <b>4</b>.</li>
+<li>|q| = √(1² + 2²) = √5 = 2.236; |d| = √(4 + 1) = √5 = 2.236. Product = <b>5</b>.</li>
+<li>cos = 4/5 = <b>0.8</b>. (1 = same direction, 0 = unrelated.)</li></ol></div>
+
+<h2 id="r3">24. Reciprocal Rank Fusion (hybrid search)</h2>
+<p><b>What it means:</b> merge the BM25 and dense lists using <b>positions</b>, not scores (their scales differ: cosine 0-1, BM25 0-30+). [S415]</p>
+<div class="fm">RRF(d) = 1/(60 + dense rank) + 1/(60 + BM25 rank)      (skip a term if d is missing from that list)</div>
+<div class="box ex"><b>Slide example</b>
+<ol class="steps"><li>A: dense 2, BM25 3 → 1/62 + 1/63 = 0.0161 + 0.0159 = <b>0.0320</b>.</li>
+<li>B: dense 1 only → 1/61 = <b>0.0164</b>. C: BM25 1 only → <b>0.0164</b>.</li>
+<li><b>A wins</b>: it was never first, but both retrievers found it.</li></ol></div>
+
+<h2 id="g1">25. Agent token cost: Router vs Subagents</h2>
+<div class="box ex"><b>Based on S577</b> <span class="mut">token numbers for practice</span>: 5 departments, each ticket needs one. A specialist call = 1,500 tokens, router = 300, merge = 800.
+<ol class="steps"><li>Subagents (all 5 run plus merge): 5 × 1,500 + 800 = <b>8,300</b>.</li>
+<li>Router (classify, then 1 specialist): 300 + 1,500 = <b>1,800</b>.</li>
+<li>Ratio: 8,300 / 1,800 ≈ <b>4.6×</b>. For 10,000 tickets: (8,300 − 1,800) × 10,000 = <b>65 M tokens wasted per day</b>.</li></ol></div>
+
+<h2 id="exam">Exam-style practice (with mark-wise answers)</h2>
+<p>These are written the way the real papers ask (scenario, sub-parts, marks in brackets), and the answers are written the way the keys award marks: <b>[1M] = what earns that mark</b>. Try each one on paper first, then open the answer. All numbers have been checked.</p>
+<div class="box rem"><b>How marks are given in this course's keys</b>Formula written ≈ ½-1M, correct substitution and steps ≈ 1M, final value ≈ ½-1M, one-line interpretation ≈ ½-1M. So even if your final number is wrong, <b>writing the formula and steps still earns most of the marks</b>.</div>
+
+<h3 id="x1">E1. Summary evaluation: BLEU and ROUGE [3 + 2 = 5 Marks]</h3>
+<div class="box"><p>A documentation bot produces a one-line summary.<br>Reference (R): "the model answers questions using retrieved documents" (7 words)<br>Candidate (C): "the model answers using documents" (5 words)</p>
+<p>(a) Compute p1 (clipped), p2, the brevity penalty and BLEU-2 (w1 = w2 = 0.5). <b>[3M]</b><br>(b) Compute ROUGE-1 recall and ROUGE-2 recall, and explain in one line why ROUGE-2 is lower. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) p1: the, model, answers, using, documents all appear in R → 5/5 = 1.0            [0.5M]
+    C bigrams (4): the model ✓, model answers ✓, answers using ✗, using documents ✗
+    p2 = 2/4 = 0.5                                                                  [0.5M]
+    c = 5 < r = 7 → BP = e^(1 − 7/5) = e^(−0.4) = 0.670                              [1M]
+    BLEU-2 = BP × √(p1 × p2) = 0.670 × √0.5 = 0.670 × 0.707 = 0.474                 [1M]
+(b) ROUGE-1 recall = 5 / 7 = 0.714                                                  [0.5M]
+    R bigrams (6): the model, model answers, answers questions, questions using,
+                   using retrieved, retrieved documents → matched 2
+    ROUGE-2 recall = 2 / 6 = 0.333                                                  [0.5M]
+    Dropping "questions" and "retrieved" broke the word pairs, so phrase-level
+    overlap falls much more than word-level overlap.                                [1M]</div></details>
+
+<h3 id="x2">E2. Perplexity of two checkpoints [2 + 2 + 2 = 6 Marks]</h3>
+<div class="box"><p>On the probe "pay your bill", checkpoint A gives P(pay) = 0.6, P(your) = 0.3, P(bill) = 0.5. Checkpoint B reports a mean NLL of 1.2 nats on the same probe (same tokenizer). B is then quantized to 4-bit, and its NLL becomes 1.3.</p>
+<p>(a) Compute the perplexity of A and B. Which fits better? <b>[2M]</b><br>(b) Compute B's perplexity after quantization and the % change. Is it acceptable? <b>[2M]</b><br>(c) Can B's perplexity be compared with that of a different model using a 50k-WordPiece tokenizer? Can perplexity track progress during RLHF? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) PPL_A = (1 / (0.6 × 0.3 × 0.5))^(1/3) = (1 / 0.09)^(1/3) = 11.11^(1/3) = 2.23    [1M]
+    PPL_B = e^1.2 = 3.32                                                         [0.5M]
+    A is lower → A gives the true tokens higher probability → better intrinsic fit  [0.5M]
+(b) After quantization: e^1.3 = 3.67
+    change = (3.67 − 3.32) / 3.32 = 0.105 = +10.5 %                              [1M]
+    About twice the deck's "acceptable" 5% example → not enough evidence to ship;
+    run a task evaluation, or try 8-bit / AWQ / GPTQ.                            [1M]
+(c) No: perplexity is only comparable with the same tokenizer and the same text;
+    a different tokenizer changes the token count N and the probabilities.
+    (Use bits-per-byte to compare.)                                              [1M]
+    No: RLHF optimises a preference reward, not next-token likelihood, so
+    perplexity says little about quality → track task metrics or judge scores.   [1M]</div></details>
+
+<h3 id="x3">E3. Temperature changes the nucleus [4 Marks]</h3>
+<div class="box"><p>For the next token the model outputs logits z = [3, 1, 0, −1] for tokens [A, B, C, D]. Decoding uses top-p = 0.9.</p>
+<p>(a) Compute the softmax probabilities at T = 1 and find the top-p set with renormalised probabilities. <b>[2M]</b><br>(b) Repeat at T = 2. What changed and why? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) e^3 = 20.09, e^1 = 2.718, e^0 = 1, e^−1 = 0.368 → sum = 24.17
+    p = 0.831, 0.112, 0.041, 0.015                                               [1M]
+    cumulative: 0.831 → 0.943 ≥ 0.9 → keep {A, B}
+    renormalise: 0.831/0.943 = 0.881, 0.112/0.943 = 0.119                        [1M]
+(b) z/T = 1.5, 0.5, 0, −0.5 → e: 4.482, 1.649, 1, 0.607 → sum = 7.738
+    p = 0.579, 0.213, 0.129, 0.078                                               [0.5M]
+    cumulative: 0.579 → 0.792 → 0.921 ≥ 0.9 → keep {A, B, C}
+    renormalise: 0.629, 0.231, 0.140                                             [0.5M]
+    T > 1 flattened the distribution, so more tokens are needed to reach 0.9;
+    the nucleus grew from 2 to 3 tokens and the output becomes more varied.      [1M]</div></details>
+
+<h3 id="x4">E4. Will it fit on one GPU? [2 + 2 + 2 = 6 Marks]</h3>
+<div class="box"><p>A 13B model (40 layers, 40 heads, head_dim 128) is served in FP16 on one 80 GB GPU with 4,096-token contexts.</p>
+<p>(a) Compute the weight memory, and the KV-cache memory per token and per sequence. <b>[2M]</b><br>(b) Does a batch of 8 fit? A batch of 32? <b>[2M]</b><br>(c) The model is re-trained with GQA using 8 KV heads. Does batch 32 now fit? Why is decode memory-bound? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) Weights = 13 × 10⁹ × 2 bytes = 26 GB                                         [0.5M]
+    KV per token = 2 × layers × KV heads × head_dim × bytes
+                 = 2 × 40 × 40 × 128 × 2 = 819,200 bytes ≈ 0.82 MB                [1M]
+    Per sequence = 0.82 MB × 4,096 ≈ 3.36 GB                                     [0.5M]
+(b) Batch 8:  8 × 3.36 = 26.8 GB → 26 + 26.8 = 52.8 GB ≤ 80 → fits                [1M]
+    Batch 32: 32 × 3.36 = 107.4 GB → 26 + 107.4 = 133 GB > 80 → does not fit      [1M]
+(c) GQA: 40 → 8 KV heads = 5× smaller → 107.4 / 5 = 21.5 GB
+    26 + 21.5 = 47.5 GB → fits                                                   [1M]
+    Decode makes one token per step but must stream all the weights and the KV
+    cache from HBM each step → little arithmetic per byte → memory-bandwidth-bound. [1M]</div></details>
+
+<h3 id="x5">E5. Quantize one weight [3 Marks]</h3>
+<div class="box"><p>A weight tensor has values in [−2.0, 6.0]. Quantize x = 1.5 to INT8 using (a) symmetric absmax and (b) asymmetric zero-point, dequantize each, and say which has the smaller error and why. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) α = max |value| = 6.0 → s = 127 / 6 = 21.17
+    x_q = round(21.17 × 1.5) = round(31.75) = 32 → back: 32 / 21.17 = 1.512
+    error = 0.012                                                                [1M]
+(b) s = 255 / (6.0 − (−2.0)) = 255 / 8 = 31.875
+    z = round(−31.875 × −2.0) − 128 = round(63.75) − 128 = 64 − 128 = −64
+    x_q = round(31.875 × 1.5) + (−64) = round(47.81) − 64 = 48 − 64 = −16
+    back: (−16 − (−64)) / 31.875 = 48 / 31.875 = 1.506 → error = 0.006           [1.5M]
+Asymmetric is closer: the range is lopsided (−2 to 6), and symmetric wastes the
+codes between −6 and −2, while zero-point uses all 256 levels.                   [0.5M]</div></details>
+
+<h3 id="x6">E6. LoRA budget [4 Marks]</h3>
+<div class="box"><p>A 7B model has 32 layers. LoRA with rank r = 8 is applied to W_q and W_v (each 4,096 × 4,096) in every layer.</p>
+<p>(a) Compute the trainable parameters per matrix and in total. <b>[2M]</b><br>(b) What % of the 7B is that, and how big is the adapter file in FP16? <b>[1M]</b><br>(c) What is frozen and where do gradients flow? <b>[1M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) per matrix = A×r + r×B = 4,096×8 + 8×4,096 = 65,536                          [1M]
+    total = 65,536 × 2 matrices × 32 layers = 4,194,304 ≈ 4.19 M                  [1M]
+(b) 4.19 M / 7,000 M = 0.06 %;  file = 4.19 M × 2 bytes ≈ 8.4 MB                  [1M]
+(c) The base weights W are frozen; gradients flow only through A and B; the
+    update is ΔW = B·A added to W.                                               [1M]</div></details>
+
+<h3 id="x7">E7. Speculative decoding by hand [4 Marks]</h3>
+<div class="box"><p>The draft model proposes 3 tokens. For each drafted token, target p and draft q are:</p>
+<table><tr><th>Position</th><th>drafted</th><th>p (target)</th><th>q (draft)</th><th>random u</th></tr>
+<tr><td>1</td><td>"is"</td><td>0.70</td><td>0.60</td><td>-</td></tr><tr><td>2</td><td>"very"</td><td>0.20</td><td>0.40</td><td>0.70</td></tr>
+<tr><td>3</td><td>"big"</td><td>0.10</td><td>0.50</td><td>0.30</td></tr></table>
+<p>At position 3 the full vocabulary is {"big": p 0.10, q 0.50; "large": p 0.60, q 0.20; "huge": p 0.30, q 0.30}.</p>
+<p>(a) Decide accept/reject at each position (reject if u &lt; reject probability). <b>[2M]</b><br>(b) Find the replacement distribution at the rejected position, and count the tokens emitted from this one target pass. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) Pos 1: q 0.60 ≤ p 0.70 → keep "is"                                           [0.5M]
+    Pos 2: q 0.40 > p 0.20 → reject prob = 1 − 0.20/0.40 = 0.5;
+           u = 0.70 ≥ 0.5 → keep "very"                                           [0.75M]
+    Pos 3: q 0.50 > p 0.10 → reject prob = 1 − 0.10/0.50 = 0.8;
+           u = 0.30 < 0.8 → reject "big"                                          [0.75M]
+(b) max(0, p − q): big 0, large 0.60 − 0.20 = 0.40, huge 0.30 − 0.30 = 0 → Z = 0.40
+    p' = large 0.40/0.40 = 1.0 → emit "large"                                     [1M]
+    Emitted: "is", "very", "large" = 3 tokens from 1 target pass (vs 1 normally).
+    A wasted draft at a rejection is why a high acceptance rate matters.          [1M]</div></details>
+
+<h3 id="x8">E8. Reward model and DPO [2 + 3 = 5 Marks]</h3>
+<div class="box"><p>(a) A reward model scores the human-preferred answer 2.0 and the rejected one 0.5. Compute P(preferred ≻ rejected) and the Bradley-Terry loss. <b>[2M]</b><br>
+(b) A DPO pair has β = 0.1 and log-probs: preferred: policy −20, reference −22; rejected: policy −18, reference −17. Compute both implicit rewards, the margin, P and the loss, and say what the update does. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) gap = 2.0 − 0.5 = 1.5 → P = σ(1.5) = 1 / (1 + e^−1.5) = 1 / 1.223 = 0.818       [1M]
+    loss = −ln 0.818 = 0.20                                                       [1M]
+(b) r̂_w = 0.1 × (−20 − (−22)) = 0.1 × 2 = 0.2
+    r̂_l = 0.1 × (−18 − (−17)) = 0.1 × (−1) = −0.1                                 [1M]
+    margin = 0.2 − (−0.1) = 0.3 → P = σ(0.3) = 0.574 → loss = −ln 0.574 = 0.55     [1M]
+    The margin is positive (already prefers the chosen answer) but P is only 57%; the
+    update keeps raising the chosen answer's log-prob relative to the reference
+    and lowering the rejected one's, pushing P → 1.                              [1M]</div></details>
+
+<h3 id="x9">E9. GRPO plus PPO clipping [4 Marks]</h3>
+<div class="box"><p>For one maths prompt, GRPO samples G = 6 answers; the verifier rewards are [1, 0, 1, 1, 0, 1].</p>
+<p>(a) Compute the group mean, std (population) and the advantage for correct and wrong answers. <b>[2.5M]</b><br>(b) For one correct answer, the new/old probability ratio is 1.35 and ε = 0.2. Compute the clipped objective term. <b>[1.5M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) mean = 4/6 = 0.667                                                            [0.5M]
+    squares: correct (1 − 0.667)² = 0.111 × 4 = 0.444; wrong (0 − 0.667)² = 0.444 × 2 = 0.889
+    variance = (0.444 + 0.889) / 6 = 0.222 → std = √0.222 = 0.471                  [1M]
+    A(correct) = 0.333 / 0.471 = +0.71;  A(wrong) = −0.667 / 0.471 = −1.41        [1M]
+(b) unclipped = 1.35 × 0.71 = 0.95;  clip(1.35, 0.8, 1.2) = 1.2 → 1.2 × 0.71 = 0.85
+    objective = min(0.95, 0.85) = 0.85 → the gain is capped so the policy can't jump too far. [1.5M]</div></details>
+
+<h3 id="x10">E10. Full RAG evaluation [6 Marks]</h3>
+<div class="box"><p>An HR bot retrieves 5 chunks for one question; chunks at ranks 1, 2 and 5 are relevant. The gold answer has 4 facts, and the retrieved chunks contain 3 of them. The bot's answer has 5 claims: 4 are supported by the chunks, 3 match gold facts, and 2 don't appear in the gold answer.</p>
+<p>(a) Compute simple and rank-aware context precision, and context recall. <b>[2.5M]</b><br>(b) Compute faithfulness, and answer correctness as P, R and F1. <b>[2.5M]</b><br>(c) Which stage do you fix first, and how? <b>[1M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) simple = 3 / 5 = 0.60                                                         [0.5M]
+    rank-aware: P@1 = 1/1, P@2 = 2/2, P@5 = 3/5 (only at relevant ranks)
+              = (1 + 1 + 0.6) / 3 = 0.867                                         [1M]
+    context recall = 3 / 4 = 0.75                                                 [1M]
+(b) faithfulness = 4 / 5 = 0.80                                                   [0.5M]
+    TP = 3, FP = 2, FN = 4 − 3 = 1
+    P = 3 / (3 + 2) = 0.60, R = 3 / (3 + 1) = 0.75
+    F1 = 2 × 0.60 × 0.75 / (0.60 + 0.75) = 0.90 / 1.35 = 0.667                    [2M]
+(c) Fix retrieval first: recall 0.75 means a needed fact was never fetched, and no
+    prompt can recover it (better chunking or embeddings, larger top-k, query rewrite).
+    Then fix faithfulness (use only the context, cite each claim).               [1M]</div></details>
+
+<h3 id="x11">E11. BM25 + dense = hybrid [3 + 2 = 5 Marks]</h3>
+<div class="box"><p>Query "gpu memory". N = 5 docs, average length 8, k = 1.5, b = 0.75, idf = log₁₀(N/df). "gpu" appears in 2 docs and "memory" in 4.</p>
+<table><tr><th>Doc</th><th>length</th><th>tf(gpu)</th><th>tf(memory)</th><th>dense rank</th></tr>
+<tr><td>D1</td><td>5</td><td>2</td><td>1</td><td>3</td></tr><tr><td>D2</td><td>10</td><td>1</td><td>2</td><td>1</td></tr><tr><td>D3</td><td>6</td><td>0</td><td>1</td><td>2</td></tr></table>
+<p>(a) Compute the BM25 score of each doc (the deck's form) and the BM25 ranking. <b>[3M]</b><br>(b) Fuse with the dense ranks using RRF (k = 60) and give the final order. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) idf(gpu) = log₁₀(5/2) = 0.398;  idf(memory) = log₁₀(5/4) = 0.097               [0.5M]
+    length part L = 1.5 × (0.25 + 0.75 × len/8):  len 5 → 1.078, 10 → 1.781, 6 → 1.219  [0.5M]
+    D1 = 0.398×2/(2+1.078) + 0.097×1/(1+1.078) = 0.259 + 0.047 = 0.305
+    D2 = 0.398×1/(1+1.781) + 0.097×2/(2+1.781) = 0.143 + 0.051 = 0.194
+    D3 = 0.097×1/(1+1.219) = 0.044                                                [1.5M]
+    BM25 ranking: D1 (1) > D2 (2) > D3 (3)                                        [0.5M]
+(b) D1: 1/(60+1) + 1/(60+3) = 0.01639 + 0.01587 = 0.03227
+    D2: 1/(60+2) + 1/(60+1) = 0.01613 + 0.01639 = 0.03252
+    D3: 1/(60+3) + 1/(60+2) = 0.01587 + 0.01613 = 0.03200                         [1.5M]
+    Final: D2 > D1 > D3: D2 is near the top of both lists.                       [0.5M]</div></details>
+
+<h3 id="x12">E12. Scaling-law budget [3 Marks]</h3>
+<div class="box"><p>(a) A team trains a 13B model. What is the Chinchilla-optimal token count? <b>[1M]</b><br>(b) They actually train on 2.6T tokens. How many times over is that, and why might they do it? <b>[1M]</b><br>(c) With 10× more compute, how would Kaplan and Chinchilla each split it? <b>[1M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) 13B × 20 = 260B tokens                                                        [1M]
+(b) 2.6T / 260B = 2,600B / 260B = 10× → deliberately over-trained: a smaller model
+    trained longer is cheaper to serve at inference.                             [1M]
+(c) Kaplan: about 5× params, 2× data.  Chinchilla: about 3.1× each (3.1 × 3.1 ≈ 10). [1M]</div></details>
+
+<h3 id="x13">E13. Shapes and parameter count [3 Marks]</h3>
+<div class="box"><p>A model has d = 2,048, h = 16 heads, sequence length N = 8, vocabulary |V| = 32,000, and <b>untied</b> embeddings.</p>
+<p>(a) Give d_k, the shapes of Q (one head), the concatenated heads and W_O. <b>[1.5M]</b><br>(b) How many parameters do the embedding plus LM head take, and how many would tying save? <b>[1.5M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) d_k = 2,048 / 16 = 128;  Q = [8 × 128];  concat = [8 × 2,048];  W_O = [2,048 × 2,048]   [1.5M]
+(b) one matrix = 32,000 × 2,048 = 65,536,000 ≈ 65.5 M
+    untied = 2 × 65.5 M = 131 M;  tying saves 65.5 M                              [1.5M]</div></details>
+
+<h2 id="end">How to write any numerical in the exam</h2>
+<div class="box rem"><b>5-line template (the papers say: formula, steps, final answer)</b>
+<ol><li><b>Given:</b> list the numbers with their names (c = 4, r = 7, β = 0.1…).</li>
+<li><b>Formula:</b> write it in symbols, and state the log base or BM25 form if relevant.</li>
+<li><b>Substitute:</b> the same formula with the numbers in place.</li>
+<li><b>Steps:</b> one operation per line; do brackets and negatives first.</li>
+<li><b>Answer + meaning:</b> the value, then one line on what it means ("lower PPL = better fit", "margin negative → prefers rejected").</li></ol></div>
+<div class="box slow"><b>Sanity checks that catch most slips</b>
+<ul><li>Probabilities, precision, recall, F1, BLEU, ROUGE, cosine (for these vectors) and σ must be between 0 and 1.</li>
+<li>Softmax outputs must add to 1.</li><li>Perplexity is ≥ 1.</li>
+<li>F1 always lies between P and R (closer to the smaller one).</li>
+<li>Matrix inner numbers must match.</li></ul></div>
+</main></div></body></html>

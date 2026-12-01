@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs for GenAI: Pre-mid (CS 1-8)</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--card2:#eef1f8;--fg:#1c2333;--fg2:#4d5873;--line:#cdd4e4;
+--c1:#1d4ed8;--c1s:#dbe7ff;--c2:#0b7a55;--c2s:#d3f2e5;--c3:#7e22ce;--c3s:#eddbfb;
+--warn:#b45309;--warns:#fdecc8;--bad:#b91c1c;--bads:#fde2e2;--good:#0b7a55;--goods:#d3f2e5;--code:#eef1f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1320;--card:#161d2e;--card2:#1e2740;--fg:#e8ecf7;--fg2:#a3afcb;--line:#33405e;
+--c1:#7fb0ff;--c1s:#1a2d57;--c2:#4ade9f;--c2s:#10382c;--c3:#c99bff;--c3s:#2e1d4d;
+--warn:#fbbf4a;--warns:#47320d;--bad:#ff8a8a;--bads:#4b1e1e;--good:#4ade9f;--goods:#10382c;--code:#0b101c}}
+:root[data-theme=dark]{--bg:#0e1320;--card:#161d2e;--card2:#1e2740;--fg:#e8ecf7;--fg2:#a3afcb;--line:#33405e;
+--c1:#7fb0ff;--c1s:#1a2d57;--c2:#4ade9f;--c2s:#10382c;--c3:#c99bff;--c3s:#2e1d4d;
+--warn:#fbbf4a;--warns:#47320d;--bad:#ff8a8a;--bads:#4b1e1e;--good:#4ade9f;--goods:#10382c;--code:#0b101c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--c1)}
+#side{position:fixed;left:0;top:0;bottom:0;width:250px;overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:14px 12px;font-size:13px;z-index:10}
+#side a{display:block;text-decoration:none;color:var(--fg2);padding:3px 8px;border-radius:6px;border-left:3px solid transparent}
+#side a:hover{background:var(--card2)}
+#side a.on{background:var(--card2);color:var(--fg);border-left-color:var(--ac,var(--c1));font-weight:600}
+#side .top{font-weight:700;color:var(--fg);margin-top:10px;font-size:13.5px}
+#side .sub{padding-left:20px;font-size:12.5px}
+#side .home{font-weight:700;color:var(--c1)}
+#tg{margin:8px 0;padding:4px 10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:8px;cursor:pointer;font-size:12px}
+main{margin-left:250px;padding:24px 32px 80px;max-width:1180px}
+header.hero{background:linear-gradient(135deg,var(--c1s),var(--c2s) 55%,var(--c3s));border:1px solid var(--line);border-radius:18px;padding:22px 26px;margin-bottom:18px}
+header.hero h1{margin:0 0 6px;font-size:28px}
+header.hero p{margin:4px 0;color:var(--fg2)}
+.radar{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:14px 0 0}
+.radar div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+.radar b{display:block;color:var(--fg)}
+.lec{margin-top:44px;padding-top:6px;border-top:4px solid var(--ac)}
+.lec>h2{font-size:25px;margin:14px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lec>h2 .tag{font-size:12px;background:var(--acs);color:var(--fg);border:1px solid var(--ac);padding:2px 10px;border-radius:99px;font-weight:600}
+.l1{--ac:var(--c1);--acs:var(--c1s)}.l2{--ac:var(--c2);--acs:var(--c2s)}.l3{--ac:var(--c3);--acs:var(--c3s)}.l4{--ac:var(--warn);--acs:var(--warns)}.l5{--ac:var(--c2);--acs:var(--c2s)}.l6{--ac:var(--c1);--acs:var(--c1s)}.l7{--ac:var(--bad);--acs:var(--bads)}
+.banner{background:var(--acs);border-left:6px solid var(--ac);border-radius:10px;padding:12px 16px;font-size:17px;font-weight:600;margin:8px 0 16px}
+h3{margin:0 0 6px;font-size:16px}
+h4{margin:14px 0 6px;font-size:14px;color:var(--fg2);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin:12px 0}
+.grid.w{grid-template-columns:repeat(auto-fit,minmax(520px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:14px;padding:14px 16px;min-width:0}
+.card ul,.box ul{margin:6px 0 0;padding-left:18px}
+.card li,.box li{margin:3px 0}
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line)}
+.remember{background:var(--goods);border-color:var(--good)}
+.traps{background:var(--bads);border-color:var(--bad)}
+.ex{background:var(--card);border:2px dashed var(--ac)}
+.pre{background:var(--card2);border:2px dotted var(--fg2)}
+.box h3{margin-bottom:4px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;vertical-align:middle;letter-spacing:.03em}
+.chip.e{background:var(--warns);color:var(--warn);border:1px solid var(--warn)}
+.chip.a{background:var(--c3s);color:var(--c3);border:1px solid var(--c3)}
+.chip.p{background:var(--card);color:var(--fg2);border:1px dashed var(--fg2)}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--acs);border:1px solid var(--ac);margin:1px 2px}
+.pill.g{background:var(--goods);border-color:var(--good)}.pill.r{background:var(--bads);border-color:var(--bad)}.pill.y{background:var(--warns);border-color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--acs)}
+.tw{overflow-x:auto}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+code{background:var(--code);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+.fx{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:block;margin:6px 0;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+svg.d{width:100%;height:auto;display:block;margin:6px 0}
+.bx{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
+.b1{fill:var(--c1s);stroke:var(--c1);stroke-width:1.5}.b2{fill:var(--c2s);stroke:var(--c2);stroke-width:1.5}.b3{fill:var(--c3s);stroke:var(--c3);stroke-width:1.5}
+.bw{fill:var(--warns);stroke:var(--warn);stroke-width:1.5}.br{fill:var(--bads);stroke:var(--bad);stroke-width:1.5}.bg{fill:var(--goods);stroke:var(--good);stroke-width:1.5}
+.dash{stroke-dasharray:5 4}
+.t{fill:var(--fg);font-size:13px}.s{fill:var(--fg);font-size:11px}.m{fill:var(--fg2);font-size:11px}.k{font-weight:700}.mid{text-anchor:middle}.big{font-size:15px}
+.ar{stroke:var(--fg2);stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.ln{stroke:var(--fg2);stroke-width:1.5;fill:none}
+.lnr{stroke:var(--bad);stroke-width:2;fill:none}.lng{stroke:var(--good);stroke-width:2;fill:none}.lnb{stroke:var(--c1);stroke-width:2;fill:none}
+.fb{fill:var(--c1)}.fg{fill:var(--good)}.fr{fill:var(--bad)}.fw{fill:var(--warn)}.fp{fill:var(--c3)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>div{border-radius:10px;padding:8px 12px;border:1px solid var(--line)}
+.bef{background:var(--bads)}.aft{background:var(--goods)}
+#menu{display:none}
+@media (max-width:900px){
+#side{position:sticky;top:0;width:auto;bottom:auto;max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}
+main{margin-left:0;padding:14px}
+#side.shut .nv{display:none}#menu{display:inline-block;margin-left:6px;padding:4px 10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:8px;font-size:12px;cursor:pointer}
+.grid,.grid.w{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media print{#side,#tg,#menu{display:none}main{margin:0;max-width:none;padding:0}.card,.box,details{break-inside:avoid}details>*{display:block}.lec{break-before:page}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7694"/></marker></defs></svg>
+<nav id="side">
+<a class="home" href="../index.html">&#8962; Home (index.html)</a>
+<a class="home" href="../llm-genai.html">&rarr; LLMs for GenAI: CS 9-15 guide</a>
+<button id="tg" type="button">Toggle dark / light</button><button id="menu" type="button">Menu</button>
+<div class="nv">
+<a href="#top">Top &amp; exam radar</a>
+<a class="top" href="#b1">1 Foundations (CS 1-3)</a>
+<a class="sub" href="#f-lm">LM, attention, block</a>
+<a class="sub" href="#f-emb">Embeddings, LM head, tying</a>
+<a class="sub" href="#f-arch">Encoder / decoder / enc-dec</a>
+<a class="sub" href="#f-tok">Tokenization (BPE)</a>
+<a class="sub" href="#f-dec">Generation loop &amp; decoding</a>
+<a class="sub" href="#f-end">Remember / traps / self-test</a>
+<a class="top" href="#b2">2 Pre-training</a>
+<a class="sub" href="#p-obj">Objectives, loss, perplexity</a>
+<a class="sub" href="#p-data">Data pipeline</a>
+<a class="sub" href="#p-cpt">CPT &amp; forgetting</a>
+<a class="sub" href="#p-scale">Scaling laws</a>
+<a class="sub" href="#p-end">Remember / traps / self-test</a>
+<a class="top" href="#b3">3 Architecture advances</a>
+<a class="sub" href="#a-norm">RMSNorm, pre-norm</a>
+<a class="sub" href="#a-pos">RoPE, NoPE</a>
+<a class="sub" href="#a-act">GELU, SiLU, gated FFN</a>
+<a class="sub" href="#a-moe">Mixture of Experts</a>
+<a class="sub" href="#a-end">Remember / traps / self-test</a>
+<a class="top" href="#b4">4 Fine-tuning &amp; PEFT</a>
+<a class="sub" href="#t-map">Terms map</a>
+<a class="sub" href="#t-ift">Instruction tuning data</a>
+<a class="sub" href="#t-peft">PEFT &amp; adapters</a>
+<a class="sub" href="#t-lora">LoRA</a>
+<a class="sub" href="#t-qlora">QLoRA &amp; merging</a>
+<a class="sub" href="#t-end">Remember / traps / self-test</a>
+<a class="top" href="#b5">5 Efficiency &amp; quantization</a>
+<a class="sub" href="#e-kv">KV cache &amp; memory</a>
+<a class="sub" href="#e-flash">FlashAttention</a>
+<a class="sub" href="#e-gqa">MQA / GQA / MLA</a>
+<a class="sub" href="#e-spec">Speculative decoding, PagedAttention</a>
+<a class="sub" href="#e-quant">Quantization</a>
+<a class="sub" href="#e-kd">Distillation</a>
+<a class="sub" href="#e-end">Remember / traps / self-test</a>
+<a class="top" href="#cheat">Cheat-sheet</a>
+</div>
+</nav>
+<main id="top">
+<header class="hero">
+<h1>LLMs for GenAI: Pre-mid (CS 1-8)</h1>
+<p>Lean revision of everything before prompt engineering: foundations, pre-training, architecture advances, fine-tuning + PEFT, efficiency + quantization. Slide numbers like [S123] are PDF page numbers of the 585-page deck. For CS 9-15 see the <a href="../llm-genai.html">main guide</a>.</p>
+<p><b>Legend:</b> <span class="chip e">EXAMPLE</span> worked numbers &nbsp; <span class="chip a">ANALOGY</span> memory aid &nbsp; <span class="chip p">beyond slides</span> my addition, not on a slide. Slides marked "extra / not for exam" by the instructor are flagged.</p>
+<div class="radar">
+<div><b>1. Shapes</b>Multi-head attention shapes (N, d, h), E and E<sup>T</sup>, weight tying</div>
+<div><b>2. Tokenization</b>BPE merges by hand, SentencePiece vs tiktoken</div>
+<div><b>3. Decoding</b>4-step loop, stop rules, top-k vs top-p, temperature</div>
+<div><b>4. Scaling laws</b>Kaplan vs Chinchilla, 20 tokens/param, Llama-3 90x</div>
+<div><b>5. Architecture</b>RMSNorm + pre-norm, RoPE, SwiGLU, MoE capacity / overflow</div>
+<div><b>6. PEFT</b>LoRA parameter count, init, alpha/r, QLoRA tricks, adapters</div>
+<div><b>7. Inference</b>Prefill vs decode, KV cache size, speculative decoding, PagedAttention</div>
+<div><b>8. Efficiency</b>FlashAttention (exact, IO-aware), GQA vs MLA, quantization maths, PTQ vs QAT</div>
+</div>
+</header>
+
+<!-- ================= BLOCK 1 ================= -->
+<section class="lec l1" id="b1">
+<h2>1 &middot; Foundations <span class="tag">tokens &rarr; vectors &rarr; transformer &rarr; next token</span></h2>
+<div class="banner">An LLM is a next-token predictor: text becomes token IDs, IDs become vectors, transformer blocks mix them, and the LM head turns the last vector into probabilities for the next token.</div>
+
+<svg class="d" viewBox="0 0 900 150" role="img"><title>LLM forward pass and generation loop</title>
+<rect class="bx" x="5" y="30" width="95" height="46" rx="8"/><text class="t mid" x="52" y="58">Text</text>
+<rect class="b1" x="120" y="30" width="105" height="46" rx="8"/><text class="t k mid" x="172" y="50">Tokenizer</text><text class="s mid" x="172" y="66">token IDs</text>
+<rect class="b1" x="245" y="30" width="125" height="46" rx="8"/><text class="t k mid" x="307" y="50">Embedding E</text><text class="s mid" x="307" y="66">+ position info</text>
+<rect class="b3" x="390" y="30" width="150" height="46" rx="8"/><text class="t k mid" x="465" y="50">N x Transformer</text><text class="s mid" x="465" y="66">attention + FFN + norm</text>
+<rect class="b2" x="560" y="30" width="120" height="46" rx="8"/><text class="t k mid" x="620" y="50">LM head E^T</text><text class="s mid" x="620" y="66">logits [1 x |V|]</text>
+<rect class="b2" x="700" y="30" width="80" height="46" rx="8"/><text class="t k mid" x="740" y="58">softmax</text>
+<rect class="bw" x="800" y="30" width="95" height="46" rx="8"/><text class="t k mid" x="847" y="50">pick token</text><text class="s mid" x="847" y="66">greedy / top-p</text>
+<path class="ar" d="M100 53L118 53"/><path class="ar" d="M225 53L243 53"/><path class="ar" d="M370 53L388 53"/><path class="ar" d="M540 53L558 53"/><path class="ar" d="M680 53L698 53"/><path class="ar" d="M780 53L798 53"/>
+<path class="ar dash" d="M847 78L847 118L52 118L52 80"/><text class="m mid" x="450" y="112">append new token to the context, repeat until a stop rule fires</text>
+</svg>
+
+<div class="grid">
+<div class="card" id="f-lm"><h3>Language model, attention, transformer block</h3>
+<ul>
+<li>A language model gives P(next word | previous words) [S8]. Sampling from it generates text: that is an <b>autoregressive</b> LM, the root of generative AI [S11]. Almost any task is word prediction, e.g. P("positive" | "The sentiment of ... is:") [S10].</li>
+<li><b>Self-attention</b> [S16-17]: Q = "what am I looking for", K = "what do I contain", V = "what do I contribute". Scores Q&middot;K<sup>T</sup>, softmax to weights, weighted sum of V. During training the whole n x n matrix is built in one go, so training parallelises.</li>
+</ul>
+<span class="fx">Attention(Q,K,V) = softmax( Q K^T / sqrt(d_k) ) V
+n = tokens, d = model dim, d_k = key/query dim, h = heads, d_k = d_v = d/h</span>
+<p><span class="chip e">EXAMPLE</span> why divide by sqrt(d_k)? d_k = 64, so sqrt = 8. Raw scores (32, 16, 0) give softmax (1.000, 0.000, 0.000): one token takes everything and gradients vanish. Scaled (4, 2, 0) give (0.867, 0.117, 0.016). <span class="chip p">beyond slides</span> numbers; slide only says scaling "keeps scores from blowing up" [S17].</p>
+<h4>Multi-head shapes [S19-21, S339-340]</h4>
+<div class="tw"><table><tr><th>Item</th><th>Slide N=4, d=512, h=8</th><th>Sample Q N=6, d=768, h=12</th></tr>
+<tr><td>d_k = d_v = d/h</td><td>64</td><td>64</td></tr>
+<tr><td>W<sup>Q</sup>,W<sup>K</sup>,W<sup>V</sup> (per head) [d x d_k]</td><td>512 x 64</td><td>768 x 64</td></tr>
+<tr><td>Q, K, V per head [N x d_k]</td><td>4 x 64</td><td>6 x 64</td></tr>
+<tr><td>Concat of h heads [N x h d_v]</td><td>4 x 512</td><td>6 x 768</td></tr>
+<tr><td>W<sup>O</sup> [h d_v x d]; output [N x d]</td><td>512 x 512; 4 x 512</td><td>768 x 768; 6 x 768</td></tr></table></div>
+<p>Cost: each head costs N<sup>2</sup> d_k, h heads give h N<sup>2</sup> (d/h) = N<sup>2</sup> d, the same as one full-width head [S340].</p>
+<h4>Block [S22-23]</h4>
+<ul><li>Decoder-only block = masked attention + FFN, each with LayerNorm (learnable &gamma;, &beta;) and a residual connection. FFN is 2 layers with d_ff &gt; d (original: 512 &rarr; 2048).</li>
+<li><span class="chip p">beyond slides</span> params per block: attention 4d<sup>2</sup> = 4 x 512<sup>2</sup> = 1.05 M; FFN 2 x 512 x 2048 = 2.10 M. The FFN holds about two thirds of the block.</li></ul></div>
+
+<div class="card" id="f-emb"><h3>Building blocks: vocab, embeddings, LM head</h3>
+<ul>
+<li>Pipeline [S27-33]: build vocabulary &rarr; text to token IDs &rarr; add special context tokens (e.g. end-of-text) &rarr; ID to embedding. The embedding matrix <b>E</b> has |V| rows (one per token) and d columns, starts random and is learned with the model [S32].</li>
+<li>Lookup, not matmul: one-hot [1 x |V|] x E [|V| x d] = [1 x d] just picks row t [S37, S333].</li>
+<li>Attention has no sense of order, so position info is added: learned, sinusoidal, or RoPE [S36].</li>
+<li><b>LM head</b> [S38-39]: final hidden h<sub>N</sub> [1 x d] x E<sup>T</sup> [d x |V|] = logits u [1 x |V|]; softmax gives probabilities y. Training: every position predicts its next token. Inference: only the <b>last position</b> is used, because causal masking means it has seen all earlier tokens [S338].</li>
+<li><b>Context length</b> = max tokens the model can process; it fills up as tokens are generated [S40].</li>
+</ul>
+<h4>Weight tying [S37, S337]</h4>
+<p>The LM head reuses E<sup>T</sup> instead of a new matrix. Tied (small models): Gemma-3, Llama-3.2-1B/3B, Qwen3-0.6B/4B, SmolLM2. Untied (frontier): Llama-3/4, DeepSeek-V3, OLMo 2, Qwen3-8B+.</p>
+<p><span class="chip e">EXAMPLE</span> Llama-3-8B, |V| = 128,256, d = 4,096: E = 128,256 x 4,096 = 525 M. Untied adds a second 525 M, so ~1.05 B (about 13% of 8 B). Sample Q: |V| = 50,000, d = 4,096 saves 50,000 x 4,096 = 204.8 M (about 205 M) [S337].</p>
+</div>
+
+<div class="card" id="f-arch"><h3>Three architectures, and the landscape</h3>
+<div class="tw"><table><tr><th></th><th>Encoder-only</th><th>Decoder-only</th><th>Encoder-decoder</th></tr>
+<tr><td>Examples</td><td>BERT, RoBERTa</td><td>GPT, LLaMA</td><td>T5, BART</td></tr>
+<tr><td>Objective</td><td>MLM (mask, predict from both sides)</td><td>CLM (next token, cross-entropy)</td><td>seq2seq, span corruption (T5)</td></tr>
+<tr><td>Context</td><td>bidirectional</td><td>left-to-right, causal mask</td><td>encoder bidirectional, decoder causal + cross-attention</td></tr>
+<tr><td>Good at</td><td>classification, NER, sentiment</td><td>open-ended generation, chat, code</td><td>translation, summarisation</td></tr>
+<tr><td>Weak at</td><td>not generative</td><td>less efficient for classification</td><td>two stacks: slower, more complex</td></tr></table></div>
+<p class="m">[S43-45]. Landscape [S56-58]: n-grams, then neural LM (Bengio 2003), attention (2014), Transformer (2017), BERT/T5, GPT-2/3 (in-context learning), Chinchilla, then open models (Llama, Qwen, DeepSeek, OLMo). Openness: <b>closed</b> (API only) &lt; <b>open-weight</b> (weights, no data) &lt; <b>open-source</b> (weights + data, e.g. OLMo).</p></div>
+
+<div class="card" id="f-tok"><h3>Tokenization</h3>
+<ul><li>Word tokens cannot handle new words and waste vocabulary on variants (apology, apologize...). Byte tokens (256) read anything but give very long sequences. <b>Subword</b> is the middle: common words stay whole, rare words split [S48-49].</li>
+<li>Subword algorithms: BPE, Unigram LM, WordPiece. Each has a token <b>learner</b> (builds vocab from corpus) and a <b>segmenter</b> (splits new text) [S50].</li></ul>
+<p><span class="chip e">EXAMPLE</span> BPE on words hug 10, pug 5, pun 12, bun 4, hugs 5 [S51-52]. Start from characters, count adjacent pairs: (u,g) = 10+5+5 = <b>20</b>, (u,n) = 12+4 = 16, (h,u) = 10+5 = 15. Merge the top pair: new token "ug". Next merges: "un", then "hug". Repeat until the target vocab size.</p>
+<div class="tw"><table><tr><th>Tokenizer</th><th>Vocab</th><th>Used by</th></tr>
+<tr><td>SentencePiece BPE</td><td>32K</td><td>Llama-2, Mistral-7B</td></tr>
+<tr><td>SentencePiece BPE</td><td>256K</td><td>Gemma-2/3</td></tr>
+<tr><td>tiktoken BPE (byte-level + regex pre-split)</td><td>128K</td><td>Llama-3/4</td></tr>
+<tr><td>tiktoken o200k</td><td>~200K</td><td>GPT-4o, GPT-5</td></tr></table></div>
+<p>SentencePiece [S54-55] learns from raw Unicode, marks spaces with &#9601;, has byte fallback (no true OOV). tiktoken merges over <b>bytes</b> and regex-chunks first (space stays inside " world"); better compression, byte-exact. Llama-3 switched to it for fewer tokens per text. <span class="chip p">extra slides, not for exam</span> byte-level BPE (GPT-2: 256 bytes + 50,000 merges + 1 end token = 50,257) and WordPiece [S61-69].</p></div>
+
+<div class="card" id="f-dec" style="grid-column:1/-1"><h3>Generation loop and decoding</h3>
+<div class="grid w">
+<div><h4>The 4-step loop [S185-208, S347]</h4>
+<ol><li><b>Input tokens</b>: prompt in chat template form (system / user / assistant roles; ChatML <code>&lt;|im_start|&gt;</code> vs Llama <code>&lt;|start_header_id|&gt;</code>; template must match training [S192]).</li><li><b>Compute probabilities</b>: forward pass gives a distribution over |V|.</li><li><b>Select token</b> with a decoding strategy, append it.</li><li><b>Stop or continue</b>: stop token (e.g. <code>&lt;|im_end|&gt;</code>), max_new_tokens reached, or max context reached [S348].</li></ol>
+<p><span class="chip e">EXAMPLE</span> context 4,096, prompt 2,400, max_new_tokens 1,800: room = 4,096 - 2,400 = 1,696. Output = min(1,800, 1,696) = <b>1,696</b>; the context limit binds [S348].</p></div>
+<div><h4>Strategies [S209-219, S346]</h4>
+<ul><li><b>Greedy</b>: always the top token (= top-k with k = 1). Deterministic, can be dull.</li>
+<li><b>Random sampling</b>: the long tail of odd tokens adds up and gets picked.</li>
+<li><b>Top-k</b>: keep exactly k tokens, renormalise.</li>
+<li><b>Top-p (nucleus)</b>: keep the smallest set whose cumulative probability &ge; p; set size varies with how peaked the distribution is.</li>
+<li><b>Temperature T</b>: softmax(z/T) before sampling. T = 1 unchanged, T &gt; 1 flatter (more random), T &lt; 1 sharper (towards greedy). It is a modifier, not a decoding algorithm [S215].</li></ul></div>
+</div>
+<p><span class="chip e">EXAMPLE</span> next-word probs gold .40, a .25, treasure .15, an .10, nothing .05, magic .03, ... [S217-218]. Greedy: gold. Top-k = 3 and top-p = 0.80 both keep gold, a, treasure (.40 + .25 + .15 = .80), renormalised to .50, .3125, .1875. They diverge on peaked data: probs .85, .08, .04 &rarr; top-k = 3 keeps all three, top-p = 0.80 keeps only the first, so top-p is stricter there; on a very flat distribution top-p keeps many and top-k = 3 is stricter [S346].</p>
+<p><span class="chip e">EXAMPLE</span> temperature, logits (2.0, 1.0, 0.1) <span class="chip p">beyond slides</span>: T = 0.5 gives (.864, .117, .019); T = 1 gives (.659, .242, .099); T = 2 gives (.502, .304, .194).</p></div>
+</div>
+
+<div class="box remember" id="f-end"><h3>Remember</h3><ul>
+<li>Q K V softmax(QK<sup>T</sup>/&radic;d_k)V; d_k = d/h; output of MHA is N x d so blocks stack.</li>
+<li>E is |V| x d; LM head is E<sup>T</sup>; tying saves |V| x d parameters; only the last position's logits generate the next token.</li>
+<li>Encoder = MLM, bidirectional; decoder = CLM, causal; enc-dec = cross-attention.</li>
+<li>BPE merges the most frequent adjacent pair; tiktoken is byte-level; SentencePiece marks spaces with &#9601;.</li>
+<li>Top-p adapts to the distribution, top-k does not; temperature reshapes probabilities first.</li></ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>Embedding "matmul" is a row lookup, not a real matrix product.</li>
+<li>More heads do not raise compute: d_k shrinks by the same factor.</li>
+<li>The two length limits differ: max_new_tokens counts only generated tokens, max context counts prompt + generated.</li>
+<li>Temperature is not a decoding strategy; top-k = 1 is greedy.</li></ul></div>
+<h4>Self-test</h4>
+<details><summary>1. N = 6, d = 768, h = 12: give shapes of W<sup>Q</sup>, Q, concat output, W<sup>O</sup>.</summary>d_k = 64. W<sup>Q</sup> 768 x 64, Q 6 x 64, concat 6 x 768, W<sup>O</sup> 768 x 768, final 6 x 768 [S339-340].</details>
+<details><summary>2. Vocab 50,000, d = 4,096 with weight tying: how many parameters are saved and why is the last position used?</summary>50,000 x 4,096 = 204.8 M saved. Causal mask means the last position has attended to all earlier tokens, so it holds P(next | all previous) [S337-338].</details>
+<details><summary>3. Do one BPE merge on hug 10, pug 5, pun 12, bun 4, hugs 5.</summary>(u,g) occurs 20 times, the most; merge to "ug" [S52].</details>
+<details><summary>4. Prompt 2,400, window 4,096, max_new_tokens 1,800: how many tokens can be generated?</summary>min(1,800, 4,096 - 2,400 = 1,696) = 1,696; context binds.</details>
+<details><summary>5. Give a distribution where top-k = 3 and top-p = 0.8 differ.</summary>.85/.08/.04: top-k keeps 3, top-p keeps 1 (0.85 &ge; 0.8) [S346].</details>
+<details><summary>6. Why did BPE-based subwords win over word and byte tokens?</summary>Words: no new words, bloated vocab. Bytes: sequences far too long. Subwords: bounded vocab, rare words split into known pieces, no OOV [S49].</details>
+</section>
+
+<!-- ================= BLOCK 2 ================= -->
+<section class="lec l2" id="b2">
+<h2>2 &middot; Pre-training <span class="tag">objectives &middot; data &middot; scaling laws</span></h2>
+<div class="banner">Pre-training is self-supervised: the text itself supplies the labels (next word or masked word). What you train on, and how big a model you buy for a compute budget, decide the result.</div>
+
+<svg class="d" viewBox="0 0 900 100" role="img"><title>Modern LLM development pipeline</title>
+<rect class="b2" x="5" y="25" width="170" height="50" rx="8"/><text class="t k mid" x="90" y="46">Pre-training</text><text class="s mid" x="90" y="62">CLM, trillions of tokens</text>
+<rect class="b2" x="205" y="25" width="170" height="50" rx="8"/><text class="t k mid" x="290" y="46">Continued PT (CPT)</text><text class="s mid" x="290" y="62">optional, new domain</text>
+<rect class="b3" x="405" y="25" width="170" height="50" rx="8"/><text class="t k mid" x="490" y="46">SFT / IFT</text><text class="s mid" x="490" y="62">block 4</text>
+<rect class="bx" x="605" y="25" width="170" height="50" rx="8"/><text class="t k mid" x="690" y="46">Preference tuning</text><text class="s mid" x="690" y="62">RLHF / DPO: CS 12</text>
+<path class="ar" d="M175 50L203 50"/><path class="ar" d="M375 50L403 50"/><path class="ar" d="M575 50L603 50"/>
+</svg>
+
+<div class="grid">
+<div class="card" id="p-obj"><h3>Objectives, loss, perplexity</h3>
+<ul><li><b>Self-supervised</b> [S74]: labels come from the data's structure ("pretext tasks"); no human labelling.</li>
+<li><b>CLM</b> (GPT): predict the next token given the left context. <b>MLM</b> (BERT): mask random tokens, predict them using both sides [S75]. T5: span corruption / prefix-LM, "fully visible" attention on the input prefix and causal on the target [S114].</li></ul>
+<span class="fx">CLM loss = -(1/T) sum_t log P(w_t | w_1..w_{t-1})   (cross-entropy)
+Perplexity = exp(loss) = effective number of equally likely choices</span>
+<p><span class="chip e">EXAMPLE</span> a model gives the 3 true tokens probabilities 0.5, 0.25, 0.125. Average NLL = (0.693 + 1.386 + 2.079)/3 = 1.386, PPL = e<sup>1.386</sup> = <b>4.0</b>. <span class="chip p">beyond slides</span> formula; the slides use perplexity as a data filter [S83].</p></div>
+
+<div class="card" id="p-data"><h3>Data: mixture, curriculum, cleaning</h3>
+<ul><li><b>Mixture</b> [S79]: set at global level and per stage; Llama 3 down-samples over-represented web categories (e.g. arts and entertainment).</li>
+<li><b>Curriculum / annealing</b> [S80, S92]: end training on a small, ultra-clean subset (math, code) while the learning rate decays to ~0. Helped Llama 3 8B; negligible for 405B.</li>
+<li><b>Cleaning</b> [S82-83, S93]: (1) de-duplicate (also fights eval <b>contamination</b>); (2) <b>perplexity filter</b> with a small reference LM: keep the middle band, high PPL = noisy, very low PPL = boilerplate; (3) model-based quality classifiers (fastText, RoBERTa labelled by Llama 2, DistilRoBERTa for scale).</li>
+<li><b>Packing</b> [S84]: <span class="chip p">beyond slides</span> concatenate documents (with separator tokens) to fill each fixed-length sequence, so little compute goes to padding.</li></ul></div>
+
+<div class="card" id="p-cpt"><h3>Continued pre-training and domain adaptation</h3>
+<div class="tw"><table><tr><th>Route [S85, S88-89]</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Regular pre-training</td><td>random init on D1</td><td>Llama 3</td></tr>
+<tr><td>CPT</td><td>take the D1 model, keep training on D2 (same LM objective)</td><td>FinLLaMA: Llama-3-8B + 52B finance tokens + 18B general</td></tr>
+<tr><td>Retrain on D1 + D2</td><td>random init, train on the union</td><td>(most expensive)</td></tr>
+<tr><td>Domain-specific from scratch</td><td>mostly domain data + general mix</td><td>BloombergGPT 50B: 363B finance + 345B general tokens</td></tr></table></div>
+<p><b>Catastrophic forgetting</b> [S86]: new data overwrites old skills. Fixes: lower learning rate, LR warm-up, replay (mix in old data), EWC (loss penalty on important weights), LoRA/PEFT (freeze base). FinLLaMA replay: 52B / (52B + 18B) = 74%, roughly a 75/25 split [S89].</p></div>
+
+<div class="card" id="p-scale"><h3>Scaling laws and emergence</h3>
+<p>Loss falls as a power law in parameters N, data D and compute C. Fit small proxy models, extrapolate, lock the recipe before the big run (Llama 3 picked its data mix this way) [S99].</p>
+<div class="tw"><table><tr><th>Era</th><th>Rule for 10x compute [S100, S105-106, S341]</th><th>Example</th></tr>
+<tr><td>Kaplan 2020</td><td>model 5x, data 2x (favour size)</td><td>GPT-3: 175B params, 300B tokens (~1.7 tokens/param)</td></tr>
+<tr><td>Chinchilla 2022</td><td>model 3.1x and data 3.1x (equal rate); ~20 tokens/param</td><td>70B params, 1.4T tokens beat GPT-3, Gopher 280B, MT-NLG 530B</td></tr>
+<tr><td>Modern 2024+</td><td>deliberately over-train a smaller model (inference dominates cost)</td><td>Llama-3-8B: 15T tokens</td></tr></table></div>
+<p><span class="chip e">EXAMPLE</span> [S342-343]. 8B x 20 = <b>160B</b> tokens optimal. Llama-3-8B: 15T / 160B = <b>93.75x</b> (slide: ~90x, ~1,875 tokens/param). Check: 3.1 x 3.1 = 9.6, about 10 (&radic;10 = 3.16). GPT-3 size from formula N = 12 x 96 x 12,288<sup>2</sup> = 174 B [S105].</p>
+<ul><li>New axis: <b>test-time compute</b>, spend more at inference (chain of thought, sampling, search); o1 and DeepSeek-R1 [S100, S343].</li>
+<li><b>Emergent abilities</b> [S101-102]: absent in small models, appear at scale: in-context learning, instruction following, step-by-step reasoning. Schaeffer et al. argue many are artefacts of the metric ("mirage").</li></ul></div>
+
+<div class="card" id="p-case"><h3>Llama 3 recipe in 3 stages [S91-92]</h3>
+<ol><li><b>Initial</b>: batch 4M tokens / seq 4,096 &rarr; 8M / 8,192 &rarr; 16M / 8,192; plain AdamW.</li>
+<li><b>Long context</b>: 8K &rarr; 128K in six steps, ~800B tokens.</li>
+<li><b>Annealing</b>: small high-quality math/code data, LR &rarr; 0.</li></ol>
+<p class="m">Others: Qwen2 context 4,096 &rarr; 32,768 at the end [S94]; Gemma-2 small models are distilled, not just trained longer [S97]. <span class="chip p">extra slides, not for exam</span> GPT-1: 12 layers, d = 768, 12 heads, d_ff = 3,072, ~117M params, BPE 40K, BooksCorpus, learned positions [S107-109]; T5: text-to-text with a task prefix, C4 corpus 750 GB, 220M params, 32K wordpieces [S112-119].</p></div>
+</div>
+
+<div class="box remember" id="p-end"><h3>Remember</h3><ul>
+<li>CLM = cross-entropy on next token; MLM = fill the blank; no human labels needed.</li>
+<li>Dedupe, perplexity band filter, quality classifiers; annealing on clean math/code at the end.</li>
+<li>CPT needs replay + low LR to avoid forgetting (FinLLaMA ~75/25).</li>
+<li>Chinchilla: ~20 tokens per parameter; 10x compute = 3.1x model and 3.1x data. Kaplan: 5x and 2x.</li>
+<li>Modern models over-train (Llama-3-8B ~94x Chinchilla) because serving cost dominates.</li></ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>Do not swap Kaplan and Chinchilla: Kaplan says bigger model first; Chinchilla says scale both equally.</li>
+<li>The perplexity filter keeps the middle: both very high and very low PPL are bad.</li>
+<li>CPT is not retraining on D1 + D2; it continues the existing weights on D2 only (plus replay).</li>
+<li>Emergence is contested; do not state it as a proven law.</li></ul></div>
+<h4>Self-test</h4>
+<details><summary>1. MLM vs CLM: context and typical model.</summary>MLM: bidirectional, mask-and-predict, BERT. CLM: left-to-right, next token, GPT/Llama [S75].</details>
+<details><summary>2. Compute-optimal tokens for an 8B model, and Llama-3's ratio.</summary>8B x 20 = 160B; 15T/160B = 93.75x [S342-343]. Over-training makes serving cheaper.</details>
+<details><summary>3. List three ways to reduce catastrophic forgetting during CPT.</summary>Lower LR / warm-up, mix in original data (replay), EWC penalty, LoRA with frozen base [S86].</details>
+<details><summary>4. Why keep a middle band of perplexity when filtering?</summary>High PPL under a small reference LM = noisy or broken text; very low = repetitive templates or boilerplate [S83].</details>
+<details><summary>5. Perplexity of a model that gave probabilities 0.5, 0.25, 0.125 to the true tokens?</summary>exp(mean NLL) = 4.</details>
+<details><summary>6. What is annealing and why use it?</summary>Final stage on a small ultra-high-quality subset (Llama 3: math, code) while LR decays to near 0; boosts quality cheaply, helped 8B but not 405B [S80, S92].</details>
+</section>
+
+<!-- ================= BLOCK 3 ================= -->
+<section class="lec l3" id="b3">
+<h2>3 &middot; Architecture advances <span class="tag">norm &middot; position &middot; activation &middot; MoE</span></h2>
+<div class="banner">Modern LLMs keep the transformer skeleton but swap parts: RMSNorm in pre-norm position, RoPE for position, a gated SwiGLU FFN, and sometimes Mixture of Experts for cheap capacity.</div>
+
+<svg class="d" viewBox="0 0 900 235" role="img"><title>Post-norm versus pre-norm</title>
+<text class="t k mid" x="225" y="16">Post-norm (original)</text>
+<rect class="bx" x="165" y="28" width="120" height="30" rx="6"/><text class="t mid" x="225" y="48">x</text>
+<rect class="b3" x="165" y="82" width="120" height="30" rx="6"/><text class="t mid" x="225" y="102">Sublayer</text>
+<circle class="bw" cx="225" cy="140" r="14"/><text class="t k mid" x="225" y="145">+</text>
+<rect class="br" x="165" y="170" width="120" height="30" rx="6"/><text class="t mid" x="225" y="190">LayerNorm</text>
+<path class="ar" d="M225 58L225 80"/><path class="ar" d="M225 112L225 124"/><path class="ar" d="M225 154L225 168"/>
+<path class="ln" d="M165 43L120 43L120 140L209 140"/><path class="ar" d="M120 140L209 140"/>
+<text class="m" x="300" y="150">norm sits ON the main path</text><text class="m" x="300" y="166">LN(x + Sublayer(x))</text>
+<text class="t k mid" x="675" y="16">Pre-norm (modern)</text>
+<rect class="bx" x="615" y="28" width="120" height="30" rx="6"/><text class="t mid" x="675" y="48">x</text>
+<rect class="bg" x="615" y="76" width="120" height="26" rx="6"/><text class="t mid" x="675" y="94">RMSNorm</text>
+<rect class="b3" x="615" y="112" width="120" height="26" rx="6"/><text class="t mid" x="675" y="130">Sublayer</text>
+<circle class="bw" cx="675" cy="170" r="14"/><text class="t k mid" x="675" y="175">+</text>
+<path class="ar" d="M675 58L675 74"/><path class="ar" d="M675 102L675 110"/><path class="ar" d="M675 138L675 154"/>
+<path class="ln" d="M615 43L570 43L570 170L659 170"/><path class="ar" d="M570 170L659 170"/>
+<text class="m" x="750" y="150">skip path stays clean:</text><text class="m" x="750" y="166">x + Sublayer(Norm(x))</text><text class="m" x="750" y="182">"gradient highway"</text>
+</svg>
+
+<div class="grid">
+<div class="card" id="a-norm"><h3>Normalisation: LayerNorm to RMSNorm; pre-norm</h3>
+<span class="fx">LayerNorm(x) = gamma * (x - mean) / sqrt(var + eps) + beta
+RMSNorm(x)   = g * x / sqrt( mean(x^2) + eps )       [S126]
+x = hidden vector, gamma/beta/g = learnable, eps = tiny constant</span>
+<ul><li>RMSNorm only rescales (no centring, no mean/variance pass, no &beta;): fewer parameters and ~7-15% faster, same quality [S126].</li>
+<li><b>Post-norm</b>: LN(x + Sub(x)). <b>Pre-norm</b>: x + Sub(LN(x)): skip path untouched, so stable at 100+ layers, bigger learning rates, no careful warm-up [S128]. OLMo 2 puts RMSNorm after the sublayer inside the residual; Gemma 3 uses both before and after.</li></ul>
+<p><span class="chip e">EXAMPLE</span> <span class="chip p">beyond slides</span> numbers, x = (1, 2, 3, 4): mean 2.5, var 1.25 &rarr; LayerNorm (gamma = 1, beta = 0) = (-1.34, -0.45, 0.45, 1.34). RMS = &radic;7.5 = 2.739 &rarr; RMSNorm = (0.365, 0.730, 1.095, 1.461): scaled, not centred.</p>
+<p>Sample Q [S130]: very deep (100+ layers) decoder, stable and cheap &rarr; <b>RMSNorm with pre-norm</b>.</p></div>
+
+<div class="card" id="a-pos"><h3>Positional encoding: RoPE and NoPE</h3>
+<ul><li>Learned absolute: a trainable vector per position (GPT-1/2). Sinusoidal: fixed sin/cos at many frequencies [S36].</li>
+<li><b>RoPE</b> (RoFormer 2021) [S132-135]: rotate each (pair of dims of) query and key by an angle proportional to its position. The dot product then depends only on the <b>relative</b> distance m - n. Position lives inside the Q&middot;K interaction, which extends to longer contexts more easily. Used by Llama, Qwen, DeepSeek, GPT-OSS, GLM-4.5.</li>
+<li><b>NoPE</b>: Llama 4 and SmolLM3 interleave some layers with no positional encoding; the causal mask alone gives order; helps long-context retrieval [S135].</li></ul>
+<span class="fx">rotate (x,y) by angle t:  x' = x cos t - y sin t,   y' = x sin t + y cos t
+score(m,n) = (R(m*theta) q) . (R(n*theta) k) = function of (m - n)</span>
+<p><span class="chip e">EXAMPLE</span> <span class="chip p">beyond slides</span> q = (1,2), k = (3,1), &theta; = 0.5 rad. Positions (3,1), (7,5), (10,8) all have gap 2 and all score <b>-1.506</b>; gap 1 gives 1.991. Same relative distance, same score; the sentence shifting by a few words does not change attention between "daughter" and "called" [S132].</p></div>
+
+<div class="card" id="a-act"><h3>Activations and the gated FFN</h3>
+<div class="tw"><table><tr><th>Function</th><th>Formula</th><th>x = -1, 0, 1, 2</th><th>Used in [S136]</th></tr>
+<tr><td>ReLU</td><td>max(0, x)</td><td>0, 0, 1, 2</td><td>original; hard cut, "dying ReLU"</td></tr>
+<tr><td>GELU</td><td>x &middot; &Phi;(x) (Gaussian CDF)</td><td>-0.159, 0, 0.841, 1.954</td><td>BERT, GPT-2/3, Gemma</td></tr>
+<tr><td>SiLU / Swish</td><td>x &middot; &sigma;(x)</td><td>-0.269, 0, 0.731, 1.762</td><td>Llama, Qwen, DeepSeek, Mistral</td></tr></table></div>
+<p>GELU and SiLU have nearly the same smooth curve; SiLU is cheaper, mostly an engineering choice [S136].</p>
+<span class="fx">FFN(x)       = act(x W1) W2                    2 matrices
+Gated (GLU)  = ( act(x W) (*) (x V) ) W2       3 matrices   (SwiGLU: act = Swish)</span>
+<p>(*) = element-wise product. The gate path act(xW) decides per dimension how much of the value path xV passes: a "smart valve" instead of an on/off switch [S137, S349]. Nearly every open model uses SwiGLU.</p>
+<p><span class="chip e">EXAMPLE</span> <span class="chip p">beyond slides</span> d = 512, d_ff = 2,048: plain FFN 2 x 512 x 2048 = 2.10 M; gated 3 x 512 x 2048 = 3.15 M (+50%). Shrinking d_ff to ~1,365 gives 2.10 M again, which is why gated FFNs usually use a smaller hidden size.</p></div>
+
+<div class="card" id="a-moe"><h3>Mixture of Experts (MoE)</h3>
+<ul><li><b>Dense</b> FFN: all weights fire for every token. <b>Sparse MoE</b>: the FFN is replaced by many expert FFNs plus a <b>router</b> (small FFN) that picks top-k experts per token; output = chosen experts' outputs weighted by router probabilities [S139-142]. More capacity at roughly fixed per-token compute.</li>
+<li><b>Load balancing</b> [S143-144]: top-1 or top-k token choice; <b>expert capacity</b> = cap on tokens per expert; <b>token overflow</b>: if the chosen experts are full the token skips the MoE block and flows on through the residual connection [S149].</li>
+<li><b>Modern</b> [S146-147]: shared expert(s) always on + many small routed experts. DeepSeek-V3: 256 routed + 1 shared, top-8. Llama 4 Maverick: 128 routed + 1 shared, top-1, 400B total / 17B active (~4%), alternating dense and MoE layers.</li></ul>
+<p><b>Active params set speed; total params set memory</b> [S148]. Mixtral 8x7B: ~47B on disk and in GPU memory, ~13B active per token. Costs: routing overhead, load imbalance, training instability, harder deployment.</p></div>
+</div>
+
+<div class="box remember" id="a-end"><h3>Remember</h3><ul>
+<li>RMSNorm = no mean, no &beta;, 7-15% faster; pre-norm = norm inside the residual branch; default for deep LLMs.</li>
+<li>RoPE rotates Q and K; score depends on m - n; NoPE layers rely on the causal mask.</li>
+<li>SwiGLU = Swish(xW) (*) xV then W2, three matrices.</li>
+<li>MoE: router, top-k, shared + routed experts, capacity, overflow goes via residual; total params in memory, active params set speed.</li></ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>RMSNorm does not centre the data; only LayerNorm does.</li>
+<li>Pre-norm moves the norm before the sublayer; it does not remove the residual.</li>
+<li>MoE does not reduce memory: all experts must be loaded (Mixtral 47B, not 13B).</li>
+<li>Overflowed tokens are not lost; they skip the expert and pass via the residual.</li></ul></div>
+<h4>Self-test</h4>
+<details><summary>1. Compare LayerNorm and RMSNorm; which is cheaper and why?</summary>RMSNorm skips mean subtraction and the &beta; shift, only divides by RMS and applies a gain; fewer ops and parameters (7-15% faster) [S126].</details>
+<details><summary>2. Which placement for a 100+ layer decoder and why?</summary>Pre-norm with RMSNorm: unnormalised skip path = direct gradient highway, stable, tolerates larger LR [S130].</details>
+<details><summary>3. Why does RoPE encode relative position?</summary>Rotating q by m&theta; and k by n&theta; makes the dot product depend only on (m - n) [S133-134].</details>
+<details><summary>4. Why SwiGLU over ReLU?</summary>Smooth gradients, no dying ReLU, and the gate learns how much of each feature passes (valve, not switch) [S349].</details>
+<details><summary>5. Define expert capacity and token overflow; impact on training and inference.</summary>Capacity caps tokens per expert (prevents router collapse); overflow tokens bypass via residual, adding noise if the cap is too tight. At inference capacity is relaxed; all params still need memory [S149].</details>
+<details><summary>6. Llama 4 Maverick: 400B total, 17B active. What does each number drive?</summary>400B drives GPU memory, 17B drives per-token compute and speed (~4% active) [S147-148].</details>
+</section>
+
+<!-- ================= BLOCK 4 ================= -->
+<section class="lec l4" id="b4">
+<h2>4 &middot; Fine-tuning and PEFT <span class="tag">SFT &middot; IFT &middot; adapters &middot; LoRA &middot; QLoRA</span></h2>
+<div class="banner">Pre-trained models only continue text. Instruction tuning teaches them to follow instructions, and PEFT does the adaptation by training a tiny fraction of the weights.</div>
+
+<svg class="d" viewBox="0 0 900 190" role="img"><title>LoRA forward pass</title>
+<rect class="bx" x="10" y="75" width="70" height="40" rx="8"/><text class="t k mid" x="45" y="100">x</text>
+<rect class="br" x="250" y="15" width="200" height="46" rx="8"/><text class="t k mid" x="350" y="35">W  (frozen)</text><text class="s mid" x="350" y="51">d x d, pre-trained</text>
+<rect class="bg" x="180" y="125" width="130" height="50" rx="8"/><text class="t k mid" x="245" y="145">A  (r x d)</text><text class="s mid" x="245" y="162">random init</text>
+<rect class="bg" x="350" y="125" width="130" height="50" rx="8"/><text class="t k mid" x="415" y="145">B  (d x r)</text><text class="s mid" x="415" y="162">zero init</text>
+<rect class="bw" x="520" y="132" width="90" height="36" rx="8"/><text class="t k mid" x="565" y="155">x  alpha/r</text>
+<circle class="bw" cx="700" cy="95" r="18"/><text class="t k mid" x="700" y="101">+</text>
+<rect class="b1" x="790" y="75" width="95" height="40" rx="8"/><text class="t k mid" x="837" y="100">h</text>
+<path class="ar" d="M80 88L248 40"/><path class="ar" d="M80 102L178 148"/><path class="ar" d="M310 150L348 150"/><path class="ar" d="M480 150L518 150"/>
+<path class="ar" d="M450 38L684 88"/><path class="ar" d="M610 150L690 112"/><path class="ar" d="M718 95L788 95"/>
+<text class="m" x="500" y="22">only A and B are trained</text>
+</svg>
+
+<div class="grid">
+<div class="card" id="t-map"><h3>Terms map [S154-155]</h3>
+<div class="tw"><table><tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Continued pre-training</td><td>more unlabeled text, same LM objective (BioBERT)</td></tr>
+<tr><td>Full fine-tuning</td><td>update all weights</td></tr>
+<tr><td>PEFT</td><td>update only a small part (adapters, LoRA...)</td></tr>
+<tr><td>SFT</td><td>labeled input-output pairs (Llama-2-Chat)</td></tr>
+<tr><td>IFT (a kind of SFT)</td><td>instruction-response pairs to follow instructions (Llama 3.1 Instruct)</td></tr></table></div>
+<p>In-context learning (GPT-3) uses examples in the prompt with no weight update [S156]; IFT changes the weights. Observed behaviour = next-word prediction, desired behaviour = instruction following [S157].</p></div>
+
+<div class="card" id="t-ift"><h3>Instruction fine-tuning data</h3>
+<ul><li>Four ways to get data [S158]: <b>human-authored</b>; <b>template conversion</b> of existing datasets (SQuAD rewritten as instructions); <b>synthetic</b> from a stronger teacher (Self-Instruct); <b>hybrid</b> (gold seed &rarr; synthetic expansion &rarr; human check).</li>
+<li><b>Self-Instruct</b> [S160]: 175 seed tasks (1 instruction + 1 instance each); the model generates new instructions and examples, and classifies whether each is a classification task.</li>
+<li>Store a model-agnostic record (<code>instruction</code>, <code>input</code>, <code>output</code>, task_type, source) in JSONL (one record per line, <code>load_dataset()</code> reads it); render it into the model's chat template at training time (e.g. Mistral <code>&lt;s&gt;[INST] ... [/INST] answer&lt;/s&gt;</code>) [S159].</li></ul></div>
+
+<div class="card" id="t-peft"><h3>PEFT: why and which kinds</h3>
+<ul><li><b>Why</b> [S161]: full fine-tuning of big models does not fit consumer GPUs, and storing one full copy per task is wasteful.</li>
+<li><b>Three families</b> [S162]: <b>Addition</b> (new trainable modules: adapters, prompt tuning, prefix tuning); <b>Selective</b> (tune chosen existing weights: layer freezing, BitFit, diff pruning); <b>Reparameterisation</b> (LoRA).</li>
+<li><b>Adapter</b> [S163]: small module inserted in a frozen transformer: down-project, nonlinearity, up-project, plus a residual.</li>
+<li>Prompt / prefix tuning: <span class="chip p">beyond slides</span> only named on S162. Prompt tuning learns soft prompt vectors at the input; prefix tuning learns vectors prepended at every layer's keys and values. Both freeze the whole model.</li></ul>
+<p><span class="chip e">EXAMPLE</span> adapter, hidden 1,024, bottleneck 24: 1,024 x 24 + 24 x 1,024 = <b>49,152</b> params (no biases) vs one 1,024 x 1,024 layer = 1,048,576; about 4.7% [S163].</p></div>
+
+<div class="card" id="t-lora"><h3>LoRA: low-rank adaptation</h3>
+<p>Idea: the weight change &Delta;W during fine-tuning lies in a low-dimensional subspace, so learn it as a product of two thin matrices [S165-166]. Rank intuition: in the 3 x 3 matrix with rows (10,20,30), 2x and 0.5x of it, only one independent row exists, so rank = 1 [S165].</p>
+<span class="fx">W: d_out x d_in frozen;   B: d_out x r;   A: r x d_in;   r << d
+h = W x + (alpha / r) * B A x          (Delta W = B A)       [S168]
+r = rank, alpha = scaling; trainable params = r (d_in + d_out)</span>
+<ul><li><b>Init</b>: A random, B zero, so BA = 0 and the model starts identical to the pre-trained one. Only A and B get gradients [S168].</li>
+<li>r sets capacity, &alpha;/r sets update scale. <b>Multi-tenant</b> [S169]: one base model + N small adapters instead of N full copies.</li></ul>
+<p><span class="chip e">EXAMPLE</span> [S167] &Delta;W is 10,000 x 20,000 = 200,000,000. r = 8: 10,000 x 8 + 8 x 20,000 = <b>240,000</b>, a 99.88% reduction. Square layer d = 4,096, r = 8 <span class="chip p">beyond slides</span>: 2 x 4,096 x 8 = 65,536 vs 16,777,216 (0.39%). With alpha = 16 and r = 8 the update is scaled by 2. Adapting only W<sup>Q</sup> and W<sup>V</sup> in 32 layers at r = 8: 32 x 2 x 65,536 = 4.19 M, about 0.06% of 7 B.</p></div>
+
+<div class="card" id="t-qlora"><h3>QLoRA and model merging</h3>
+<ul><li><b>QLoRA</b> = LoRA on a 4-bit quantized frozen base; adapters stay in bf16/fp16 [S171-172]. Three tricks: <b>NF4</b> (4-bit NormalFloat, suited to normally distributed weights); <b>double quantization</b> (also quantize the scale constants); <b>paged optimizers</b> (optimizer states spill from GPU to CPU memory under pressure, no OOM crash).</li>
+<li>Forward: base weights are de-quantized on the fly per layer then discarded; backward: gradients only update adapters.</li>
+<li><b>Model merging</b> [S173]: combine compatible fine-tunes (same base) into <b>one</b> model; unlike an ensemble, inference cost does not grow. Simplest: average weights ("model soups": better accuracy and robustness at no extra inference cost).</li></ul>
+<p><span class="chip e">EXAMPLE</span> memory for the 7B base: 14 GB at 16-bit vs 3.5 GB at 4-bit. <span class="chip p">beyond slides</span> full fine-tune with Adam in mixed precision needs roughly 16 bytes/param (weights, grads, fp32 master copy and two moments), about 112 GB for 7B; slides only note that training needs more memory than inference because of FP32 optimizer states [S241].</p></div>
+</div>
+
+<div class="box remember" id="t-end"><h3>Remember</h3><ul>
+<li>IFT data: human, template, synthetic (Self-Instruct, 175 seeds), hybrid; store JSONL, render with the model's template.</li>
+<li>PEFT families: addition, selective, reparameterisation (LoRA).</li>
+<li>LoRA: h = Wx + (&alpha;/r)BAx; A random, B zero; params r(d_in + d_out).</li>
+<li>QLoRA = 4-bit NF4 base + bf16 LoRA + double quant + paged optimizers.</li>
+<li>Merging gives one model with no extra inference cost; adapters make multi-tenant serving cheap.</li></ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>B is zero and A is random (not both random) so training starts from the original model.</li>
+<li>QLoRA adapters are not 4-bit; only the frozen base is.</li>
+<li>Merging is not ensembling: ensembling runs several models.</li>
+<li>LoRA reduces trainable parameters and optimizer memory, not the base model's size (unless the base is also quantized).</li></ul></div>
+<h4>Self-test</h4>
+<details><summary>1. LoRA parameters for &Delta;W in R<sup>10000 x 20000</sup>, r = 8, and the saving?</summary>10,000 x 8 + 8 x 20,000 = 240,000 vs 200,000,000: 99.88% fewer [S167].</details>
+<details><summary>2. Why is B initialised to zero?</summary>So BA = 0 and the adapted model equals the pre-trained model at step 0; training changes it gradually [S168].</details>
+<details><summary>3. Name the three QLoRA techniques and what each saves.</summary>NF4 (4-bit data type for normal-like weights), double quantization (memory of scale constants), paged optimizers (avoid OOM spikes via CPU paging) [S171].</details>
+<details><summary>4. Adapter with hidden 1,024 and bottleneck 24: parameters?</summary>2 x 1,024 x 24 = 49,152 [S163].</details>
+<details><summary>5. Classify: adapters, BitFit, LoRA, prefix tuning.</summary>Addition: adapters, prefix tuning. Selective: BitFit. Reparameterisation: LoRA [S162].</details>
+<details><summary>6. How does merging differ from an ensemble, and what is a "soup"?</summary>Merging yields one deployable model so inference cost stays flat; a soup averages weights of several fine-tunes of one base [S173].</details>
+</section>
+
+<!-- ================= BLOCK 5 ================= -->
+<section class="lec l7" id="b5">
+<h2>5 &middot; Efficiency and quantization <span class="tag">KV cache &middot; FlashAttention &middot; GQA/MLA &middot; quantization</span></h2>
+<div class="banner">Attention costs quadratic compute, and decoding is bound by memory bandwidth. FlashAttention fixes memory traffic exactly, GQA/MLA shrink the KV cache, and quantization/distillation shrink the model.</div>
+
+<svg class="d" viewBox="0 0 900 175" role="img"><title>KV cache numbers per token per layer</title>
+<text class="m" x="10" y="14">KV cache numbers per token per layer, 128 heads x 128 dims (DeepSeek-V2 shape). Bar width is log scale.</text>
+<text class="t" x="10" y="48">MHA</text><rect class="br" x="110" y="32" width="600" height="22" rx="4"/><text class="s" x="720" y="48">32,768 = 2 x 128 x 128 [S325]</text>
+<text class="t" x="10" y="80">GQA (8 KV heads)</text><rect class="bw" x="110" y="64" width="440" height="22" rx="4"/><text class="s" x="560" y="80">2,048 = 2 x 8 x 128 (16x less)</text>
+<text class="t" x="10" y="112">MLA</text><rect class="bg" x="110" y="96" width="367" height="22" rx="4"/><text class="s" x="487" y="112">576 (512 latent + 64 RoPE), ~57x less</text>
+<text class="t" x="10" y="144">MQA (1 KV head)</text><rect class="b1" x="110" y="128" width="320" height="22" rx="4"/><text class="s" x="440" y="144">256 = 2 x 1 x 128 (128x less, quality drops most)</text>
+</svg>
+
+<div class="grid">
+<div class="card" id="e-kv"><h3>Prefill, decode, KV cache, memory</h3>
+<ul><li><b>Prefill</b>: whole prompt in one pass, parallel, <b>compute-bound</b>. <b>Decode</b>: one token per step, but all weights stream from VRAM each time, so <b>memory-bandwidth-bound</b> [S225, S344].</li>
+<li>Past keys and values never change, so cache them (<b>one KV cache per layer</b>); each step computes only the new token's K, V and appends. Per-step work becomes linear, but cache memory grows linearly with length [S228-238].</li></ul>
+<span class="fx">weights (bytes) = params x bytes per param
+KV bytes / token = 2 x layers x kv_heads x head_dim x bytes
+(2 = one K and one V)</span>
+<p><span class="chip e">EXAMPLE</span> Llama-2-7B, fp16, 4,096 context [S243]: weights 7B x 2 = 14 GB. KV per token = 2 x 32 x 32 x 128 x 2 = 524,288 B = 0.5 MB; x 4,096 = 2.0 GB. Total ~16 GB, fits one A100-40GB. GPT-3 175B: 350 GB weights + 9 GB KV (2,048 tokens), needs 5 x A100-80GB. 70B in FP32 = 280 GB [S244].</p>
+<p>Optimisation families [S245-246]: model-level (quantization, pruning, distillation), attention (FlashAttention, sliding window), KV cache (GQA/MQA, PagedAttention, quantized KV), token generation (speculative decoding), serving (continuous batching, tensor/pipeline parallelism), redundancy (prefix caching). Best stack: quantization + PagedAttention + continuous batching (vLLM, TGI).</p></div>
+
+<div class="card" id="e-flash"><h3>FlashAttention: exact and IO-aware</h3>
+<ul><li>Standard attention writes the n x n score matrix S to slow HBM, reads it back for softmax, writes A, reads A again for A&middot;V: huge memory traffic [S283-293]. FLOPs are not the limit; data movement is. SRAM is ~13x faster than HBM but ~2000x smaller [S301].</li>
+<li>FlashAttention splits Q, K, V into blocks that fit SRAM, and fuses scores, softmax and weighted V in one on-chip pass. It keeps <b>running</b> max, running sum of exp, and partial output so softmax is exact without the full row [S298-299].</li>
+<li><b>Does</b>: exact output, same FLOPs, far less HBM traffic, attention memory O(N<sup>2</sup>) to O(N), 100K+ context fits. <b>Does not</b>: remove quadratic compute, shrink the KV cache, or change the model (it is a GPU kernel, Ampere or newer) [S302-305].</li></ul>
+<p><span class="chip e">EXAMPLE</span> OOM on a 12k-token prompt [S305]: S has 12,000<sup>2</sup> = 144 M entries; in fp16 that is 288 MB per head per layer <span class="chip p">beyond slides</span> arithmetic. Fix = FlashAttention; same output. For a 2,000-token rare-disease case, S is only 4 M entries and accuracy matters: use exact attention, never sparse or linear variants [S304].</p></div>
+
+<div class="card" id="e-gqa"><h3>MQA, GQA, MLA: shrink the KV cache</h3>
+<div class="tw"><table><tr><th></th><th>What is cached</th><th>Note</th></tr>
+<tr><td>MHA</td><td>K, V for every head</td><td>baseline, largest</td></tr>
+<tr><td>MQA</td><td>one shared K, V for all query heads</td><td>smallest of the three, most quality loss</td></tr>
+<tr><td>GQA [S307]</td><td>G groups of K, V; each group serves several query heads</td><td>e.g. 8 heads &rarr; 2 groups = 4x smaller; Llama 3, Sarvam 30B</td></tr>
+<tr><td>MLA [S308-310]</td><td>one small latent c = W<sub>DKV</sub> h; K, V rebuilt from c</td><td>~10x smaller than MHA, each head keeps its own Q; DeepSeek-V2/V3, Kimi K2</td></tr></table></div>
+<ul><li>MQA and GQA are <b>exact attention</b>; the capacity loss is baked in at training time (a GQA model is a different model from an MHA model) [S307].</li>
+<li>MLA costs extra compute to up-project and needs architecture changes. At inference the up-projection folds into the query and output matrices, so K and V are never rebuilt [S309, S328-329, extra slides].</li></ul>
+<p><span class="chip e">EXAMPLE</span> DeepSeek-V2: MHA 2 x 128 x 128 = 32,768 numbers vs MLA 576: 56.9x (slide says ~55x) [S325]. <span class="chip p">beyond slides</span> Llama-3-8B has 32 query heads but 8 KV heads: 2 x 32 x 8 x 128 x 2 = 131,072 B/token; at 8,192 tokens 1.0 GB, versus 4.0 GB with full MHA.</p></div>
+
+<div class="card" id="e-spec"><h3>Speculative decoding and PagedAttention</h3>
+<p><b>Speculative decoding</b> [S247-267]: decode is memory-bound, so a small cheap <b>draft</b> model proposes K tokens and the big <b>target</b> model checks all K in <b>one</b> forward pass. Let p = target prob, q = draft prob of the drafted token x:</p>
+<ul><li>q &le; p: keep x. q &gt; p: reject with probability 1 - p/q.</li>
+<li>On the first reject, resample from p'(x) = norm(max(0, p - q)) and stop; discard later draft tokens.</li></ul>
+<p><span class="chip e">EXAMPLE</span> [S263-266] "The cat sat on", K = 3. Pos 1 "the": p .60, q .50, keep. Pos 2 "mat": p .30, q .50, reject probability 1 - .30/.50 = 0.40; u = 0.25 &lt; 0.40, reject. Resample over (floor, mat, rug, lawn): p = (.50, .30, .15, .05), q = (.20, .50, .30, 0); max(0, p - q) = (.30, 0, 0, .05), Z = .35, so floor 85.7%, lawn 14.3%. Emit "floor", stop. Result: 2 tokens from one target pass. Typical gain ~50-67% fewer big-model passes [S250].</p>
+<p><b>PagedAttention</b> (vLLM) [S269-275]: static allocation reserves a contiguous max-length KV buffer per request. <b>Internal fragmentation</b>: a request using 200 of 2,048 slots wastes the rest. <b>External fragmentation</b>: free gaps (600 + 400 + 300 = 1,300) cannot host a 2,048-slot request even though the total is enough [S270, S345]. PagedAttention stores the KV cache in fixed-size blocks from a shared pool, with a per-request <b>block table</b> mapping logical positions to physical blocks: little fragmentation, more concurrent requests, higher throughput.</p></div>
+
+<div class="card" id="e-quant"><h3>Quantization</h3>
+<p>Lower the precision of weights (and sometimes activations), e.g. FP32 to INT8, to cut size and latency [S170].</p>
+<span class="fx">memory = params x bits / 8        symmetric absmax: s = (2^(b-1) - 1) / alpha
+x_q = round(s * x)    dequant: x_q / s       alpha = max |x|
+asymmetric: s = 255 / (alpha - beta);  z = round(-s*beta) - 128;
+x_q = round(s*x + z);  dequant = (x_q - z) / s        [S313-314]</span>
+<p><span class="chip e">EXAMPLE</span> range [-7.59, 10.8]. Symmetric: alpha = 10.8, s = 127/10.8 = 11.76; x = -1.95 &rarr; round(-22.93) = -23 &rarr; back -23/11.76 = -1.96 (error ~0.006). Asymmetric: s = 255/18.39 = 13.86, z = round(105.2) - 128 = -23; x_q = round(13.86 x -1.95 - 23) = -50 &rarr; (-50 + 23)/13.86 = -1.948. (The slide writes -1.93 in one place and -1.95 elsewhere; -1.95 is consistent.)</p>
+<div class="tw"><table><tr><th>Model</th><th>FP32 (32b)</th><th>FP16 (16b)</th><th>INT8</th><th>4-bit</th></tr>
+<tr><td>7B</td><td>28 GB</td><td>14 GB</td><td>7 GB</td><td>3.5 GB</td></tr>
+<tr><td>70B</td><td>280 GB</td><td>140 GB</td><td>70 GB</td><td>35 GB</td></tr></table></div>
+<ul><li><b>Calibration</b> [S315]: run ~128-512 sample sequences to record activation min/max (activations are dynamic; weight scales can be computed statically).</li>
+<li><b>PTQ</b> (post-training): no retraining, fast, great at 8-bit, degrades at 2-3 bit. <b>QAT</b> (quantization-aware training): fake-quant ops during training, best low-bit accuracy, costly [S316].</li>
+<li><b>W4A16</b> (4-bit weights, fp16 activations; GPTQ, AWQ) ~4x VRAM saving. <b>W8A8</b> quantizes both for faster compute (SmoothQuant).</li>
+<li>Formats [S317]: <b>bitsandbytes</b> (on-the-fly at load, prototyping, QLoRA), <b>AWQ/GPTQ</b> (offline, GPU serving, vLLM), <b>GGUF</b> (llama.cpp, CPU / Apple Silicon, partial GPU offload), <b>NF4</b> (QLoRA), <b>FP8</b> (H100/H200).</li></ul></div>
+
+<div class="card" id="e-kd"><h3>Knowledge distillation</h3>
+<ul><li>Teacher (big) &rarr; student (small, cheap, task-specific) [S318-319].</li>
+<li><b>Response distillation</b> (most common): teacher generates a dataset, student fine-tunes with normal cross-entropy; works even with closed APIs.</li>
+<li><b>Logit distillation</b> (Hinton): student matches teacher's output distribution by minimising KL divergence; needs teacher logits (open models).</li>
+<li>Examples: Llama-3.2-1B/3B, DeepSeek-R1-Distill, Gemma-2-2B.</li></ul>
+<div class="tw"><table><tr><th>Approach [S322]</th><th>Cost</th><th>Latency</th></tr>
+<tr><td>Prompt engineering</td><td>no training</td><td>longer prompts</td></tr>
+<tr><td>RAG</td><td>low (index)</td><td>highest (retrieval + long context)</td></tr>
+<tr><td>SFT</td><td>medium-high, 10<sup>3</sup>-10<sup>5</sup> labelled pairs</td><td>lower</td></tr>
+<tr><td>Distillation</td><td>high (teacher + student)</td><td>lowest latency and VRAM</td></tr></table></div></div>
+</div>
+
+<div class="box remember" id="e-end"><h3>Remember</h3><ul>
+<li>Prefill = compute-bound; decode = memory-bound. KV bytes/token = 2 x L x kv_heads x d_head x bytes.</li>
+<li>FlashAttention: exact, same FLOPs, tiled in SRAM, no n x n matrix in HBM; does not shrink KV cache.</li>
+<li>GQA shares K,V across query groups; MLA caches a latent (~10x vs MHA; 576 vs 32,768 numbers).</li>
+<li>Speculative decoding: keep if q &le; p else reject with 1 - p/q; resample from norm(max(0, p - q)).</li>
+<li>Quantization memory = params x bits/8; PTQ is quick, QAT is accurate at low bits.</li></ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>FlashAttention is not an approximation, and it does not fix KV-cache growth or O(N<sup>2</sup>) FLOPs.</li>
+<li>GQA/MQA/MLA address the KV cache (decode memory), not the n x n score matrix.</li>
+<li>Speculative decoding does not change the output distribution: it is exact thanks to rejection sampling.</li>
+<li>Weight-only quantization (W4A16) saves memory; faster compute needs W8A8-style activation quantization.</li>
+<li>Internal vs external fragmentation: unused space inside a block vs scattered free gaps between blocks.</li></ul></div>
+<h4>Self-test</h4>
+<details><summary>1. Why is prefill compute-bound but decode memory-bound?</summary>Prefill handles many tokens per weight stream, so arithmetic is high relative to data movement. Decode handles one token per pass yet still streams all weights, so compute idles waiting on memory [S344].</details>
+<details><summary>2. Weights and KV cache for Llama-2-7B, fp16, 4,096 tokens?</summary>Weights 14 GB; KV = 2 x 32 x 32 x 128 x 2 B x 4,096 = 2.0 GB; total ~16 GB [S243].</details>
+<details><summary>3. A 12k prompt OOMs in attention, not the KV cache. Fix without changing output?</summary>FlashAttention: tiled in SRAM, never stores the 12k x 12k matrix; exact [S305].</details>
+<details><summary>4. GQA vs MLA: how does each shrink the KV cache?</summary>GQA: fewer distinct K,V heads shared by query groups (8 heads to 2 groups = 4x). MLA: cache one small latent and rebuild K,V via learned up-projections (~10x), each head keeps its own Q [S308-309].</details>
+<details><summary>5. Quantize x = -1.95 with symmetric 8-bit, alpha = 10.8.</summary>s = 127/10.8 = 11.76; round(11.76 x -1.95) = -23; dequant -1.96 [S313].</details>
+<details><summary>6. Static KV allocation: define internal and external fragmentation; how does PagedAttention help?</summary>Internal: reserved-but-unused slots in each request's max-length block. External: free gaps too small and scattered for a contiguous block. Paging uses fixed blocks and a block table, so any free block is usable [S345, S269-275].</details>
+<details><summary>7. Speculative decoding: p(mat) = 0.30, q(mat) = 0.50. What happens?</summary>q &gt; p, reject with probability 1 - 0.3/0.5 = 0.40; on reject resample from norm(max(0, p - q)) and discard later drafts [S264].</details>
+</section>
+
+<!-- ================= CHEAT ================= -->
+<section class="lec l6" id="cheat">
+<h2>Cheat-sheet <span class="tag">numbers to know</span></h2>
+<div class="tw"><table><tr><th>Topic</th><th>Key fact</th><th>Number / slide</th></tr>
+<tr><td>Attention</td><td>softmax(QK<sup>T</sup>/&radic;d_k)V; d_k = d/h</td><td>d 512, h 8, d_k 64 [S19-21]</td></tr>
+<tr><td>Embedding / LM head</td><td>E: |V| x d; head E<sup>T</sup>; tied = share</td><td>Llama-3-8B E = 525 M; 50k x 4096 = 205 M [S37, S337]</td></tr>
+<tr><td>Architectures</td><td>encoder MLM, decoder CLM, enc-dec cross-attn</td><td>BERT / GPT / T5 [S43-45]</td></tr>
+<tr><td>BPE</td><td>merge most frequent adjacent pair</td><td>(u,g) = 20 [S52]</td></tr>
+<tr><td>Decoding</td><td>greedy = top-k 1; top-p adaptive; T flattens/sharpens</td><td>min(1,800, 1,696) [S348]</td></tr>
+<tr><td>Scaling laws</td><td>Kaplan 5x/2x; Chinchilla 3.1x/3.1x, 20 tok/param</td><td>8B &rarr; 160B tokens; Llama-3 94x [S342-343]</td></tr>
+<tr><td>CPT</td><td>low LR, warm-up, replay, EWC, LoRA</td><td>FinLLaMA 52B + 18B [S86, S89]</td></tr>
+<tr><td>Norm</td><td>RMSNorm, pre-norm</td><td>7-15% faster [S126, S130]</td></tr>
+<tr><td>Position</td><td>RoPE rotates Q, K; relative; NoPE some layers</td><td>Llama, Qwen; Llama 4 NoPE [S135]</td></tr>
+<tr><td>FFN</td><td>SwiGLU = Swish(xW) (*) xV, then W2</td><td>3 matrices [S137]</td></tr>
+<tr><td>MoE</td><td>router top-k; capacity; overflow via residual</td><td>Mixtral 47B/13B; Maverick 400B/17B [S147-149]</td></tr>
+<tr><td>LoRA</td><td>h = Wx + (&alpha;/r)BAx; B = 0</td><td>240,000 vs 200 M [S167]</td></tr>
+<tr><td>QLoRA</td><td>NF4 + double quant + paged optimizers</td><td>[S171]</td></tr>
+<tr><td>Adapter</td><td>down, nonlinearity, up, residual</td><td>1,024 x 24 x 2 = 49,152 [S163]</td></tr>
+<tr><td>KV cache</td><td>2 x L x kv_heads x d_head x bytes per token</td><td>Llama-2-7B: 2.0 GB at 4k [S243]</td></tr>
+<tr><td>Inference phases</td><td>prefill compute-bound, decode memory-bound</td><td>[S225, S344]</td></tr>
+<tr><td>FlashAttention</td><td>exact, IO-aware, tiling + running softmax</td><td>SRAM ~13x faster, ~2000x smaller [S301]</td></tr>
+<tr><td>GQA / MLA</td><td>share K,V heads / cache a latent</td><td>4x (8 to 2); MLA 576 vs 32,768 [S308, S325]</td></tr>
+<tr><td>Speculative decoding</td><td>draft K, verify once; q&le;p keep else reject 1 - p/q</td><td>0.40 reject, floor 85.7% [S263-265]</td></tr>
+<tr><td>PagedAttention</td><td>fixed KV blocks + block table</td><td>kills internal + external fragmentation [S269-275]</td></tr>
+<tr><td>Quantization</td><td>memory = params x bits/8; PTQ vs QAT</td><td>7B: 28 / 14 / 7 / 3.5 GB [S316]</td></tr>
+<tr><td>Distillation</td><td>response (any teacher) vs logit (KL, open teacher)</td><td>[S319]</td></tr>
+</table></div>
+</section>
+</main>
+
+<script>
+(function(){
+var r=document.documentElement,k='llm-theme',v=localStorage.getItem(k);if(v)r.setAttribute('data-theme',v);
+document.getElementById('tg').onclick=function(){var d=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var n=d==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(k,n)}catch(e){}};
+var sd=document.getElementById('side');document.getElementById('menu').onclick=function(){sd.classList.toggle('shut')};
+if(innerWidth<=900)sd.classList.add('shut');
+var links=[].slice.call(document.querySelectorAll('#side a[href^="#"]')),map={};
+links.forEach(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t)map[t.id]=a});
+var ids=Object.keys(map).map(function(i){return document.getElementById(i)});
+function spy(){var y=scrollY+90,cur=null;ids.forEach(function(e){if(e.getBoundingClientRect().top+scrollY<=y)cur=e});
+links.forEach(function(a){a.classList.remove('on')});if(cur&&map[cur.id]){map[cur.id].classList.add('on')}}
+addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>

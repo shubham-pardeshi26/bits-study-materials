@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API-driven Cloud Native Solutions: Pre-mid (L1-L7)</title>
+<style>
+:root{
+  --bg:#f5f6fa;--card:#ffffff;--card2:#eef1f8;--tx:#1b1f2a;--mut:#5a6275;--line:#d3d8e4;
+  --blue:#2563eb;--green:#059669;--amber:#b45309;--red:#dc2626;--purple:#7c3aed;
+  --blue-s:rgba(37,99,235,.12);--green-s:rgba(5,150,105,.13);--amber-s:rgba(217,119,6,.15);--red-s:rgba(220,38,38,.11);--purple-s:rgba(124,58,237,.12);
+  --a8:#2563eb;--a9:#0f766e;--a10:#b45309;--ac3:#7c3aed;
+  --code:#f0f2f8;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1220;--card:#181c2e;--card2:#212640;--tx:#e8ebf7;--mut:#a3abc4;--line:#323a5c;
+    --blue:#7cb0ff;--green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#b794ff;
+    --blue-s:rgba(124,176,255,.16);--green-s:rgba(52,211,153,.16);--amber-s:rgba(251,191,36,.16);--red-s:rgba(248,113,113,.16);--purple-s:rgba(183,148,255,.16);
+    --a8:#7cb0ff;--a9:#2dd4bf;--a10:#fbbf24;--ac3:#b794ff;--code:#0c0f1c;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0f1220;--card:#181c2e;--card2:#212640;--tx:#e8ebf7;--mut:#a3abc4;--line:#323a5c;
+    --blue:#7cb0ff;--green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#b794ff;
+    --blue-s:rgba(124,176,255,.16);--green-s:rgba(52,211,153,.16);--amber-s:rgba(251,191,36,.16);--red-s:rgba(248,113,113,.16);--purple-s:rgba(183,148,255,.16);
+    --a8:#7cb0ff;--a9:#2dd4bf;--a10:#fbbf24;--ac3:#b794ff;--code:#0c0f1c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex}
+a{color:inherit}
+nav#side{position:sticky;top:0;align-self:flex-start;height:100vh;width:260px;flex:0 0 260px;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 14px}
+nav#side .home{display:block;font-weight:700;text-decoration:none;padding:6px 8px;border-radius:8px;background:var(--card2);margin-bottom:10px}
+nav#side .grp{margin:12px 0 2px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+nav#side a.l{display:block;text-decoration:none;color:var(--mut);padding:3px 8px;border-left:3px solid transparent;font-size:13.5px;border-radius:0 6px 6px 0}
+nav#side a.l:hover{background:var(--card2)}
+nav#side a.l.on{color:var(--tx);font-weight:600;border-left-color:var(--tx);background:var(--card2)}
+nav#side .g8{color:var(--a8)}nav#side .g9{color:var(--a9)}nav#side .g10{color:var(--a10)}nav#side .gc{color:var(--ac3)}
+#theme{margin-top:14px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font:inherit}
+main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:24px 28px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:24px;margin:0 0 4px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}
+.sub{color:var(--mut);margin:0 0 16px}
+section.lec{--ac:var(--a8);margin-top:44px;padding-top:6px;border-top:4px solid var(--ac)}
+section.s9{--ac:var(--a9)}section.s10{--ac:var(--a10)}section.sc{--ac:var(--ac3)}
+section.s11{--ac:#0891b2}nav#side .g11{color:#0891b2}.tag11{border-left-color:#0891b2!important}
+section.s12{--ac:#be185d}nav#side .g12{color:#be185d}.tag12{border-left-color:#be185d!important}
+section.s13{--ac:#4d7c0f}nav#side .g13{color:#4d7c0f}.tag13{border-left-color:#4d7c0f!important}
+section.s14{--ac:#c2410c}nav#side .g14{color:#c2410c}.tag14{border-left-color:#c2410c!important}
+section.s15{--ac:#1d4ed8}nav#side .g15{color:#1d4ed8}.tag15{border-left-color:#1d4ed8!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) section.s11{--ac:#22d3ee}nav#side .g11{color:#22d3ee}.tag11{border-left-color:#22d3ee!important}
+:root:not([data-theme="light"]) section.s12{--ac:#f472b6}nav#side .g12{color:#f472b6}.tag12{border-left-color:#f472b6!important}
+:root:not([data-theme="light"]) section.s13{--ac:#a3e635}nav#side .g13{color:#a3e635}.tag13{border-left-color:#a3e635!important}
+:root:not([data-theme="light"]) section.s14{--ac:#fb923c}nav#side .g14{color:#fb923c}.tag14{border-left-color:#fb923c!important}
+:root:not([data-theme="light"]) section.s15{--ac:#7cb0ff}nav#side .g15{color:#7cb0ff}.tag15{border-left-color:#7cb0ff!important}
+}
+:root[data-theme="dark"] section.s11{--ac:#22d3ee}nav#side .g11{color:#22d3ee}.tag11{border-left-color:#22d3ee!important}
+:root[data-theme="dark"] section.s12{--ac:#f472b6}nav#side .g12{color:#f472b6}.tag12{border-left-color:#f472b6!important}
+:root[data-theme="dark"] section.s13{--ac:#a3e635}nav#side .g13{color:#a3e635}.tag13{border-left-color:#a3e635!important}
+:root[data-theme="dark"] section.s14{--ac:#fb923c}nav#side .g14{color:#fb923c}.tag14{border-left-color:#fb923c!important}
+:root[data-theme="dark"] section.s15{--ac:#7cb0ff}nav#side .g15{color:#7cb0ff}.tag15{border-left-color:#7cb0ff!important}
+
+section.lec>h2{color:var(--ac)}
+.badge{display:inline-block;background:var(--ac);color:var(--bg);font-weight:700;border-radius:999px;padding:1px 12px;font-size:13px;margin-right:8px;vertical-align:middle}
+.banner{background:linear-gradient(90deg,var(--card2),var(--card));border-left:6px solid var(--ac);border-radius:10px;padding:12px 16px;margin:12px 0 18px;font-size:16.5px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--ac);border-radius:14px;padding:16px 18px;margin:16px 0}
+.card.plain{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid>.card{margin:0}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;margin:2px 3px 2px 0;border:1px solid var(--line);background:var(--card2)}
+.p-b{background:var(--blue-s);border-color:var(--blue);color:var(--tx)}
+.p-g{background:var(--green-s);border-color:var(--green)}
+.p-a{background:var(--amber-s);border-color:var(--amber)}
+.p-r{background:var(--red-s);border-color:var(--red)}
+.p-p{background:var(--purple-s);border-color:var(--purple)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:1px 8px;margin-right:6px;vertical-align:middle}
+.chip.ex{background:var(--green-s);border:1px solid var(--green);color:var(--tx)}
+.chip.an{background:var(--purple-s);border:1px solid var(--purple);color:var(--tx)}
+.chip.pre{background:var(--amber-s);border:1px dashed var(--amber);color:var(--tx)}
+.box{border-radius:12px;padding:12px 16px;margin:16px 0}
+.remember{background:var(--blue-s);border:1px solid var(--blue)}
+.traps{background:var(--red-s);border:1px solid var(--red)}
+.example{background:var(--green-s);border:1px solid var(--green)}
+.prereq{background:var(--amber-s);border:1px dashed var(--amber)}
+.box h3{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px;background:var(--card);border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card2)}
+.tw{overflow-x:auto}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.8px}
+code{background:var(--code);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0}
+svg.dg{width:100%;height:auto;display:block;margin:8px 0}
+svg .t{fill:var(--tx);font-size:13px;font-family:inherit}
+svg .tb{fill:var(--tx);font-size:13.5px;font-weight:700;font-family:inherit}
+svg .ts{fill:var(--mut);font-size:11.5px;font-family:inherit}
+svg .bx{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
+svg .c1{fill:var(--blue-s);stroke:var(--blue);stroke-width:1.8}
+svg .c2{fill:var(--green-s);stroke:var(--green);stroke-width:1.8}
+svg .c3{fill:var(--amber-s);stroke:var(--amber);stroke-width:1.8}
+svg .c4{fill:var(--red-s);stroke:var(--red);stroke-width:1.8}
+svg .c5{fill:var(--purple-s);stroke:var(--purple);stroke-width:1.8}
+svg .ar{stroke:var(--mut);stroke-width:2;fill:none;marker-end:url(#ah)}
+svg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .fl{fill:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+.qa{border-left:3px solid var(--ac);padding-left:10px;margin:4px 0 6px}
+.radar{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0 8px}
+.radar div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ac3);border-radius:10px;padding:8px 12px;font-size:14px}
+.radar b{display:block}
+.tag8{border-left-color:var(--a8)!important}.tag9{border-left-color:var(--a9)!important}.tag10{border-left-color:var(--a10)!important}
+.legend{font-size:12.5px;color:var(--mut)}
+ol.top{padding-left:22px}ol.top li{margin:6px 0}
+@media (max-width:860px){
+  body{display:block}
+  nav#side{position:sticky;z-index:10;width:auto;height:auto;max-height:46vh;flex:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
+  nav#side .grp{margin:0;font-size:12px}
+  nav#side a.l{display:inline-block;padding:2px 6px;border-left:0;border-bottom:3px solid transparent;border-radius:0}
+  nav#side a.l.on{border-bottom-color:var(--tx)}
+  #theme{width:auto;margin:0 0 0 auto;padding:3px 10px}
+  main{padding:14px 14px 60px}
+}
+@media print{
+  nav#side{display:none}body{display:block;background:#fff}
+  :root{--bg:#fff}
+  details{break-inside:avoid}details>*{display:block}
+  .card,.box,table{break-inside:avoid}
+  section.lec{break-before:page}
+}
+/*premid*/
+section.s1{--ac:#2563eb}nav#side .g1{color:#2563eb}.tag1{border-left-color:#2563eb!important}
+section.s2{--ac:#0f766e}nav#side .g2{color:#0f766e}.tag2{border-left-color:#0f766e!important}
+section.s3{--ac:#b45309}nav#side .g3{color:#b45309}.tag3{border-left-color:#b45309!important}
+section.s4{--ac:#7c3aed}nav#side .g4{color:#7c3aed}.tag4{border-left-color:#7c3aed!important}
+section.s5{--ac:#be185d}nav#side .g5{color:#be185d}.tag5{border-left-color:#be185d!important}
+section.s6{--ac:#4d7c0f}nav#side .g6{color:#4d7c0f}.tag6{border-left-color:#4d7c0f!important}
+section.s7{--ac:#c2410c}nav#side .g7{color:#c2410c}.tag7{border-left-color:#c2410c!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) section.s1{--ac:#7cb0ff}nav#side .g1{color:#7cb0ff}.tag1{border-left-color:#7cb0ff!important}
+:root:not([data-theme="light"]) section.s2{--ac:#2dd4bf}nav#side .g2{color:#2dd4bf}.tag2{border-left-color:#2dd4bf!important}
+:root:not([data-theme="light"]) section.s3{--ac:#fbbf24}nav#side .g3{color:#fbbf24}.tag3{border-left-color:#fbbf24!important}
+:root:not([data-theme="light"]) section.s4{--ac:#b794ff}nav#side .g4{color:#b794ff}.tag4{border-left-color:#b794ff!important}
+:root:not([data-theme="light"]) section.s5{--ac:#f472b6}nav#side .g5{color:#f472b6}.tag5{border-left-color:#f472b6!important}
+:root:not([data-theme="light"]) section.s6{--ac:#a3e635}nav#side .g6{color:#a3e635}.tag6{border-left-color:#a3e635!important}
+:root:not([data-theme="light"]) section.s7{--ac:#fb923c}nav#side .g7{color:#fb923c}.tag7{border-left-color:#fb923c!important}
+}
+:root[data-theme="dark"] section.s1{--ac:#7cb0ff}nav#side .g1{color:#7cb0ff}.tag1{border-left-color:#7cb0ff!important}
+:root[data-theme="dark"] section.s2{--ac:#2dd4bf}nav#side .g2{color:#2dd4bf}.tag2{border-left-color:#2dd4bf!important}
+:root[data-theme="dark"] section.s3{--ac:#fbbf24}nav#side .g3{color:#fbbf24}.tag3{border-left-color:#fbbf24!important}
+:root[data-theme="dark"] section.s4{--ac:#b794ff}nav#side .g4{color:#b794ff}.tag4{border-left-color:#b794ff!important}
+:root[data-theme="dark"] section.s5{--ac:#f472b6}nav#side .g5{color:#f472b6}.tag5{border-left-color:#f472b6!important}
+:root[data-theme="dark"] section.s6{--ac:#a3e635}nav#side .g6{color:#a3e635}.tag6{border-left-color:#a3e635!important}
+:root[data-theme="dark"] section.s7{--ac:#fb923c}nav#side .g7{color:#fb923c}.tag7{border-left-color:#fb923c!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;color:#7a8199" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a8199"/></marker></defs></svg>
+<nav id="side" aria-label="Page navigation">
+  <a class="home" href="../index.html">&#8962; Home (index.html)</a>
+  <a class="home" href="../api.html">Lectures 8-16 (api.html)</a>
+  <a class="l" href="#top">Exam radar</a>
+  <div class="grp g1">Lecture 1</div>
+  <a class="l" href="#l1">Overview</a>
+  <a class="l" href="#l1-http">HTTP APIs</a>
+  <a class="l" href="#l1-oas">OpenAPI</a>
+  <a class="l" href="#l1-types">REST / GraphQL / gRPC</a>
+  <a class="l" href="#l1-ver">Versioning</a>
+  <a class="l" href="#l1-rev">Quiz</a>
+  <div class="grp g2">Lecture 2</div>
+  <a class="l" href="#l2">Overview</a>
+  <a class="l" href="#l2-kinds">Enabled / based / native</a>
+  <a class="l" href="#l2-case">Case studies</a>
+  <a class="l" href="#l2-rev">Quiz</a>
+  <div class="grp g3">Lecture 3</div>
+  <a class="l" href="#l3">Overview</a>
+  <a class="l" href="#l3-ms">Microservices</a>
+  <a class="l" href="#l3-sl">Serverless</a>
+  <a class="l" href="#l3-do">DevOps, CI/CD, GitOps</a>
+  <a class="l" href="#l3-k8s">Containers, Kubernetes</a>
+  <a class="l" href="#l3-rev">Quiz</a>
+  <div class="grp g4">Lecture 4</div>
+  <a class="l" href="#l4">Overview</a>
+  <a class="l" href="#l4-bd">Big data 5 Vs</a>
+  <a class="l" href="#l4-ds">Data science</a>
+  <a class="l" href="#l4-life">Analytics life cycle</a>
+  <a class="l" href="#l4-rev">Quiz</a>
+  <div class="grp g5">Lecture 5</div>
+  <a class="l" href="#l5">Overview</a>
+  <a class="l" href="#l5-why">Why DataOps</a>
+  <a class="l" href="#l5-gates">Quality, versioning, tools</a>
+  <a class="l" href="#l5-rev">Quiz</a>
+  <div class="grp g6">Lecture 6</div>
+  <a class="l" href="#l6">Overview</a>
+  <a class="l" href="#l6-pf">Prefect</a>
+  <a class="l" href="#l6-ci">CI with GitHub Actions</a>
+  <a class="l" href="#l6-pat">Pipeline practices</a>
+  <a class="l" href="#l6-rev">Quiz</a>
+  <div class="grp g7">Lecture 7</div>
+  <a class="l" href="#l7">Overview</a>
+  <a class="l" href="#l7-ml">ML, model, bias / variance</a>
+  <a class="l" href="#l7-gen">3 generations</a>
+  <a class="l" href="#l7-semma">SEMMA, metrics</a>
+  <a class="l" href="#l7-mlops">MLOps, MLflow, SageMaker</a>
+  <a class="l" href="#l7-rev">Quiz</a>
+  <div class="grp gc">Wrap-up</div>
+  <a class="l" href="#cheat">Cheat-sheet</a>
+  <button id="theme" type="button" aria-label="Toggle dark or light theme">Toggle theme</button>
+</nav>
+
+<main id="top">
+<h1>API-driven Cloud Native Solutions: Pre-mid (L1-L7)</h1>
+<p class="sub">AIMLZG549 &middot; Revision for the closed-book mid-term (Modules 1, 2, 3, 2 hours, S62). Covers API basics (HTTP, OpenAPI, REST, GraphQL, gRPC, versioning), cloud-native (microservices, serverless, DevOps, containers), big data and data science, DataOps and Prefect pipelines, then ML generations, MLOps, MLflow and SageMaker. Lectures 8-16 live in <a href="../api.html">api.html</a>.</p>
+<p class="legend">[S123] = slide number (= PDF page of the deck). <span class="chip ex">Example</span> = worked example (numbers checked). <span class="chip an">analogy</span> and <span class="chip pre">beyond slides</span> = my additions, not on the slides. The deck is in shuffled order; figures were images, so diagrams here are rebuilt from the slide text. Lectures 2-3 and 5-6 share one deck each; I split them at topic boundaries (my guess).</p>
+
+<div class="card plain">
+<h3>Exam radar: most likely to be asked</h3>
+<div class="radar">
+<div class="tag1"><b>1. REST methods and status codes</b>GET / POST / PUT / DELETE and 200, 201, 400, 401, 403, 404, 500.</div>
+<div class="tag1"><b>2. REST vs GraphQL vs gRPC</b>Payload, protocol, best use; why GraphQL (one call), why gRPC (internal, fast).</div>
+<div class="tag1"><b>3. Semantic versioning X.Y.Z</b>Which change bumps which number; what is a breaking change.</div>
+<div class="tag2"><b>4. Cloud-enabled vs based vs native</b>Cloud-native = how it is built, not where it runs.</div>
+<div class="tag3"><b>5. Monolith vs microservices; serverless</b>Limits of monolith; FaaS stack (Lambda, DynamoDB, API Gateway); cold start.</div>
+<div class="tag3"><b>6. CI vs Continuous Delivery vs Deployment; GitOps</b>The only difference between the two CDs is manual approval.</div>
+<div class="tag4"><b>7. Big data 5 Vs; data analytics life cycle</b>Volume, velocity, variety, veracity, value; 9 stages with roles.</div>
+<div class="tag5"><b>8. DataOps = Agile + Lean + Analytics + DevOps</b>Principles, lifecycle, quality gates.</div>
+<div class="tag6"><b>9. Prefect flow / task / deployment</b>Work pool and worker; retries and caching; REST API.</div>
+<div class="tag7"><b>10. 3 generations of ML; bias vs variance</b>Basic ML, deep learning, transfer learning / transformers.</div>
+<div class="tag7"><b>11. SEMMA, MLOps, MLflow components</b>Sample-Explore-Modify-Model-Assess; tracking, registry, serving.</div>
+</div>
+</div>
+
+<!-- ============================== L1 ============================== -->
+<section class="lec s1" id="l1">
+<h2><span class="badge">Lecture 1</span>API Basics: HTTP, OpenAPI, REST, GraphQL, gRPC, Versioning</h2>
+<div class="banner">An API is a contract between a service and its clients; you describe it (OpenAPI), pick a style (REST / GraphQL / gRPC) and version it so clients do not break. [S479]</div>
+
+<div class="card">
+<h3>What is an API? Sync vs async</h3>
+<ul>
+<li><b>API</b> = Application Programming Interface: a contract between a service and its clients; a set of rules so different software systems exchange data without knowing each other's code. "API-first": the application is exposed as a set of APIs. [S479]</li>
+<li><b>Synchronous</b> (blocking): the caller waits for the reply before the next step. Examples: REST, gRPC, GraphQL. [S481]</li>
+<li><b>Asynchronous</b> (non-blocking): many operations can start and finish concurrently, nobody waits. Examples: message brokers RabbitMQ, Apache Kafka, SQS. [S482]</li>
+</ul>
+<p><span class="chip an">analogy</span>Sync = phone call (you wait on the line). Async = WhatsApp message (send and carry on; reply arrives later).</p>
+</div>
+
+<div class="card" id="l1-http">
+<h3>HTTP API = endpoint + request + response</h3>
+<ul>
+<li><b>Endpoint</b>: a URL for a collection or one object; a "door" to a resource, one function per endpoint. [S486]</li>
+<li><b>Request</b>: client sends an HTTP method (verb) to an endpoint to get data or do an operation. [S487]</li>
+<li><b>Response</b>: data the server sends back, usually JSON or XML, with a status code. [S488]</li>
+</ul>
+<div class="grid">
+<div class="tw"><table><tr><th>Verb</th><th>Meaning (CRUD)</th></tr>
+<tr><td>GET</td><td>Retrieve data (read)</td></tr>
+<tr><td>POST</td><td>Submit / create new data</td></tr>
+<tr><td>PUT</td><td>Update existing data</td></tr>
+<tr><td>DELETE</td><td>Delete data</td></tr></table></div>
+<div class="tw"><table><tr><th>Status</th><th>Meaning</th></tr>
+<tr><td>200 OK</td><td>Success, data returned</td></tr>
+<tr><td>201 Created</td><td>New resource created</td></tr>
+<tr><td>400 Bad Request</td><td>Malformed / wrong request</td></tr>
+<tr><td>401 Unauthorized</td><td>Credentials missing or invalid</td></tr>
+<tr><td>403 Forbidden</td><td>Known client, not allowed</td></tr>
+<tr><td>404 Not Found</td><td>Resource does not exist</td></tr>
+<tr><td>500 Internal Server Error</td><td>Unexpected server fault</td></tr></table></div>
+</div>
+<div class="box example"><span class="chip ex">Example</span><b>The slide's curl try-it [S489]</b>
+<pre><code>curl -X GET "https://jsonplaceholder.typicode.com/posts"</code></pre>
+Method = GET, endpoint = <code>.../posts</code>, response = list of posts in JSON. <span class="chip pre">beyond slides</span> Shape of the reply (abridged):
+<pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+[ {"userId":1,"id":1,"title":"...","body":"..."}, ... ]</code></pre>
+If you asked for <code>/posts/99999</code> (no such post) you would get <b>404</b>; if the server crashed, <b>500</b>.</div>
+</div>
+
+<div class="card" id="l1-oas">
+<h3>OpenAPI Specification (formerly Swagger)</h3>
+<ul>
+<li>A formal standard to <b>describe HTTP APIs</b>, mainly RESTful. It helps people understand the API, generate client code, create tests and apply design standards. [S491]</li>
+<li>Slides walk one example, a <b>book API</b> (CRUD), through seven steps. [S493-S496]</li>
+</ul>
+<div class="tw"><table><tr><th>#</th><th>Step</th><th>Book example</th></tr>
+<tr><td>1</td><td>Requirements</td><td>add, retrieve, update, delete books</td></tr>
+<tr><td>2</td><td>Design</td><td><code>GET /books</code>, <code>POST /books</code>, <code>GET /books/{id}</code>, <code>PUT /books/{id}</code>, <code>DELETE /books/{id}</code>; model: id, title, author, isbn, publishedDate, price</td></tr>
+<tr><td>3</td><td>Configure</td><td>FastAPI (Python), Uvicorn web server, JSON storage</td></tr>
+<tr><td>4</td><td>Publish</td><td>Docs auto-generated by FastAPI at <code>localhost:8000/docs</code></td></tr>
+<tr><td>5</td><td>Develop</td><td>implement GET / POST / PUT / DELETE</td></tr>
+<tr><td>6</td><td>Test</td><td>pytest or unittest</td></tr>
+<tr><td>7</td><td>Deploy</td><td>Heroku, AWS, Google Cloud</td></tr></table></div>
+<p>Remember the order with: <b>R-D-C-P-D-T-D</b> (Requirements, Design, Configure, Publish, Develop, Test, Deploy). Self-study examples: Swagger PetStore, RapidAPI (largest public API marketplace), AsyncAPI (for event-driven architectures). [S533-S536]</p>
+</div>
+
+<div class="card" id="l1-types">
+<h3>REST, GraphQL, gRPC</h3>
+<p><b>REST</b> (Roy Fielding, 2000): architectural style of the web. Everything is a <b>resource</b> identified by a URI; representations are JSON or XML; HTTP verbs give CRUD. POST / PUT / DELETE need suitable permissions. [S498]</p>
+<div class="tw"><table><tr><th>Verb</th><th>URI</th><th>Operation [S501]</th></tr>
+<tr><td>GET</td><td>/institute/students</td><td>all students</td></tr>
+<tr><td>GET</td><td>/institute/students/123</td><td>student 123</td></tr>
+<tr><td>POST</td><td>/institute/students</td><td>submit a new student</td></tr>
+<tr><td>PUT</td><td>/institute/students/123</td><td>update student 123</td></tr>
+<tr><td>DELETE</td><td>/institute/students/123</td><td>delete student 123</td></tr></table></div>
+<p><b>REST pros</b>: mature, de facto standard, simple to test, synchronous request-response, no broker, supported everywhere. <b>Cons</b>: reduced availability; fetching related data needs several calls. [S503] It matters here because most cloud AI services (Bedrock, Hugging Face, Prefect) expose REST APIs. [S504]</p>
+
+<svg class="dg" viewBox="0 0 800 210" role="img"><title>REST needs three calls, GraphQL one</title>
+<rect class="bx" x="10" y="75" width="110" height="50" rx="10"/><text class="tb" x="65" y="105" text-anchor="middle">Client</text>
+<text class="tb" x="400" y="20" text-anchor="middle">REST: 3 round trips</text>
+<rect class="c1" x="250" y="32" width="300" height="30" rx="8"/><text class="t" x="400" y="52" text-anchor="middle">GET /users/{userId}</text>
+<rect class="c1" x="250" y="68" width="300" height="30" rx="8"/><text class="t" x="400" y="88" text-anchor="middle">GET /users/{userId}/posts</text>
+<rect class="c1" x="250" y="104" width="300" height="30" rx="8"/><text class="t" x="400" y="124" text-anchor="middle">GET /posts/{postId}/comments</text>
+<rect class="c2" x="250" y="160" width="300" height="34" rx="8"/><text class="t" x="400" y="182" text-anchor="middle">GraphQL: 1 query (user, posts, comments)</text>
+<path class="ar" d="M120 90H248"/><path class="ar dash" d="M120 115L130 177H248"/>
+</svg>
+
+<div class="grid">
+<div><h3>GraphQL [S507-S511]</h3>
+<ul><li>Facebook, 2015; a query language to pull data from many sources in <b>one call</b>, one all-inclusive reply.</li>
+<li><b>query</b> = fetch data; <b>mutation</b> = insert / update / delete.</li>
+<li>Server: schema in SDL (a blueprint), validate the request against it, execute on <code>/graphql</code>, reply in JSON.</li>
+<li>Fetch only the fields you ask for.</li></ul>
+<pre><code>query { user(id: "123") {
+  id name
+  posts { id title
+    comments { id content } } } }</code></pre></div>
+<div><h3>gRPC [S516-S522]</h3>
+<ul><li>Google, 2015; open-source <b>RPC</b> framework (client stub packs the call, server stub unpacks it).</li>
+<li>Data = <b>Protocol Buffers</b> (not JSON); transport = <b>HTTP/2</b>; compiler = <code>protoc</code>; 10+ languages.</li>
+<li>The <code>.proto</code> file defines services and messages; protoc generates client and server stubs.</li>
+<li>Pros: well-defined, polyglot, light and fast, best for <b>inter-service</b> calls. Cons: weak browser / mobile support (grpc-Web limited), not ideal for external-facing services.</li></ul></div>
+</div>
+<pre><code>syntax = "proto3";  package calculator;
+service Calculator { rpc Add (AddRequest) returns (AddResponse) {} }
+message AddRequest  { int a = 1; int b = 2; }   // slide's version
+message AddResponse { int result = 1; }</code></pre>
+<p class="legend">The slide's proto has typos (<code>int</code> is really <code>int32</code>; <code>MultipleResponse</code> vs <code>MultiplyResponse</code>). The numbers 1, 2 are field tags, not values.</p>
+
+<div class="tw"><table><tr><th>Feature</th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr>
+<tr><td>Payload</td><td>JSON and XML</td><td>JSON</td><td>Protocol Buffers</td></tr>
+<tr><td>Web standard / data fetch</td><td>Ubiquitous standard</td><td>Fetch exactly what you ask</td><td>-</td></tr>
+<tr><td>Browser support</td><td>Yes</td><td>Yes</td><td>Limited</td></tr>
+<tr><td>Caching</td><td>Yes (REST)</td><td>-</td><td>-</td></tr>
+<tr><td>Code generation</td><td>Swagger (3rd party)</td><td>GraphQL Code Generator (3rd party)</td><td>Native, 10+ languages</td></tr>
+<tr><td>Best for</td><td>Public web APIs</td><td>Many related resources, one call</td><td>Internal service-to-service</td></tr></table></div>
+<p class="legend">S524 is a scrambled table; cells such as caching and "ubiquitous" are my best reading (REST). "Best for" is also my reading from the pros / cons.</p>
+</div>
+
+<div class="card" id="l1-ver">
+<h3>API versioning and semantic versioning</h3>
+<ul>
+<li><b>Versioning</b> = managing API changes without disrupting clients, so consumers upgrade at their own pace. Costly, so do it for <b>breaking changes</b>. [S526-S527]</li>
+<li><b>Breaking</b>: change request / response format (JSON to XML), change a data type (string to integer), rename or remove a resource / property / method, add a <b>new required</b> request field.</li>
+<li><b>Semantic versioning X.Y.Z</b> (integers, no leading zeros): <b>X major</b> = incompatible (breaking) change, <b>Y minor</b> = new backward-compatible feature, <b>Z patch</b> = backward-compatible bug fix. [S528-S529]</li>
+</ul>
+<div class="box example"><span class="chip ex">Example</span><b>Movies API [S530-S531]</b>
+<div class="tw"><table><tr><th>Version</th><th>What changed</th><th>Bump</th></tr>
+<tr><td>1.0.0</td><td>initial release</td><td>-</td></tr>
+<tr><td>1.1.0</td><td>adds search by genre / actor</td><td>minor (Y)</td></tr>
+<tr><td>1.1.1</td><td>bug fixes only</td><td>patch (Z)</td></tr>
+<tr><td>2.0.0</td><td>new data format / endpoints, may not be backward compatible</td><td>major (X)</td></tr>
+<tr><td>2.1.0, 2.1.1</td><td>new feature, then a bug fix</td><td>minor, patch</td></tr></table></div>
+Paths carry the version: <code>/api/v1.1.0/movies/search</code>. Google Maps JS API "3.63.10a": 3.63 = major.minor series, 10 = patch, "a" = sub-patch build letter. <span class="chip pre">beyond slides</span> Rule of thumb: when X goes up, reset Y and Z to 0 (1.1.1 to 2.0.0, not 2.1.1).</div>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>REST: GET read, POST create, PUT update, DELETE delete. 2xx OK, 4xx client's fault, 5xx server's fault.</li>
+<li>GraphQL = one endpoint, one query, exactly the fields asked. gRPC = protobuf over HTTP/2, for internal calls.</li>
+<li>Breaking change gives a new major version; new feature gives minor; bug fix gives patch.</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>401 = not authenticated (who are you?); 403 = authenticated but not allowed. Do not swap them.</li>
+<li>REST is synchronous; async APIs are brokers (Kafka, RabbitMQ, SQS), not REST.</li>
+<li>GraphQL uses <b>mutation</b> for writes, not "update query". gRPC uses protobuf, not JSON.</li>
+<li>Adding an <i>optional</i> field is not breaking; adding a <i>required</i> request field is.</li>
+</ul></div>
+
+<h3 id="l1-rev">Self-test (L1)</h3>
+<details><summary>Q1. Define API and contrast synchronous vs asynchronous APIs with examples.</summary><div class="qa">API = contract between a service and its clients. Sync: caller blocks until reply (REST, gRPC, GraphQL). Async: operations run concurrently without waiting (RabbitMQ, Kafka, SQS).</div></details>
+<details><summary>Q2. Match status codes: missing token, authenticated but not permitted, resource absent, new resource created.</summary><div class="qa">401, 403, 404, 201.</div></details>
+<details><summary>Q3. Why was GraphQL created? Show the idea with the social-media example.</summary><div class="qa">REST needs 3 calls (profile, posts, comments); GraphQL does it in one nested query with only the fields asked; reads use query, writes use mutation.</div></details>
+<details><summary>Q4. Give three reasons gRPC suits microservices but not browsers.</summary><div class="qa">Protobuf is compact and fast, HTTP/2, generated stubs in 10+ languages (good internally); browsers / mobile have only primitive support (grpc-Web) so it is poor for external-facing APIs.</div></details>
+<details><summary>Q5. A movie API at 1.4.2 adds a required field to POST /movies. New version?</summary><div class="qa">Breaking change, so major bump: 2.0.0 (<span class="chip pre">beyond slides</span> reset minor and patch).</div></details>
+<details><summary>Q6. List the seven OpenAPI-style API lifecycle steps for the book API.</summary><div class="qa">Requirements, Design (endpoints and data model), Configure (FastAPI, Uvicorn, JSON), Publish (auto docs at /docs), Develop, Test (pytest), Deploy (Heroku / AWS / GCP).</div></details>
+</section>
+
+<!-- ============================== L2 ============================== -->
+<section class="lec s2" id="l2">
+<h2><span class="badge">Lecture 2</span>Cloud-Native: Why, What and Examples</h2>
+<div class="banner">Cloud is about <i>where</i> you compute; cloud-native is about <i>how</i> the app is built (small loosely coupled services, containers, CI/CD, born in the cloud). [S78]</div>
+
+<div class="card">
+<h3>Why modern apps need it</h3>
+<ul>
+<li>Streaming / OTT, social media and e-commerce apps face a "data deluge". [S70]</li>
+<li><b>General requirements</b>: zero downtime, shortened feedback cycles, mobile / multi-device support, data-driven. [S71]</li>
+<li><b>Quality attributes</b>: scalability, performance, availability, reliability, interoperability, testability, usability, modifiability, security, portability, maintainability.</li>
+<li><b>Shifts in 6-7 years</b>: monolith to microservices; on-premise to cloud (AWS, Azure, GCP); VMs to containers; traditional CI/CD to cloud-native CI/CD (microservices + Docker / Kubernetes). [S72]</li>
+<li>Formula: <b>Cloud-native app = Agile + DevOps + Microservices + Containers + Cloud</b>. [S73]</li>
+</ul>
+</div>
+
+<div class="card" id="l2-kinds">
+<h3>Cloud-enabled vs cloud-based vs cloud-native</h3>
+<div class="tw"><table><tr><th></th><th>Cloud-enabled [S75]</th><th>Cloud-based [S77]</th><th>Cloud-native [S78-S81]</th></tr>
+<tr><td>What</td><td>Legacy monolith, on-premises, talks to some cloud services</td><td>Existing app moved to cloud (e.g. in-house web app on AWS / Azure)</td><td>Born in the cloud; small, independent, loosely coupled services</td></tr>
+<tr><td>Redesign?</td><td>No</td><td>No redesign needed</td><td>Designed for cloud from day one</td></tr>
+<tr><td>Scalability</td><td>Cannot benefit; still monolithic</td><td>Scale up / down, higher availability</td><td>Scales per service</td></tr>
+<tr><td>Design focus</td><td>-</td><td>Designed for availability</td><td>Think about failure; microservices</td></tr>
+<tr><td>Deployment</td><td>Local resources and hardware</td><td>Slower: hardware provisioning / software setup</td><td>Faster: container images, nothing to install</td></tr>
+<tr><td>Pricing</td><td>-</td><td>Pay for what is used, but you own the whole stack (EC2, storage, monitoring), so costlier</td><td>Consumption-based (pay for what you use)</td></tr></table></div>
+<ul>
+<li>Definitions: Red Hat = "small, independent, loosely coupled services"; IBM = "less where it resides, more how it is built and deployed"; VMware = approach that exploits the cloud delivery model. [S78]</li>
+<li>Cloud-native tech: continuous integration, orchestrators, container engines. [S79]</li>
+<li><b>CNCF</b> (Cloud Native Computing Foundation): open-source, vendor-neutral hub, part of the Linux Foundation. Graduated (stable): Kubernetes, Helm, Prometheus, ArgoCD, Envoy. Incubating: gRPC, OpenTelemetry, Thanos. [S83]</li>
+</ul>
+<p><span class="chip an">analogy</span>Cloud-enabled = renting a storage unit for part of your furniture. Cloud-based = moving the whole house into a rented flat unchanged. Cloud-native = a house designed as modular rooms you can add or remove.</p>
+</div>
+
+<div class="card" id="l2-case">
+<h3>Examples and case studies</h3>
+<div class="tw"><table><tr><th>Company</th><th>Fact on slide</th></tr>
+<tr><td>Netflix</td><td>Went cloud-native in 2016, shifted to microservices [S82]</td></tr>
+<tr><td>Uber</td><td>4,000+ independent microservices, monitored with Prometheus</td></tr>
+<tr><td>Airbnb</td><td>3,500 microservice deployments per week (2017)</td></tr>
+<tr><td>Flipkart Big Billion Day, 6-Oct-2014</td><td>Opened 8 am; 3 lakh orders in 6 hours; site crashed, carts vanished, money deducted without order [S85-S86]</td></tr>
+<tr><td>Hotstar</td><td>Handled 25.3 million concurrent users: what did the architects do? [S87]</td></tr></table></div>
+<div class="box example"><span class="chip ex">Example</span><b>Flipkart load, worked out</b> 3 lakh = 300,000 orders in 6 hours = 50,000 per hour = about 833 per minute = about 14 per second, on average, and the crash shows the peak was far higher. Lesson: a monolith that cannot scale parts independently or fail gracefully breaks at peak. The slide leaves "what went wrong architecturally" as a question; the answer lines up with L3 (monolith limits, no independent scaling, no resilience).</div>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>Enabled = legacy monolith + some cloud services. Based = lift and shift. Native = built for cloud.</li>
+<li>Cloud-native = Agile + DevOps + microservices + containers + cloud. Pay-per-use pricing.</li>
+<li>CNCF houses Kubernetes, Prometheus, Helm, ArgoCD (graduated).</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>"Hosted on AWS" does not make an app cloud-native; a monolith moved as-is is cloud-<i>based</i>.</li>
+<li>Cloud-based is not "cheaper by default": slide says you own the whole stack, so it can cost more than native.</li>
+</ul></div>
+
+<h3 id="l2-rev">Self-test (L2)</h3>
+<details><summary>Q1. Cloud-enabled vs cloud-based vs cloud-native in one line each.</summary><div class="qa">Enabled: legacy monolith on-premises using some cloud services. Based: existing app migrated to cloud, no redesign. Native: designed and built for cloud with microservices, containers, CI/CD.</div></details>
+<details><summary>Q2. Give the formula for a cloud-native app.</summary><div class="qa">Agile + DevOps + Microservices + Containers + Cloud.</div></details>
+<details><summary>Q3. Name four shifts seen in the last 6-7 years.</summary><div class="qa">Monolith to microservices; on-premise to cloud; VMs to containers; traditional CI/CD to cloud-native CI/CD.</div></details>
+<details><summary>Q4. What is CNCF and name two graduated projects.</summary><div class="qa">Open-source vendor-neutral foundation under the Linux Foundation; Kubernetes, Prometheus, Helm, ArgoCD, Envoy.</div></details>
+<details><summary>Q5. Why did Flipkart's 2014 sale fail from an architecture view?</summary><div class="qa">Single site could not absorb the traffic spike: crashed, lost cart state, payments and orders out of sync. Needs scalable, loosely coupled services and resilience.</div></details>
+</section>
+<!-- ============================== L3 ============================== -->
+<section class="lec s3" id="l3">
+<h2><span class="badge">Lecture 3</span>Microservices, Serverless, DevOps, GitOps, Containers</h2>
+<div class="banner">Split the monolith into small services, ship each through its own CI/CD pipeline, package them in containers and let Kubernetes run them. [S88-S136]</div>
+
+<div class="card" id="l3-ms">
+<h3>Monolith vs microservices</h3>
+<div class="grid">
+<div><h3>Monolith [S89-S91]</h3>
+<ul><li>"All in one piece": tightly coupled functions, deployed together.</li>
+<li>Limits: <b>technology barrier</b> (new tech means rewrite), <b>scalability</b> (scale whole app only), <b>size</b> (complexity grows), <b>hard to understand</b> (new joiners must learn everything).</li>
+<li>One build pipeline: a bug fix delays every feature release. [S97]</li></ul></div>
+<div><h3>Microservices [S92-S97]</h3>
+<ul><li>Architectural style: autonomous, loosely coupled, independently deployable services modelled around a <b>business domain</b>; one business capability each.</li>
+<li>Single Responsibility Principle (R. C. Martin): group what changes for the same reason.</li>
+<li>One service, <b>one pipeline</b>: high release velocity and reliability.</li>
+<li>Deployments: Amazon 23,000/day, Google 5,500/day, Netflix 500/day, Twitter 3/week.</li></ul></div>
+</div>
+<ul>
+<li>Example app used throughout: food delivery (monolith vs microservices with <b>API-first design</b>; FTGO pipeline). [S90, S96, S98-S99]</li>
+<li><b>Shift back</b>: Amazon Prime Video moved a microservices-plus-serverless component into a single process on EC2 / ECS, cutting operating cost by <b>90%</b>. [S100]</li>
+</ul>
+<div class="box example"><span class="chip ex">Example</span>Amazon's 23,000 deployments/day = about 958 per hour = about 16 per minute; Twitter's 3 per week is one every ~2.3 days. Fast release cadence is only practical with small independent services. If a Prime Video pipeline cost 100 units before, 90% reduction leaves 10.</div>
+</div>
+
+<div class="card" id="l3-sl">
+<h3>Serverless computing</h3>
+<ul>
+<li>Deployment paradigm: run on demand, pay only for resources used, <b>no infrastructure to manage</b>; developers focus on the core product. [S104]</li>
+<li><b>FaaS</b> (Function as a Service): AWS Lambda, Google Cloud Functions, Azure Functions. Event example: image uploaded, function creates a thumbnail.</li>
+</ul>
+<svg class="dg" viewBox="0 0 800 110" role="img"><title>AWS serverless stack</title>
+<rect class="bx" x="10" y="30" width="130" height="50" rx="10"/><text class="tb" x="75" y="60" text-anchor="middle">Client</text>
+<rect class="c1" x="200" y="30" width="170" height="50" rx="10"/><text class="tb" x="285" y="52" text-anchor="middle">API Gateway</text><text class="ts" x="285" y="68" text-anchor="middle">HTTP gateway</text>
+<rect class="c2" x="430" y="30" width="170" height="50" rx="10"/><text class="tb" x="515" y="52" text-anchor="middle">AWS Lambda</text><text class="ts" x="515" y="68" text-anchor="middle">compute (GET / POST fns)</text>
+<rect class="c3" x="650" y="30" width="140" height="50" rx="10"/><text class="tb" x="720" y="52" text-anchor="middle">DynamoDB</text><text class="ts" x="720" y="68" text-anchor="middle">database</text>
+<path class="ar" d="M140 55H198"/><path class="ar" d="M370 55H428"/><path class="ar" d="M600 55H648"/>
+</svg>
+<ul>
+<li><b>Stack = compute + database + HTTP gateway</b>: Lambda + DynamoDB / RDS + API Gateway. [S108-S109]</li>
+<li><b>Drawbacks</b>: poor for long-running apps (no control of environment), vendor lock-in, <b>cold start</b>. [S110]</li>
+<li><b>Cold start</b>: Lambda keeps a container warm for about 30-45 minutes; if no warm container exists for a request, a new one is created, adding latency.</li>
+</ul>
+</div>
+
+<div class="card" id="l3-do">
+<h3>DevOps, CI/CD, GitOps</h3>
+<ul>
+<li><b>DevOps</b> = aligning development and operations with better communication; Microsoft: "union of <b>People</b> (culture), <b>Process</b> (methodology) and <b>Products</b> (tools)" to continuously deliver value. [S113]</li>
+<li>CI/CD goals: reduce costs, save time, lower risk by delivering in small pieces. [S116]</li>
+</ul>
+<div class="tw"><table><tr><th>Practice</th><th>What happens</th><th>Manual approval?</th></tr>
+<tr><td><b>Continuous Integration</b> [S118]</td><td>Devs push to a shared Git repo several times a day; a CI service builds and runs unit tests automatically</td><td>-</td></tr>
+<tr><td><b>Continuous Delivery</b> [S120-S121]</td><td>Build artifact deployed to staging (integration, acceptance, load, end-to-end tests); production release is automatic <b>after</b> approval</td><td>Yes</td></tr>
+<tr><td><b>Continuous Deployment</b></td><td>Every passing change goes to production automatically</td><td>No</td></tr></table></div>
+<p>A <b>CI/CD pipeline</b> = ordered steps to deliver a new software version. [S122]</p>
+<ul>
+<li><b>GitOps</b> (term coined 2017 by Alexis Richardson, Weaveworks): <b>Git as the single source of truth</b> for declarative configuration of apps and infrastructure, with version control and fully automated pipelines. Applies DevOps practices (version control, collaboration, compliance, CI/CD) to infrastructure. [S125-S127]</li>
+</ul>
+<div class="tw"><table><tr><th>GitOps tooling type [S129]</th><th>Examples</th></tr>
+<tr><td>Git repo / management</td><td>Git; GitHub, GitLab, Bitbucket</td></tr>
+<tr><td>Continuous integration</td><td>Jenkins, CircleCI, GitHub Actions</td></tr>
+<tr><td>Continuous delivery</td><td>ArgoCD, FluxCD, Spinnaker</td></tr>
+<tr><td>Container registry</td><td>Docker Hub, AWS ECR, GHCR</td></tr>
+<tr><td>Infra provisioning</td><td>Terraform, Pulumi, CloudFormation, AWS SAM</td></tr>
+<tr><td>Configuration manager</td><td>Ansible, Chef, Puppet, Helm</td></tr>
+<tr><td>Orchestration</td><td>Kubernetes, Nomad</td></tr></table></div>
+</div>
+
+<div class="card" id="l3-k8s">
+<h3>Containers, Docker, Kubernetes</h3>
+<ul>
+<li><b>Container</b> = standardized software package: code, runtime, system tools, libraries and settings all inside one unit; favoured for microservices. [S132]</li>
+<li><b>Docker</b>: popular container technology; lightweight, portable, self-sufficient. [S133]</li>
+<li><b>Kubernetes (K8s)</b>: open-source container <b>orchestrator</b> (Google, donated to CNCF, written in Go) managing deployment, scaling and operation of containers. [S136]</li>
+</ul>
+<p><span class="chip an">analogy</span>The slide's singer story [S131]: a singer who relies on each venue's mike and speakers gets bitten by the venue's quirks. Carrying his own mike and speakers (the container) makes every concert behave the same. Kubernetes is the stage manager who sets up many such singers at once and replaces one who falls ill.</p>
+<p><span class="chip pre">beyond slides</span>Containers share the host OS kernel, so they are lighter and start faster than virtual machines, which each carry a full guest OS (S135 compares them as a picture).</p>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>Microservice = one business capability, own pipeline, independently deployable and scalable.</li>
+<li>Serverless stack = Lambda (compute) + DynamoDB (DB) + API Gateway (HTTP). Drawbacks: lock-in, cold start, long jobs.</li>
+<li>Delivery = approval then production; Deployment = no approval. GitOps = Git is the source of truth.</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>Both continuous delivery and deployment are written "CD"; the manual approval step is the only difference.</li>
+<li>"Serverless" still has servers; you just do not manage them.</li>
+<li>Microservices are not always better: Prime Video went back to a monolith for cost (90% less).</li>
+<li>Docker builds / runs containers; Kubernetes <i>orchestrates</i> them. Not the same job.</li>
+</ul></div>
+
+<h3 id="l3-rev">Self-test (L3)</h3>
+<details><summary>Q1. List four limitations of a monolith.</summary><div class="qa">Technology barrier, scaling only the whole app, growing size and complexity, hard for new members to understand.</div></details>
+<details><summary>Q2. What is a microservice and what is the "pipeline per service" pattern?</summary><div class="qa">Autonomous, loosely coupled, independently deployable service around one business capability; each service has its own CI/CD pipeline, so a bug in one does not block others.</div></details>
+<details><summary>Q3. Name the three components of an AWS serverless stack and their AWS services.</summary><div class="qa">Compute (Lambda), database (DynamoDB / RDS), HTTP gateway (API Gateway).</div></details>
+<details><summary>Q4. What is a cold start and why does it matter?</summary><div class="qa">A request arrives when no warm container exists, so a new one is created, adding latency (containers stay warm roughly 30-45 min).</div></details>
+<details><summary>Q5. Differentiate CI, continuous delivery and continuous deployment.</summary><div class="qa">CI: frequent merges with automated build and unit tests. Delivery: deploy to staging, production after manual approval. Deployment: automatic to production, no approval.</div></details>
+<details><summary>Q6. What is GitOps?</summary><div class="qa">Managing apps and infrastructure with Git as the single source of truth for declarative config, automated by CI/CD tools such as ArgoCD or Flux.</div></details>
+</section>
+
+<!-- ============================== L4 ============================== -->
+<section class="lec s4" id="l4">
+<h2><span class="badge">Lecture 4</span>Big Data, Data Science and the Analytics Life Cycle</h2>
+<div class="banner">Data is too big and fast for one machine (the 5 Vs); data science turns it into insight through a staged, iterative process with clear roles. [S143-S173]</div>
+
+<div class="card" id="l4-bd">
+<h3>Big data and its 5 Vs</h3>
+<p>Big data analytics = collection, storage, processing and analysis of massive-scale data. [S145]</p>
+<div class="tw"><table><tr><th>V</th><th>Meaning [S147-S148]</th><th>Quick memory hook</th></tr>
+<tr><td><b>Volume</b></td><td>Too large to store or process on a single machine; growing exponentially; cheaper storage / cloud makes it possible</td><td>how much</td></tr>
+<tr><td><b>Velocity</b></td><td>How fast data is generated; high speed makes volume pile up quickly</td><td>how fast</td></tr>
+<tr><td><b>Variety</b></td><td>Forms: structured, semi-structured, unstructured (text, image, audio, video, sensor)</td><td>how many types</td></tr>
+<tr><td><b>Veracity</b></td><td>How accurate; need provenance and cleaning to remove noise</td><td>how trustworthy</td></tr>
+<tr><td><b>Value</b></td><td>Usefulness for the purpose; tied to veracity and sometimes to speed of processing (e.g. IoT air-pollution sensors: aggregate first?)</td><td>how useful</td></tr></table></div>
+</div>
+
+<div class="card" id="l4-ds">
+<h3>Data science in brief</h3>
+<ul>
+<li>"Study of data": uncovering hidden insights and trends, turning data into a story that supports decisions. Covers collection, pre-processing, analysis, prediction, visualization. [S150]</li>
+<li>Interdisciplinary field; data science, AI and ML converge. [S151-S153]</li>
+<li><b>Enablers</b>: powerful algorithms (BERT, GPT-4), open-source tools (Python), cheap fast compute (Azure, AWS, GCP) and cheap storage. [S152]</li>
+<li>Reading: "Hidden Technical Debt in Machine Learning Systems" (NeurIPS 2015): the ML code is a small part of a real ML system. [S158] Also a "hierarchy of needs" (S160) and team roles (S155), shown as images only.</li>
+</ul>
+</div>
+
+<div class="card" id="l4-life">
+<h3>Methodologies and the 9-stage Big Data Analytics Life Cycle</h3>
+<p>Popular methodologies [S162]: <b>CRISP-DM</b> (Cross Industry Standard Process for Data Mining), <b>DASC-PM</b>, <b>Big Data Analytics Life Cycle</b>, <b>SEMMA</b> (L7). All are iterative.</p>
+<div class="tw"><table><tr><th>#</th><th>Stage</th><th>Cardiac-surgery case study [S164-S173]</th><th>Role</th></tr>
+<tr><td>1</td><td>Business case evaluation</td><td>Goal: predict 30-day survival; KPIs such as lower post-op mortality</td><td>Stakeholders</td></tr>
+<tr><td>2</td><td>Data identification</td><td>EHR: demographics, pre-, intra-, post-operative data</td><td>Data Architect</td></tr>
+<tr><td>3</td><td>Acquisition and filtering</td><td>Collect from EHR; drop incomplete records, unify date formats</td><td>Data Engineer</td></tr>
+<tr><td>4</td><td>Data extraction</td><td>Pull age, gender, comorbidities, surgery details</td><td>Data Engineer</td></tr>
+<tr><td>5</td><td>Validation and cleansing</td><td>Impute missing, treat outliers, normalise numbers, encode categories</td><td>Data Analyst</td></tr>
+<tr><td>6</td><td>Aggregation and representation</td><td>Merge sources per patient, engineer risk-score features</td><td>Data Architect, Data Scientist</td></tr>
+<tr><td>7</td><td>Data analysis</td><td>EDA (uni / bi / multivariate); SVM, Random Forest, ANN; accuracy, precision, recall</td><td>Data Scientist</td></tr>
+<tr><td>8</td><td>Visualization</td><td>Charts, dashboards (Python, Tableau, Power BI)</td><td>Data Scientist, Viz Engineer</td></tr>
+<tr><td>9</td><td>Utilization of results</td><td>Deploy in clinical decision-support, real-time predictions</td><td>ML Engineer, business, clinical, IT teams</td></tr></table></div>
+<p><span class="chip an">analogy</span>Like cooking: decide the dish (1), pick ingredients (2), shop (3), pick what you need (4), wash and cut (5), combine (6), cook (7), plate (8), serve (9).</p>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>5 Vs: Volume, Velocity, Variety, Veracity, Value.</li>
+<li>Life cycle has 9 stages: business case, identify, acquire and filter, extract, validate and clean, aggregate, analyse, visualize, use. Cleaning is stage 5; modelling is stage 7.</li>
+<li>Methodologies: CRISP-DM, DASC-PM, Big Data Analytics Life Cycle, SEMMA.</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>Veracity is accuracy / trust, not size. Variety is types, not amount.</li>
+<li>Filtering at stage 3 is "optional" per the slide; the thorough cleaning happens at stage 5.</li>
+<li>Modelling is not the first step: the business case comes first.</li>
+</ul></div>
+
+<h3 id="l4-rev">Self-test (L4)</h3>
+<details><summary>Q1. State the 5 Vs with a one-line meaning each.</summary><div class="qa">Volume (size), Velocity (speed of generation), Variety (structured / semi / unstructured), Veracity (accuracy, noise), Value (usefulness for the purpose).</div></details>
+<details><summary>Q2. Why does the slide link value to veracity and velocity?</summary><div class="qa">Inaccurate data gives less useful insight; and for some uses (sensor alerts) insight is valuable only if processed fast.</div></details>
+<details><summary>Q3. Which stage does cleaning and who owns it in the case study?</summary><div class="qa">Stage 5, Data Validation and Cleansing, by the Data Analyst (impute missing, treat outliers, normalise, encode).</div></details>
+<details><summary>Q4. Name four data science methodologies.</summary><div class="qa">CRISP-DM, DASC-PM, Big Data Analytics Life Cycle, SEMMA.</div></details>
+<details><summary>Q5. In the cardiac case, what is the business goal and an example KPI?</summary><div class="qa">Predict patient survival within 30 days of surgery; KPI: reduction in post-operative mortality rate.</div></details>
+<details><summary>Q6. What technologies made modern data science possible?</summary><div class="qa">Powerful algorithms (transformers), open-source tools (Python), cheap fast compute (cloud) and cheap storage.</div></details>
+</section>
+
+<!-- ============================== L5 ============================== -->
+<section class="lec s5" id="l5">
+<h2><span class="badge">Lecture 5</span>DataOps</h2>
+<div class="banner">DataOps brings DevOps habits (Git, CI/CD, monitoring, collaboration) to data pipelines so data is delivered reliably and fast. [S378-S396]</div>
+
+<div class="card" id="l5-why">
+<h3>Why DataOps and what it is</h3>
+<ul>
+<li>Question posed: can DevOps apply directly to data science? Working code ships via CI/CD, but will clean data reach analysts as smoothly? [S379]</li>
+<li><b>Hindrances</b>: data science is more exploratory; bottlenecks in data collection (sources added / removed), cleansing and exploration (uni-, bi-, multivariate); data-pipeline environments are harder to reproduce than app environments. [S380]</li>
+<li><b>DataOps</b> = streamline, manage and automate data flow in an organisation using DevOps strategies: ingestion, transformation, processing, analysis; less time and cost on infrastructure. [S381]</li>
+<li><b>DataKitchen formula</b>: DataOps = <b>Agile</b> (right things for the right people) + <b>Lean</b> (cut waste and bottlenecks) + <b>Data Analytics</b> (descriptive, diagnostic, predictive, prescriptive) + <b>DevOps</b> (collaboration across silos). [S386]</li>
+<li>DevOps concepts reused: source control (Git), CI, CD, monitoring and logging (observability), collaboration culture. [S387]</li>
+</ul>
+<div class="grid">
+<div><h3>5 operating principles [S382]</h3>
+<ol><li>Collaboration</li><li>Automation</li><li>Quality built in</li><li>Fast feedback</li><li>Continuous improvement</li></ol></div>
+<div><h3>6-step lifecycle [S383]</h3>
+<ol><li>Plan (question, data contract, success criteria)</li><li>Develop (modular transformations and tests)</li><li>Integrate (version code, config, schemas)</li><li>Release (controlled environments)</li><li>Operate (schedule, observe, alert, recover)</li><li>Improve (metrics, retrospectives)</li></ol></div>
+</div>
+</div>
+
+<div class="card" id="l5-gates">
+<h3>Quality gates, observability, versioning, governance</h3>
+<div class="tw"><table><tr><th>Topic</th><th>Checks / items [S390-S394]</th></tr>
+<tr><td><b>Quality gates</b></td><td>Schema (fields, types, values); completeness (nulls); validity (ranges, formats, rules); uniqueness (duplicates); reconciliation (source-to-target counts). Release rule: <b>fail fast, quarantine bad data, notify the owner</b></td></tr>
+<tr><td><b>Observability</b></td><td>Freshness (on time?), volume (row counts in range?), distribution (values shifted?), lineage (which upstream change?), reliability (success and recovery rate)</td></tr>
+<tr><td><b>Reproducible runs</b></td><td>Version code, data (snapshots), environment (pinned packages / containers), parameters, metadata (run ID, lineage)</td></tr>
+<tr><td><b>Governance</b></td><td>Classify sensitive data, least privilege, secrets in a secret manager (never in code), encrypt in transit and at rest, record lineage, set retention</td></tr></table></div>
+<p><b>Tools</b> [S395-S396]: open source Apache Airflow, <b>Prefect</b> (also Prefect Cloud), Dagster; commercial DataKitchen, Unravel. Pick by need: orchestration, transformation, quality, observability, platform; criteria = team skills, integration fit, operating cost, support.</p>
+<div class="box example"><span class="chip ex">Example</span><b>Quality gate on a daily file</b> (<span class="chip pre">beyond slides</span> numbers invented). Source system says 10,000 rows; the target table received 9,400. Reconciliation check: 9,400 / 10,000 = 94% loaded, 600 missing, so fail fast, quarantine the batch and notify the owner instead of publishing partial data.</div>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>DataOps = Agile + Lean + Data Analytics + DevOps.</li>
+<li>5 principles: collaboration, automation, quality built in, fast feedback, continuous improvement.</li>
+<li>Gate failures: fail fast, quarantine, notify owner.</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>DataOps is not just a tool; it is practices + culture. Airflow / Prefect / Dagster are tools that help.</li>
+<li>Version data and environment as well as code, otherwise runs are not reproducible.</li>
+<li>Never keep credentials in code or workflow files.</li>
+</ul></div>
+
+<h3 id="l5-rev">Self-test (L5)</h3>
+<details><summary>Q1. What is DataOps and how does it relate to DevOps?</summary><div class="qa">Practices to streamline and automate data flow (ingestion, transformation, analysis) by applying DevOps ideas (Git, CI/CD, monitoring, collaboration) to data.</div></details>
+<details><summary>Q2. Give DataKitchen's formula and explain each term.</summary><div class="qa">Agile + Lean + Data Analytics + DevOps: right work for right people; remove waste; descriptive / diagnostic / predictive / prescriptive analytics; collaboration across silos.</div></details>
+<details><summary>Q3. Why is applying DevOps to data harder?</summary><div class="qa">Data work is exploratory; sources change; cleansing and exploration are bottlenecks; data pipeline environments are hard to reproduce.</div></details>
+<details><summary>Q4. List the five data quality checks.</summary><div class="qa">Schema, completeness, validity, uniqueness, reconciliation.</div></details>
+<details><summary>Q5. What five signals give fast feedback in data observability?</summary><div class="qa">Freshness, volume, distribution, lineage, reliability.</div></details>
+<details><summary>Q6. Name three open-source DataOps orchestrators.</summary><div class="qa">Apache Airflow, Prefect, Dagster.</div></details>
+</section>
+<!-- ============================== L6 ============================== -->
+<section class="lec s6" id="l6">
+<h2><span class="badge">Lecture 6</span>API-driven Cloud-native Data Pipeline: Prefect, CI/CD, Pipeline Practices</h2>
+<div class="banner">Build the data-science steps as a Prefect flow of tasks, schedule it with a deployment, control it through the REST API and test / release it with CI/CD. [S397-S464]</div>
+
+<div class="card" id="l6-pf">
+<h3>Prefect: flow, task, deployment</h3>
+<ul>
+<li>Python-native, open-source <b>workflow orchestration</b> for data scientists and ML engineers; <b>Prefect Cloud</b> is the cloud-native engine; has a REST API. [S398]</li>
+<li>Setup: <code>pip install -U prefect</code>, then either <code>prefect cloud login</code> or run locally with <code>prefect server start</code>. [S403]</li>
+</ul>
+<div class="tw"><table><tr><th>Concept [S399]</th><th>Meaning</th></tr>
+<tr><td><b>Flow</b></td><td>The whole workflow (<code>@flow</code>)</td></tr>
+<tr><td><b>Task</b></td><td>A unit of work with its own state, retries, caching (<code>@task</code>)</td></tr>
+<tr><td><b>Deployment</b></td><td>A flow's configuration that can be scheduled or triggered</td></tr>
+<tr><td><b>Work pool</b></td><td>Bridge between orchestration and execution infrastructure</td></tr>
+<tr><td><b>Worker</b></td><td>Polls the pool for scheduled work and starts flow runs</td></tr>
+<tr><td><b>State</b></td><td>Lifecycle: Scheduled, Running, Completed, Failed</td></tr></table></div>
+<svg class="dg" viewBox="0 0 800 130" role="img"><title>Data science project as one deployment, one flow, five tasks</title>
+<rect class="c3" x="10" y="10" width="780" height="110" rx="12" fill-opacity=".4"/><text class="tb" x="20" y="30">Deployment (scheduled runs) containing one main Flow</text>
+<rect class="c1" x="25" y="50" width="130" height="50" rx="8"/><text class="tb" x="90" y="72" text-anchor="middle">Ingest</text><text class="ts" x="90" y="88" text-anchor="middle">get data</text>
+<rect class="c1" x="180" y="50" width="130" height="50" rx="8"/><text class="tb" x="245" y="72" text-anchor="middle">Pre-process</text><text class="ts" x="245" y="88" text-anchor="middle">clean</text>
+<rect class="c1" x="335" y="50" width="130" height="50" rx="8"/><text class="tb" x="400" y="72" text-anchor="middle">EDA</text><text class="ts" x="400" y="88" text-anchor="middle">explore</text>
+<rect class="c1" x="490" y="50" width="130" height="50" rx="8"/><text class="tb" x="555" y="72" text-anchor="middle">Analysis</text><text class="ts" x="555" y="88" text-anchor="middle">ML code</text>
+<rect class="c1" x="645" y="50" width="130" height="50" rx="8"/><text class="tb" x="710" y="72" text-anchor="middle">Visualize</text><text class="ts" x="710" y="88" text-anchor="middle">charts</text>
+<path class="ar" d="M155 75H178"/><path class="ar" d="M310 75H333"/><path class="ar" d="M465 75H488"/><path class="ar" d="M620 75H643"/>
+</svg>
+<ul>
+<li>Steps to build [S400]: write plain Python functions, decorate reusable ones as tasks, compose in a flow, pass parameters (do not hard-code), run locally, add a deployment only when scheduling or remote execution is needed.</li>
+<li>Deploy a schedule [S402]: confirm local run, package dependencies, create deployment (schedule, tags, settings), choose matching work pool, start a worker with code / data / secrets, watch first runs.</li>
+<li><b>Safe recovery</b> [S401]: retries for transient failures, caching for expensive unchanged work, timeouts, <b>idempotency</b> (repeat run gives the same result), small tasks. Do not blindly retry permanent data-quality failures.</li>
+<li><b>Prefect REST API</b> [S408-S410, S458]: needs an API key; query deployments, flow runs, states and durations; trigger parameterized runs from another service; pause / resume schedules; build reliability reports; use scoped credentials and keep keys out of logs.</li>
+</ul>
+<div class="box example"><span class="chip ex">Example</span><b>Slide demo</b> [S405-S406]: the covid data-science project runs as one main flow (<code>main-flow</code>) with a task per step, one deployment (<code>covid-ds-workflow</code>) and scheduled runs, observed in the Prefect Cloud dashboard.
+<pre><code>@task
+def clean(df): ...
+@flow
+def main_flow(path): return clean(load(path))</code></pre><span class="chip pre">beyond slides</span> minimal decorator shape (<code>load</code> would be another task).</div>
+</div>
+
+<div class="card" id="l6-ci">
+<h3>CI with GitHub Actions</h3>
+<ul>
+<li>GitHub's native CI/CD, introduced 2018, on by default in every repo. [S412]</li>
+<li><b>Workflow</b> (triggered by an event: push, PR, webhook) contains <b>jobs</b> (run on a <b>runner</b> VM) made of <b>steps</b> (a shell command or an <b>action</b>, a reusable unit). [S416]</li>
+<li>Slide workflow <code>main.yaml</code> [S411]: on push / PR to <code>main</code>, check out repo, set up Python 3.10, <code>pip install -r requirements.txt</code>, log in with <code>prefect cloud login --key $PREFECT_API_KEY</code>, then <code>prefect deployment run 'main-flow/covid-ds-workflow'</code>. API key stored as an encrypted GitHub <b>secret</b>.</li>
+<li>Pipeline CI/CD [S413-S414]: PR = lint, unit tests, schema validation, dependency scan; merge = build versioned artifact / image; pre-deploy = integration tests; deploy = update deployment; after = smoke run. Promote only when code, data contracts and operational checks pass. Test types: unit, contract, integration, end-to-end.</li>
+</ul>
+</div>
+
+<div class="card" id="l6-pat">
+<h3>Pipeline design practices (the many "one-idea" slides, grouped)</h3>
+<div class="tw"><table><tr><th>Practice</th><th>Core idea [slide]</th></tr>
+<tr><td>Layered platform</td><td>Sources, ingestion, storage (raw / validated / curated), transformation, serving, orchestration [S437]</td></tr>
+<tr><td>Data contracts and schema evolution</td><td>Agreed fields / types / owners; version contracts; add optional fields, deprecate before removing; treat breaking data change like a breaking API change [S438-S439]</td></tr>
+<tr><td>Batch vs streaming</td><td>Batch: periodic, simple. Streaming: low latency, more complexity. Micro-batch = middle ground. Let latency needs decide [S440]</td></tr>
+<tr><td>Incremental processing</td><td>Track a watermark / timestamp; read only new or changed rows; checkpoint after publishing [S441]</td></tr>
+<tr><td>Partitioning and backfills</td><td>Partition by time / business key; backfill only the affected range; avoid tiny partitions [S442]</td></tr>
+<tr><td>Idempotent tasks</td><td>Re-run gives same result; deterministic keys; write to temp then publish atomically [S443]</td></tr>
+<tr><td>Retry the right failures</td><td>Retry transient (network, rate limit) with exponential backoff and max count; escalate code / data-quality errors [S444]</td></tr>
+<tr><td>Caching</td><td>Cache deterministic results; key = code + parameters + input versions; set expiry [S445]</td></tr>
+<tr><td>SLOs</td><td>Indicators (success, freshness, duration), targets, time window, <b>error budget</b> [S447]</td></tr>
+<tr><td>Lineage</td><td>Which sources feed which outputs; impact analysis [S448]</td></tr>
+<tr><td>Incident response</td><td>Detect, triage, contain, recover (rerun / rollback / backfill), communicate, blameless review [S449]</td></tr>
+<tr><td>Disaster recovery</td><td>Define recovery time and recovery point objectives, back up, test restore [S450]</td></tr>
+<tr><td>One tested artifact</td><td>Build once, promote the same artifact across environments; config separates dev / test / prod [S451]</td></tr>
+<tr><td>Containers</td><td>Same image locally, CI and production; pin versions; no secrets inside [S452]</td></tr>
+<tr><td>Work pools, concurrency</td><td>Match pool to local / container / VM / Kubernetes; limit concurrency to protect databases; backpressure [S453-S454]</td></tr>
+<tr><td>Event triggers</td><td>File arrival, message or API call start a flow; dedupe; idempotent replay [S455]</td></tr>
+<tr><td>Parameters vs config vs secrets</td><td>Parameters change per run; config is environment behaviour; secrets stored separately, never in logs [S456-S457]</td></tr>
+<tr><td>Release strategy</td><td>Rolling (gradual), blue-green (old env ready for rollback), canary (small traffic first), shadow (compare outputs silently), feature flags [S460]</td></tr>
+<tr><td>Track models / artifacts</td><td>Version datasets, metrics, models with run ID; compare to baseline [S462]</td></tr>
+<tr><td>Readiness review</td><td>Owners, versioned code / contracts, tests, proven rollback, alerts, security and cost [S464]</td></tr></table></div>
+<div class="box example"><span class="chip ex">Example</span><b>Error budget</b> <span class="chip pre">beyond slides</span> A pipeline SLO says "99% of daily runs succeed" over 30 days. Allowed failures = 1% of 30 = 0.3 runs, so even one failed run overspends the budget; reliability work is prioritised. With 100 runs, the budget would be 1 failure.</div>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>Flow contains tasks; deployment schedules a flow; worker polls a work pool and runs it.</li>
+<li>Retry only transient failures; make tasks idempotent; build once, promote the same artifact.</li>
+<li>Release: rolling, blue-green, canary, shadow, feature flags.</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>A deployment is not a flow run; one deployment makes many scheduled runs.</li>
+<li>Do not hard-code the API key in the workflow file; use encrypted secrets.</li>
+<li>Blue-green keeps the old version ready to switch back; canary sends only a small share of traffic to the new one.</li>
+</ul></div>
+
+<h3 id="l6-rev">Self-test (L6)</h3>
+<details><summary>Q1. Differentiate flow, task, deployment, work pool and worker in Prefect.</summary><div class="qa">Flow = whole workflow; task = unit of work; deployment = schedulable flow config; work pool = link to execution infrastructure; worker = polls the pool and starts runs.</div></details>
+<details><summary>Q2. How is a five-step data-science project mapped to Prefect?</summary><div class="qa">One main flow with a task per step (ingest, pre-process, EDA, analysis, visualize), one deployment, scheduled runs.</div></details>
+<details><summary>Q3. What does idempotent mean and why does it matter for retries?</summary><div class="qa">Repeating a task gives the same intended result, so a retry or replay does not duplicate data.</div></details>
+<details><summary>Q4. Which failures should be retried and which escalated?</summary><div class="qa">Retry transient ones (network, rate limit) with backoff; escalate data-quality failures and code defects.</div></details>
+<details><summary>Q5. Explain the terms workflow, job, runner, step, action in GitHub Actions.</summary><div class="qa">Workflow runs on an event; jobs run on a runner VM; a step is a command or an action; an action is a reusable unit.</div></details>
+<details><summary>Q6. Compare blue-green and canary release.</summary><div class="qa">Blue-green: new environment next to the old one, switch with instant rollback. Canary: limited traffic goes to the new version first.</div></details>
+</section>
+
+<!-- ============================== L7 ============================== -->
+<section class="lec s7" id="l7">
+<h2><span class="badge">Lecture 7</span>Machine Learning, Generations, MLOps, MLflow, SageMaker</h2>
+<div class="banner">ML adds data and model as changing variables on top of code, so you need an ML workflow and MLOps to build, deploy, monitor and retrain models. [S176-S221]</div>
+
+<div class="card" id="l7-ml">
+<h3>ML, model, workflow, bias and variance</h3>
+<ul>
+<li><b>ML</b>: branch of AI that uses data and algorithms so machines imitate human learning and gradually improve accuracy. [S179]</li>
+<li><b>Complexity</b>: ML has <b>3 changing variables (data, model, code)</b>; pure software has only code. [S180]</li>
+<li><b>Model</b>: the trained algorithm that makes predictions; the core of the ML system. [S181]</li>
+</ul>
+<svg class="dg" viewBox="0 0 800 100" role="img"><title>Model workflow, five steps, with retraining loop</title>
+<rect class="c1" x="10" y="25" width="135" height="50" rx="8"/><text class="tb" x="77" y="55" text-anchor="middle">1 Develop</text>
+<rect class="c1" x="170" y="25" width="135" height="50" rx="8"/><text class="tb" x="237" y="55" text-anchor="middle">2 Version</text>
+<rect class="c2" x="330" y="25" width="135" height="50" rx="8"/><text class="tb" x="397" y="55" text-anchor="middle">3 Deploy</text>
+<rect class="c3" x="490" y="25" width="135" height="50" rx="8"/><text class="tb" x="557" y="55" text-anchor="middle">4 Monitor</text>
+<rect class="c5" x="650" y="25" width="135" height="50" rx="8"/><text class="tb" x="717" y="55" text-anchor="middle">5 Retrain</text>
+<path class="ar" d="M145 50H168"/><path class="ar" d="M305 50H328"/><path class="ar" d="M465 50H488"/><path class="ar" d="M625 50H648"/>
+<path class="ar dash" d="M717 75V95H77V77"/>
+</svg>
+<p>[S182] Develop = pick algorithm, tune hyper-parameters, evaluate. Version = track models over time. Deploy = production for live predictions. Monitor = watch for <b>data drift</b>, degradation, bias. Retrain = update with new data.</p>
+<div class="grid">
+<div><h3>High bias (underfit) [S183]</h3><p>Model too simple, ignores training data; high error on <b>both</b> training and test data. Slide example: recognise animals using only "pointed ears", a cat is called a fox. Also: Covid data mostly "Recovered", fails on "Expired" (imbalanced classes).</p></div>
+<div><h3>High variance (overfit) [S184]</h3><p>Over-sensitive to fluctuations; learns the noise, so does great on training and badly on new data. Slide example: 5 outcomes with only 10 rows each. Aim for <b>low bias and low variance</b>.</p></div>
+</div>
+</div>
+
+<div class="card" id="l7-gen">
+<h3>Three generations of ML [S186-S192]</h3>
+<div class="tw"><table><tr><th>Gen</th><th>What</th><th>Algorithms / examples</th><th>Suits</th></tr>
+<tr><td><b>1 Basic ML</b></td><td>Hand-engineered features and mathematical models</td><td>Naive Bayes, Decision Tree, Random Forest, SVM, KNN, Logistic Regression</td><td>Structured data, smaller datasets</td></tr>
+<tr><td><b>2 Deep learning</b></td><td>Many-layer neural networks learn features automatically</td><td>CNN (images, video), RNN (NLP, speech, time series), LSTM (NLP)</td><td>Large and unstructured data</td></tr>
+<tr><td><b>3 Transfer learning / Transformers</b></td><td>Pre-trained on large data, then fine-tuned for a task; less data and time</td><td>BERT, GPT, T5, RoBERTa</td><td>NLP: sentiment, translation, summarisation</td></tr></table></div>
+<div class="tw"><table><tr><th>Transformer</th><th>Slide facts</th></tr>
+<tr><td>BERT (Google)</td><td>Base: 12 encoders, 768 hidden; Large: 24 encoders, 1024 hidden; pre-trained on BookCorpus (800M words) + English Wikipedia (2,500M words); translation, QA</td></tr>
+<tr><td>GPT (OpenAI)</td><td>GPT-2 1.5B parameters; GPT-3 570 GB text; GPT-Neo open-source GPT-3; GPT-4 stated as 1.76 trillion parameters on slide; text generation, summarisation</td></tr>
+<tr><td>T5</td><td>Text-to-Text Transfer Transformer: QA, translation</td></tr>
+<tr><td>RoBERTa (Facebook)</td><td>Robustly optimised BERT; 360 GB text; multi-class text classification</td></tr></table></div>
+<p>All run on TensorFlow (Google) or PyTorch (Facebook). Transfer learning = a model built for task 1 is reused for another task. Kaggle for datasets and models. [S190-S193]</p>
+<p>BERT arithmetic: Large has 24 / 12 = 2x the encoder layers of Base and 1024 / 768 = 1.33x the hidden size.</p>
+</div>
+
+<div class="card" id="l7-semma">
+<h3>SEMMA and evaluation metrics</h3>
+<div class="tw"><table><tr><th>Step [S197-S200]</th><th>Do</th><th>Covid discharge case (1,233 patients)</th></tr>
+<tr><td><b>S</b>ample</td><td>Take a manageable but representative portion; split train / test; identify dependent and independent variables</td><td>1,233 patients, 2nd wave Apr-Jun 2021</td></tr>
+<tr><td><b>E</b>xplore</td><td>Univariate and multivariate analysis to find trends and anomalies</td><td>nulls, mean; Pearson, chi-square</td></tr>
+<tr><td><b>M</b>odify</td><td>Create, select, transform variables</td><td>PCA</td></tr>
+<tr><td><b>M</b>odel</td><td>Apply ML techniques (basic, deep, transfer)</td><td>SVM, Naive Bayes, Logistic, Tree, KNN, ANN, Random Forest</td></tr>
+<tr><td><b>A</b>ssess</td><td>Evaluate usefulness and reliability; deploy the best</td><td>best = highest accuracy. X = age, gender, co-morbid, dates, days of stay, severity; Y = Recovered / Expired</td></tr></table></div>
+<p>SEMMA focuses on <b>model development</b> (analyst / data-scientist view); the 9-stage life cycle of L4 is broader.</p>
+<p><b>Metrics</b> [S195]: Regression: MAE, RMSE, R-squared / adjusted R-squared. Classification: confusion matrix, accuracy, precision, recall, F1.</p>
+<div class="box example"><span class="chip ex">Example</span><b>Classification metrics</b> <span class="chip pre">beyond slides</span> (formulas not on this deck; numbers invented). Confusion matrix: TP 40, FP 10, FN 20, TN 30 (total 100).
+<ul><li>Accuracy = (TP+TN)/total = 70/100 = <b>70%</b></li>
+<li>Precision = TP/(TP+FP) = 40/50 = <b>0.80</b></li>
+<li>Recall = TP/(TP+FN) = 40/60 = <b>0.667</b></li>
+<li>F1 = 2PR/(P+R) = 2(0.80)(0.667)/(1.467) = <b>0.727</b></li></ul></div>
+</div>
+
+<div class="card" id="l7-mlops">
+<h3>MLOps, MLflow, SageMaker</h3>
+<ul>
+<li><b>MLOps</b> = Machine Learning Operations: practices to standardise and streamline developing and deploying ML models; covers data collection, development, training, deployment and model management. [S202]</li>
+</ul>
+<div class="tw"><table><tr><th>MLflow component [S206-S215]</th><th>Purpose</th></tr>
+<tr><td>Experiment tracking</td><td>Log parameters, metrics, artifacts, code version per run; compare runs</td></tr>
+<tr><td>Visualization</td><td>Interactive plots to compare runs and spot best models</td></tr>
+<tr><td>Generative AI</td><td>Track / evaluate generative models (depends on version / plugins)</td></tr>
+<tr><td>Observability</td><td>Monitor performance, drift and data change in production</td></tr>
+<tr><td>Evaluation</td><td>Automated, consistent model assessment against criteria</td></tr>
+<tr><td>Models</td><td>Repository of versions and deployment status</td></tr>
+<tr><td>Model registry</td><td>Versioning, stage transitions (staging to production), approvals</td></tr>
+<tr><td>Serving</td><td>Deploy as REST API or into apps / microservices</td></tr></table></div>
+<ul>
+<li>MLflow: open source, by Databricks; tracks experiments for reproducibility and collaboration. [S206]</li>
+<li><b>Logged artifacts</b> [S217]: <code>MLmodel</code> (metadata, entry points), <code>conda.yaml</code> and <code>python_env.yaml</code> and <code>requirements.txt</code> (environment), <code>model.pkl</code> (pickled model). pip = Python-only packages; conda = multi-language.</li>
+<li>System metrics logged: CPU %, memory (MB and %), GPU use, network, disk. [S218]</li>
+<li><b>SageMaker</b> (AWS) [S219-S221]: <b>Canvas</b> = low-code / no-code drag-drop; <b>Studio</b> = full IDE (Jupyter, experiments, tuning, deploy, monitor). Demo: Data Wrangler, Pima Indian Diabetes dataset, AutoML, steps Select dataset, Build, Analyze, Predict, Deploy (to an endpoint); Model Registry catalogs versions.</li>
+</ul>
+<div class="box example"><span class="chip ex">Example</span><b>MLflow metrics slide [S216]</b> Accuracy 0.785 = 78.5% correct; CPU 11.3%; memory 85.8% (high); training time 0.09 s. Memory is the resource to watch: 100 - 85.8 = 14.2% headroom.</div>
+</div>
+
+<div class="box remember"><h3>Remember</h3><ul>
+<li>ML changes data, model and code. Workflow: develop, version, deploy, monitor, retrain.</li>
+<li>Gen 1 basic ML, Gen 2 deep learning (CNN, RNN, LSTM), Gen 3 transfer learning / transformers (BERT, GPT).</li>
+<li>SEMMA = Sample, Explore, Modify, Model, Assess. MLflow = tracking, registry, serving.</li>
+</ul></div>
+<div class="box traps"><h3>Traps</h3><ul>
+<li>High bias = underfit (bad on train too); high variance = overfit (good on train, bad on test).</li>
+<li>SEMMA is about modelling only; it does not include business-case or deployment-monitoring stages.</li>
+<li>SageMaker Canvas (no-code) vs Studio (IDE): do not swap.</li>
+<li>MLflow tracks and manages models; it is not the model itself.</li>
+</ul></div>
+
+<h3 id="l7-rev">Self-test (L7)</h3>
+<details><summary>Q1. Why is ML development more complex than normal software?</summary><div class="qa">Three things change (data, model, code); software has only code.</div></details>
+<details><summary>Q2. Explain bias vs variance with the slide's examples.</summary><div class="qa">Bias: too simple (pointed-ears-only fox); poor on train and test. Variance: memorises noise (5 outcomes x 10 rows); good on train, poor on new data.</div></details>
+<details><summary>Q3. Describe the three generations of ML with one algorithm each.</summary><div class="qa">Gen 1 basic ML (SVM / Random Forest), Gen 2 deep learning (CNN / RNN / LSTM), Gen 3 transfer learning / transformers (BERT, GPT).</div></details>
+<details><summary>Q4. Expand SEMMA and say what is done in "Modify".</summary><div class="qa">Sample, Explore, Modify, Model, Assess; Modify = create, select and transform variables (PCA in the covid case).</div></details>
+<details><summary>Q5. List five MLflow components and the artifacts it saves for a model.</summary><div class="qa">Tracking, registry, serving, evaluation, observability; MLmodel, conda.yaml, python_env.yaml, requirements.txt, model.pkl.</div></details>
+<details><summary>Q6. Define MLOps and list the model workflow stages.</summary><div class="qa">Practices to standardise and streamline ML development, deployment and management; develop, version, deploy, monitor, retrain.</div></details>
+</section>
+
+<!-- ============================== CHEAT ============================== -->
+<section class="lec sc" id="cheat">
+<h2><span class="badge">Wrap-up</span>Cheat-sheet</h2>
+<div class="tw"><table>
+<tr><th>Concept</th><th>One-line definition</th><th>When / why</th></tr>
+<tr><td>API</td><td>Contract between service and client</td><td>Sync (REST, gRPC, GraphQL) vs async (Kafka, RabbitMQ, SQS) (L1)</td></tr>
+<tr><td>HTTP verbs</td><td>GET read, POST create, PUT update, DELETE delete</td><td>CRUD on REST resources (L1)</td></tr>
+<tr><td>Status codes</td><td>200, 201, 400, 401, 403, 404, 500</td><td>2xx ok, 4xx client, 5xx server (L1)</td></tr>
+<tr><td>OpenAPI</td><td>Standard to describe HTTP APIs (ex-Swagger)</td><td>Docs, client codegen, tests (L1)</td></tr>
+<tr><td>REST / GraphQL / gRPC</td><td>Resources + HTTP / one query, many sources / protobuf over HTTP/2</td><td>Public web / avoid multi-calls / internal services (L1)</td></tr>
+<tr><td>Semantic versioning</td><td>X.Y.Z = major.minor.patch</td><td>Breaking / feature / fix (L1)</td></tr>
+<tr><td>Cloud-enabled / based / native</td><td>Legacy using cloud / lifted to cloud / built for cloud</td><td>Native = microservices + containers + CI/CD (L2)</td></tr>
+<tr><td>CNCF</td><td>Vendor-neutral cloud-native foundation</td><td>Kubernetes, Prometheus, Helm, ArgoCD (L2)</td></tr>
+<tr><td>Monolith vs microservices</td><td>One deployable unit vs small autonomous services</td><td>Independent scale and release (L3)</td></tr>
+<tr><td>Serverless / FaaS</td><td>Run functions on demand, no server management</td><td>Lambda + DynamoDB + API Gateway; cold start, lock-in (L3)</td></tr>
+<tr><td>CI / Delivery / Deployment</td><td>Merge and test / staging then approval / auto to prod</td><td>Approval is the only difference between the CDs (L3)</td></tr>
+<tr><td>GitOps</td><td>Git as single source of truth for config</td><td>ArgoCD, Flux (L3)</td></tr>
+<tr><td>Docker / Kubernetes</td><td>Container package / container orchestrator</td><td>Run microservices at scale (L3)</td></tr>
+<tr><td>5 Vs</td><td>Volume, velocity, variety, veracity, value</td><td>Describe big data (L4)</td></tr>
+<tr><td>Analytics life cycle</td><td>9 stages: business case to use of results</td><td>Roles per stage (L4)</td></tr>
+<tr><td>DataOps</td><td>Agile + Lean + Analytics + DevOps for data flow</td><td>Quality gates, observability, versioning (L5)</td></tr>
+<tr><td>Prefect</td><td>Flow, task, deployment, work pool, worker, state</td><td>Schedule and monitor pipelines; REST API (L6)</td></tr>
+<tr><td>GitHub Actions</td><td>Workflow, job, runner, step, action</td><td>CI for the Prefect project (L6)</td></tr>
+<tr><td>Release strategies</td><td>Rolling, blue-green, canary, shadow, feature flags</td><td>Choose by reversibility and impact (L6)</td></tr>
+<tr><td>ML workflow</td><td>Develop, version, deploy, monitor, retrain</td><td>Data, model, code all change (L7)</td></tr>
+<tr><td>Bias vs variance</td><td>Underfit vs overfit</td><td>Want both low (L7)</td></tr>
+<tr><td>3 ML generations</td><td>Basic ML, deep learning, transfer learning / transformers</td><td>BERT, GPT are Gen 3 (L7)</td></tr>
+<tr><td>SEMMA</td><td>Sample, Explore, Modify, Model, Assess</td><td>Model-development methodology (L7)</td></tr>
+<tr><td>MLOps / MLflow / SageMaker</td><td>ML ops practices / tracking and registry / AWS Canvas (no-code) and Studio (IDE)</td><td>Track, register, serve models (L7)</td></tr>
+</table></div>
+</section>
+</main>
+
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('theme');
+  var saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved)r.setAttribute('data-theme',saved);
+  b.addEventListener('click',function(){
+    var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+    var n=dark?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}
+  });
+  var links=[].slice.call(document.querySelectorAll('nav#side a.l'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var ids=links.map(function(a){return a.getAttribute('href').slice(1)}).filter(function(i){return document.getElementById(i)});
+  function spy(){
+    var cur=ids[0],y=window.scrollY+120;
+    ids.forEach(function(i){if(document.getElementById(i).offsetTop<=y)cur=i});
+    links.forEach(function(a){a.classList.remove('on')});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body></html>

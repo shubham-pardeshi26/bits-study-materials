@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache Spark from Zero: Java, Scala, Architecture, Configs, Hadoop/YARN and EKS</title>
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--card2:#eef1f8;--tx:#1d2433;--mut:#5b6478;--line:#d9deea;--code:#f0f2f8;
+  --ac:#e25a1c;--blue:#2563eb;--green:#059669;--amber:#b45309;--red:#dc2626;--purple:#7c3aed;
+  --blue-s:rgba(37,99,235,.10);--green-s:rgba(5,150,105,.11);--amber-s:rgba(217,119,6,.13);--red-s:rgba(220,38,38,.09);--purple-s:rgba(124,58,237,.10);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1420;--card:#171d2d;--card2:#212840;--tx:#e8ecf5;--mut:#a3abc4;--line:#2d3654;--code:#0b0f1a;
+  --ac:#ff8a4c;--blue:#7cb0ff;--green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#b794ff;
+  --blue-s:rgba(124,176,255,.15);--green-s:rgba(52,211,153,.14);--amber-s:rgba(251,191,36,.14);--red-s:rgba(248,113,113,.14);--purple-s:rgba(183,148,255,.14)}}
+:root[data-theme=dark]{
+  --bg:#0f1420;--card:#171d2d;--card2:#212840;--tx:#e8ecf5;--mut:#a3abc4;--line:#2d3654;--code:#0b0f1a;
+  --ac:#ff8a4c;--blue:#7cb0ff;--green:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#b794ff;
+  --blue-s:rgba(124,176,255,.15);--green-s:rgba(52,211,153,.14);--amber-s:rgba(251,191,36,.14);--red-s:rgba(248,113,113,.14);--purple-s:rgba(183,148,255,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:14px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex}
+a{color:var(--blue)}
+nav{position:sticky;top:0;align-self:flex-start;height:100vh;width:270px;flex:0 0 270px;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 12px}
+nav .home{display:block;font-weight:700;text-decoration:none;color:var(--tx);padding:6px 8px;border-radius:8px;background:var(--card2);margin-bottom:8px}
+nav .g{margin:12px 0 2px 8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}
+nav a.l{display:block;text-decoration:none;color:var(--mut);padding:3px 8px;font-size:13.5px;border-left:3px solid transparent;border-radius:0 6px 6px 0}
+nav a.l:hover{background:var(--card2)}
+nav a.l.on{color:var(--tx);font-weight:600;border-left-color:var(--ac);background:var(--card2)}
+#theme{margin-top:14px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font:inherit}
+main{flex:1;min-width:0;max-width:1060px;margin:0 auto;padding:26px 30px 100px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1.55rem;margin:0 0 6px;color:var(--ac)}
+h3{font-size:1.1rem;margin:18px 0 6px}
+h4{font-size:1rem;margin:14px 0 4px;color:var(--mut)}
+section{margin-top:46px;padding-top:8px;border-top:4px solid var(--ac)}
+.sub{color:var(--mut);margin:0 0 14px}
+.num{display:inline-block;background:var(--ac);color:var(--bg);border-radius:999px;padding:0 12px;font-size:.85rem;font-weight:700;margin-right:8px;vertical-align:middle}
+p{margin:7px 0}ul,ol{padding-left:22px;margin:6px 0}li{margin:3px 0}
+code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0;position:relative}
+pre code{background:none;border:0;padding:0;font-size:12.8px;line-height:1.5}
+pre[data-l]::before{content:attr(data-l);position:absolute;top:0;right:0;font:700 10.5px system-ui;letter-spacing:.06em;text-transform:uppercase;background:var(--card2);color:var(--mut);padding:2px 8px;border-radius:0 10px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}.grid>.card{margin:0}
+.box{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid}
+.box>b:first-child{display:block;margin-bottom:2px}
+.ana{background:var(--purple-s);border-color:var(--purple)}
+.tip{background:var(--green-s);border-color:var(--green)}
+.warn{background:var(--amber-s);border-color:var(--amber)}
+.bad{background:var(--red-s);border-color:var(--red)}
+.note{background:var(--blue-s);border-color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--card2);position:sticky;top:0;white-space:nowrap}
+td:first-child{white-space:nowrap}
+table.cfg td:nth-child(2){white-space:nowrap;color:var(--mut)}
+.pill{display:inline-block;border-radius:999px;padding:0 10px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--card2);margin:1px 2px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:12px 0}
+.flow>div{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.flow>div b{display:block}
+.flow>i{align-self:center;color:var(--mut);font-style:normal;font-size:20px}
+.bar{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:10px 0;font-size:12.5px;font-weight:600;text-align:center}
+.bar>div{display:flex;align-items:center;justify-content:center;padding:2px 6px;border-right:1px solid var(--bg)}
+svg{max-width:100%;height:auto}
+svg text{fill:var(--tx);font:13px system-ui,sans-serif}
+svg .b{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .d{fill:var(--orange,var(--amber-s));stroke:var(--ac);stroke-width:2}
+svg .e{fill:var(--green-s);stroke:var(--green);stroke-width:2}
+svg .m{fill:var(--blue-s);stroke:var(--blue);stroke-width:2}
+svg .p{fill:var(--purple-s);stroke:var(--purple);stroke-width:2}
+svg .ln{stroke:var(--mut);stroke-width:1.6;fill:none;marker-end:url(#ar)}
+svg .sm{font-size:11px;fill:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+#q{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;margin:8px 0}
+.toc{columns:2 280px;margin:8px 0}
+@media(max-width:860px){nav{display:none}main{padding:18px 14px 80px}}
+</style>
+</head>
+<body>
+<nav id="side">
+<a class="home" href="index.html">&larr; Sem 3 revision home</a>
+<div class="g">Foundations</div>
+<a class="l" href="#start">0 &middot; Read me first</a>
+<a class="l" href="#what">1 &middot; What is Spark?</a>
+<a class="l" href="#concepts">2 &middot; Core concepts</a>
+<div class="g">Architecture</div>
+<a class="l" href="#arch">3 &middot; Cluster architecture</a>
+<a class="l" href="#exec">4 &middot; How a query runs</a>
+<a class="l" href="#mem">5 &middot; Memory &amp; shuffle</a>
+<div class="g">Coding</div>
+<a class="l" href="#setup">6 &middot; Project setup &amp; build</a>
+<a class="l" href="#scala">7 &middot; Scala examples</a>
+<a class="l" href="#java">8 &middot; Java examples</a>
+<a class="l" href="#vs">9 &middot; Java vs Scala vs Python</a>
+<div class="g">Running &amp; configuring</div>
+<a class="l" href="#submit">10 &middot; spark-submit &amp; modes</a>
+<a class="l" href="#config">11 &middot; Configuration reference</a>
+<div class="g">Platforms</div>
+<a class="l" href="#yarn">12 &middot; Spark on Hadoop (YARN/HDFS)</a>
+<a class="l" href="#eks">13 &middot; Spark on EKS (Kubernetes)</a>
+<a class="l" href="#cmp">14 &middot; YARN vs EKS compared</a>
+<div class="g">Mastery</div>
+<a class="l" href="#tune">15 &middot; Tuning &amp; troubleshooting</a>
+<a class="l" href="#end">16 &middot; Glossary, quiz, roadmap</a>
+<button id="theme" type="button">Toggle dark / light</button>
+</nav>
+
+<main>
+<h1>Apache Spark from Zero</h1>
+<p class="sub">An independent-study guide for a complete beginner: what Spark is, how it works inside, how to write it in <b>Scala</b> and <b>Java</b>, every important configuration, and how it behaves on <b>Hadoop (YARN + HDFS)</b> versus <b>Amazon EKS (Kubernetes)</b>.</p>
+
+<!-- ============================================================ 0 -->
+<section id="start">
+<h2><span class="num">0</span>Read me first</h2>
+<div class="card">
+<h3 style="margin-top:0">How to use this page</h3>
+<ol>
+<li>Read sections 1-5 once, slowly. They give you the <i>mental model</i>. Everything else hangs on it.</li>
+<li>Type the code in sections 6-8 yourself on your laptop (local mode needs no cluster).</li>
+<li>Use sections 10-11 as a <i>reference</i>; do not try to memorise config keys. Learn the ~15 that matter (marked <span class="pill">core</span>).</li>
+<li>Sections 12-14 explain the one thing that confuses beginners most: <b>the same Spark program runs on very different infrastructure</b>, and the infrastructure changes memory, storage, shuffle, security and logging behaviour.</li>
+</ol>
+</div>
+<div class="box note"><b>Version note</b>
+Spark moves fast. This page targets <b>Spark 3.5.x</b> (the most widely deployed line) and flags what changed in <b>Spark 4.0</b> (Scala 2.13 only, Java 17 minimum, Mesos support removed, ANSI SQL mode on by default). Always run <code>spark-submit --version</code> and read the matching docs at <code>spark.apache.org/docs/&lt;version&gt;/</code>. Defaults quoted below are for 3.5; verify against your version.</div>
+<div class="box warn"><b>"All configurations"?</b>
+Spark has several hundred settings. Section 11 lists the ones you will realistically touch (about 150), grouped and searchable, with defaults. The authoritative full list is the official <i>Configuration</i> page, plus the <i>Running on YARN</i> and <i>Running on Kubernetes</i> pages.</div>
+<h3>Prerequisites (small)</h3>
+<ul>
+<li>Basic Java <i>or</i> Scala (lambdas/closures, classes, collections). SQL helps a lot.</li>
+<li>Know what a file system and a process are. You do <b>not</b> need Hadoop knowledge; section 12 teaches what you need.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 1 -->
+<section id="what">
+<h2><span class="num">1</span>What is Spark, and why does it exist?</h2>
+<div class="box ana"><b>Analogy: counting votes in a country</b>
+One person counting 100 million ballots takes months. Split the ballots into piles, give each pile to a different counter, then add up the subtotals: done in hours. Spark is the framework that does the splitting, hands out the piles, retries when a counter faints, and adds up the subtotals, while you write code as if there were one big pile.</div>
+<p><b>Apache Spark</b> is an open-source engine for processing large datasets in parallel across many machines (a <i>cluster</i>), mostly <b>in memory</b>. It is written in Scala and runs on the JVM, which is why Java and Scala are first-class citizens.</p>
+<h3>The problem it solved</h3>
+<p>Hadoop <b>MapReduce</b> (2004-2012) wrote intermediate results to disk after every step. Multi-step jobs (machine learning, iterative algorithms, interactive queries) were painfully slow. Spark keeps intermediate data in memory when it can, and it plans the whole chain of steps as one optimised graph.</p>
+<table>
+<tr><th></th><th>Hadoop MapReduce</th><th>Apache Spark</th></tr>
+<tr><td>Intermediate data</td><td>Always to HDFS/disk</td><td>Memory first; spills to local disk if needed</td></tr>
+<tr><td>Programming model</td><td>Map + Reduce only, verbose Java</td><td>Rich API: map, filter, join, groupBy, window, SQL, ML, streaming</td></tr>
+<tr><td>Iterative / interactive work</td><td>Very slow</td><td>Fast (cache data between iterations)</td></tr>
+<tr><td>Optimiser</td><td>None</td><td>Catalyst query optimiser + Tungsten code generation</td></tr>
+<tr><td>Languages</td><td>Java mainly</td><td>Scala, Java, Python, R, SQL</td></tr>
+</table>
+<h3>The Spark "stack"</h3>
+<div class="grid">
+<div class="card"><b>Spark Core</b><br>RDDs, scheduling, memory management, fault tolerance. The foundation.</div>
+<div class="card"><b>Spark SQL / DataFrames / Datasets</b><br>Structured data with a schema and an optimiser. <i>This is what you will use 95% of the time.</i></div>
+<div class="card"><b>Structured Streaming</b><br>Continuous processing of unbounded data (Kafka, files) using the same DataFrame API.</div>
+<div class="card"><b>MLlib</b><br>Distributed machine learning (pipelines, regression, clustering, etc.).</div>
+<div class="card"><b>GraphX</b><br>Graph processing (rarely used in new projects).</div>
+</div>
+<div class="box tip"><b>Important clarifications for beginners</b>
+<ul>
+<li>Spark is <b>not</b> a database and <b>not</b> storage. It is a <i>compute</i> engine. Data lives in HDFS, S3, a database, Kafka, etc.</li>
+<li>Spark is <b>not</b> part of Hadoop. It can run without Hadoop at all (local mode, standalone, Kubernetes). It does reuse Hadoop's <i>client libraries</i> to read HDFS/S3, which is why you see "hadoop" in so many Spark settings.</li>
+<li>Spark is for <b>big data</b>. If your data fits comfortably in one machine's memory, plain Java streams, pandas or DuckDB are faster and simpler.</li>
+</ul></div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="concepts">
+<h2><span class="num">2</span>Core concepts you must know</h2>
+
+<h3>2.1 Partitions: the unit of parallelism</h3>
+<p>Spark cuts every dataset into <b>partitions</b> (chunks of rows). One partition is processed by exactly one <b>task</b> at a time. 200 partitions means up to 200 tasks, which can run in parallel if you have 200 CPU cores free. <b>Partitions are the single most important number in Spark performance.</b></p>
+
+<h3>2.2 Three APIs for the same data</h3>
+<table>
+<tr><th>API</th><th>What it is</th><th>Schema?</th><th>Optimised by Catalyst?</th><th>Use when</th></tr>
+<tr><td><b>RDD</b><br>(Resilient Distributed Dataset)</td><td>Distributed collection of arbitrary JVM objects; low-level functional API</td><td>No</td><td>No</td><td>Unstructured data, custom low-level control, learning how Spark works</td></tr>
+<tr><td><b>DataFrame</b></td><td>Distributed table of <code>Row</code>s with named, typed columns (like a SQL table)</td><td>Yes (checked at runtime)</td><td>Yes</td><td><b>Default choice</b>. Fast and concise.</td></tr>
+<tr><td><b>Dataset[T]</b><br>(Scala/Java only)</td><td>DataFrame with compile-time types: <code>Dataset[Sale]</code></td><td>Yes (checked at compile time)</td><td>Yes (lambdas are opaque to the optimiser, so slightly less)</td><td>You want type safety with case classes / beans</td></tr>
+</table>
+<p>In Scala, <code>DataFrame</code> is literally an alias for <code>Dataset[Row]</code>. In Java you write <code>Dataset&lt;Row&gt;</code>.</p>
+
+<h3>2.3 Transformations vs actions (lazy evaluation)</h3>
+<div class="grid">
+<div class="card"><b>Transformations</b>: describe a new dataset from an old one. <i>Nothing runs.</i><br><code>select, filter, map, flatMap, groupBy, join, withColumn, orderBy, union, distinct, repartition</code></div>
+<div class="card"><b>Actions</b>: demand a result. <i>This triggers execution.</i><br><code>show, count, collect, take, first, write/save, foreach, reduce</code></div>
+</div>
+<div class="box ana"><b>Analogy: a recipe vs. cooking</b>
+Writing "chop onions, then fry, then add tomatoes" (transformations) cooks nothing. Spark only starts when someone says "serve the dish" (an action). Because it sees the <i>whole recipe</i> first, it can reorder and merge steps (for example, push a filter before a join so less data moves).</div>
+<pre data-l="scala"><code>val df2 = df.filter($"amount" &gt; 100)   // transformation: instant, nothing happens
+val df3 = df2.groupBy("region").count()  // transformation: still nothing
+df3.show()                               // ACTION: now the whole plan executes</code></pre>
+
+<h3>2.4 Narrow vs wide transformations</h3>
+<table>
+<tr><th></th><th>Narrow</th><th>Wide (needs a <b>shuffle</b>)</th></tr>
+<tr><td>Rule</td><td>Each output partition depends on <b>one</b> input partition</td><td>Each output partition depends on <b>many</b> input partitions</td></tr>
+<tr><td>Examples</td><td><code>map, filter, select, withColumn, union</code></td><td><code>groupBy, join (non-broadcast), distinct, orderBy, repartition, reduceByKey</code></td></tr>
+<tr><td>Cost</td><td>Cheap: runs inside the same task, in memory, pipelined</td><td><b>Expensive</b>: data is written to disk, sent across the network, regrouped</td></tr>
+</table>
+<div class="box warn"><b>Shuffle = the villain of most slow Spark jobs.</b> When you tune Spark you are mostly trying to (a) avoid shuffles, (b) shrink the data before a shuffle, or (c) make the shuffle partitions evenly sized.</div>
+
+<h3>2.5 Fault tolerance via lineage</h3>
+<p>Spark remembers <i>how</i> each partition was computed (its <b>lineage</b>). If an executor dies, Spark recomputes only the lost partitions from their parents. No need to replicate everything. (Shuffle files lost with a dead node force recomputation of the upstream stage; that matters on Kubernetes/spot, see section 13.)</p>
+
+<h3>2.6 Caching</h3>
+<p><code>df.cache()</code> (= <code>persist(MEMORY_AND_DISK)</code> for Datasets) stores a computed result so the next action reuses it instead of recomputing. Use it only for data read <b>more than once</b>. Remember to <code>unpersist()</code>.</p>
+<table>
+<tr><th>Storage level</th><th>Meaning</th></tr>
+<tr><td><code>MEMORY_ONLY</code></td><td>Deserialised objects in heap; partitions that do not fit are recomputed (RDD default)</td></tr>
+<tr><td><code>MEMORY_AND_DISK</code></td><td>Spill to local disk what does not fit (Dataset default)</td></tr>
+<tr><td><code>MEMORY_ONLY_SER</code> / <code>MEMORY_AND_DISK_SER</code></td><td>Serialised bytes: smaller, more CPU. (Java/Scala only.)</td></tr>
+<tr><td><code>DISK_ONLY</code></td><td>Only on local disk</td></tr>
+<tr><td><code>*_2</code> (e.g. <code>MEMORY_AND_DISK_2</code>)</td><td>Replicate on two nodes</td></tr>
+<tr><td><code>OFF_HEAP</code></td><td>Outside the JVM heap (needs <code>spark.memory.offHeap.enabled</code>)</td></tr>
+</table>
+
+<h3>2.7 Broadcast variables and accumulators</h3>
+<ul>
+<li><b>Broadcast</b>: ship one read-only copy of a small dataset to every executor (e.g. a lookup table). Spark does this automatically for small join sides (<code>spark.sql.autoBroadcastJoinThreshold</code>, default 10 MB) or when you write <code>broadcast(df)</code>.</li>
+<li><b>Accumulator</b>: a counter executors can only add to and the driver reads (e.g. count of bad records). Reliable only when updated inside actions.</li>
+</ul>
+
+<h3>2.8 Lazy-plan vocabulary map</h3>
+<div class="flow">
+<div><b>Application</b>one <code>SparkSession</code>, one driver program</div><i>&rarr;</i>
+<div><b>Job</b>created by each <i>action</i></div><i>&rarr;</i>
+<div><b>Stage</b>chunk of work between shuffles</div><i>&rarr;</i>
+<div><b>Task</b>one stage on one partition; runs on one executor core</div>
+</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="arch">
+<h2><span class="num">3</span>Cluster architecture</h2>
+<div class="box ana"><b>Analogy: a restaurant kitchen</b>
+<b>Driver</b> = head chef who reads the order and decides who does what. <b>Executors</b> = line cooks who actually chop and fry. <b>Cluster manager</b> = the restaurant manager who decides how many cooks and stoves you get (YARN, Kubernetes, Standalone). <b>Partition</b> = one tray of ingredients; <b>task</b> = one cook working on one tray.</div>
+
+<svg viewBox="0 0 900 360" role="img" aria-label="Spark architecture diagram">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="fill:var(--mut)"/></marker></defs>
+<rect class="b" x="10" y="20" width="300" height="320" rx="14"/><text x="25" y="42" font-weight="700">Driver (a JVM process)</text>
+<rect class="d" x="30" y="60" width="260" height="42" rx="8"/><text x="45" y="86">Your main() + SparkSession</text>
+<rect class="d" x="30" y="112" width="260" height="42" rx="8"/><text x="45" y="138">DAGScheduler (jobs &rarr; stages)</text>
+<rect class="d" x="30" y="164" width="260" height="42" rx="8"/><text x="45" y="190">TaskScheduler (stages &rarr; tasks)</text>
+<rect class="d" x="30" y="216" width="260" height="42" rx="8"/><text x="45" y="242">Catalyst optimiser (SQL plans)</text>
+<rect class="d" x="30" y="268" width="260" height="56" rx="8"/><text x="45" y="292">Spark UI :4040, BlockManager</text><text class="sm" x="45" y="312">collect() results land here</text>
+
+<rect class="m" x="370" y="20" width="200" height="110" rx="14"/><text x="385" y="45" font-weight="700">Cluster Manager</text>
+<text class="sm" x="385" y="66">YARN ResourceManager</text><text class="sm" x="385" y="84">Kubernetes API server</text><text class="sm" x="385" y="102">Standalone Master</text><text class="sm" x="385" y="120">(local mode: none)</text>
+
+<rect class="b" x="370" y="160" width="520" height="180" rx="14"/><text x="385" y="182" font-weight="700">Worker nodes</text>
+<rect class="e" x="390" y="196" width="230" height="130" rx="10"/><text x="402" y="217" font-weight="700">Executor 1 (JVM)</text>
+<rect class="b" x="404" y="228" width="95" height="28" rx="6"/><text x="418" y="247">Task</text><rect class="b" x="508" y="228" width="95" height="28" rx="6"/><text x="522" y="247">Task</text>
+<text class="sm" x="404" y="282">cache + shuffle files + heap</text><text class="sm" x="404" y="300">cores = parallel tasks</text>
+<rect class="e" x="650" y="196" width="230" height="130" rx="10"/><text x="662" y="217" font-weight="700">Executor 2 (JVM)</text>
+<rect class="b" x="664" y="228" width="95" height="28" rx="6"/><text x="678" y="247">Task</text><rect class="b" x="768" y="228" width="95" height="28" rx="6"/><text x="782" y="247">Task</text>
+<text class="sm" x="664" y="282">cache + shuffle files + heap</text><text class="sm" x="664" y="300">cores = parallel tasks</text>
+
+<path class="ln" d="M310,60 L370,60"/><text class="sm" x="314" y="52">1 ask for</text><text class="sm" x="312" y="76">executors</text>
+<path class="ln" d="M470,130 L470,160"/><text class="sm" x="478" y="150">2 launches</text>
+<path class="ln" d="M310,240 C340,240 360,262 390,262"/><text class="sm" x="318" y="290">3 tasks &#8594;</text>
+<path class="ln" d="M620,262 C630,262 640,262 650,262" style="stroke-dasharray:4 3"/><text class="sm" x="598" y="354">executors &#8596; executors: shuffle fetch</text>
+</svg>
+
+<h3>3.1 The three roles</h3>
+<table>
+<tr><th>Component</th><th>What it is</th><th>What it does</th><th>Key knobs</th></tr>
+<tr><td><b>Driver</b></td><td>One JVM that runs your <code>main()</code></td><td>Builds the plan, splits it into stages/tasks, schedules them, collects results, serves the UI. If it dies, the application dies.</td><td><code>spark.driver.memory</code>, <code>spark.driver.cores</code>, <code>spark.driver.maxResultSize</code></td></tr>
+<tr><td><b>Executors</b></td><td>JVMs on worker machines (or pods)</td><td>Run tasks, hold cached data, write/read shuffle files. Live for the whole application (unless dynamic allocation removes them).</td><td><code>spark.executor.memory</code>, <code>spark.executor.cores</code>, <code>spark.executor.instances</code></td></tr>
+<tr><td><b>Cluster manager</b></td><td>External resource negotiator</td><td>Grants the driver a set of containers/pods. Spark is deliberately agnostic about which one.</td><td><code>--master</code>, <code>--deploy-mode</code></td></tr>
+</table>
+
+<h3>3.2 Supported cluster managers</h3>
+<table>
+<tr><th>Master URL</th><th>Manager</th><th>Typical use</th></tr>
+<tr><td><code>local</code>, <code>local[4]</code>, <code>local[*]</code></td><td>None, everything in one JVM; <code>*</code> = one thread per core</td><td>Learning, unit tests</td></tr>
+<tr><td><code>spark://host:7077</code></td><td>Spark Standalone (Master + Workers)</td><td>Small dedicated Spark clusters</td></tr>
+<tr><td><code>yarn</code></td><td>Hadoop YARN</td><td>On-prem Hadoop, Cloudera, AWS EMR on EC2</td></tr>
+<tr><td><code>k8s://https://&lt;api-server&gt;:443</code></td><td>Kubernetes (EKS, GKE, AKS, on-prem)</td><td>Cloud-native, containerised data platforms</td></tr>
+<tr><td><code>mesos://...</code></td><td>Apache Mesos</td><td>Deprecated; <b>removed in Spark 4.0</b></td></tr>
+</table>
+
+<h3>3.3 Deploy mode: where does the driver run?</h3>
+<div class="grid">
+<div class="card"><b>client mode</b><br>Driver runs on the machine where you typed <code>spark-submit</code> (your laptop, an edge node). You see logs and <code>println</code> live. If you close the terminal or lose the network, the job dies. Good for <code>spark-shell</code>, notebooks, debugging.</div>
+<div class="card"><b>cluster mode</b><br>Driver runs <i>inside</i> the cluster (an YARN container or a Kubernetes pod). You can disconnect. Required for production scheduled jobs. Logs are fetched from the cluster.</div>
+</div>
+<div class="box warn"><b>Common beginner trap</b>
+In client mode the executors must be able to connect <i>back</i> to the driver (<code>spark.driver.host</code>, <code>spark.driver.port</code>). Running client mode from a laptop against a remote cluster, or from a pod without a headless Service on Kubernetes, fails with timeouts for exactly this reason.</div>
+
+<h3>3.4 What happens when you submit an application (generic)</h3>
+<ol>
+<li><code>spark-submit</code> starts the driver (locally in client mode, or asks the cluster manager to start it in cluster mode).</li>
+<li>The driver creates a <code>SparkSession</code>/<code>SparkContext</code> and registers with the cluster manager asking for executors (N executors &times; M cores &times; X memory).</li>
+<li>The cluster manager launches executor processes; they connect back to the driver.</li>
+<li>Your code runs on the driver until an action; then the driver turns the plan into stages and tasks and sends tasks to executors.</li>
+<li>Executors run tasks on their cores, exchange shuffle data with each other, and return results/status to the driver.</li>
+<li>When <code>main()</code> ends (or <code>spark.stop()</code>), executors are released.</li>
+</ol>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="exec">
+<h2><span class="num">4</span>How a query actually runs</h2>
+
+<h3>4.1 Job &rarr; Stage &rarr; Task with an example</h3>
+<pre data-l="scala"><code>sales.filter($"amount" &gt; 0)          // narrow
+     .groupBy("region").sum("amount")  // wide  -&gt; shuffle boundary
+     .orderBy($"sum(amount)".desc)     // wide  -&gt; another shuffle boundary
+     .show()                           // action -&gt; 1 job</code></pre>
+<div class="flow">
+<div><b>Stage 1 (map side)</b>read files + filter + partial aggregate. N tasks = number of input partitions.</div><i>&rarr; shuffle &rarr;</i>
+<div><b>Stage 2</b>final aggregate per region. M tasks = <code>spark.sql.shuffle.partitions</code> (AQE may coalesce).</div><i>&rarr; shuffle &rarr;</i>
+<div><b>Stage 3</b>global sort + take rows for <code>show()</code>.</div>
+</div>
+<ul>
+<li>The <b>DAGScheduler</b> cuts the graph at every shuffle. Everything between two shuffles is <i>pipelined</i> in one stage, one task per partition.</li>
+<li>The <b>TaskScheduler</b> places each task on an executor with a free core, preferring data locality (section 12).</li>
+<li>A failed task is retried (<code>spark.task.maxFailures</code>, default 4). A stage whose shuffle input is lost is re-run.</li>
+</ul>
+
+<h3>4.2 The Spark SQL engine: Catalyst and Tungsten</h3>
+<div class="flow">
+<div><b>Your code</b>SQL or DataFrame</div><i>&rarr;</i>
+<div><b>Parsed plan</b>names not resolved</div><i>&rarr;</i>
+<div><b>Analysed plan</b>tables/columns/types resolved via catalog</div><i>&rarr;</i>
+<div><b>Optimised logical plan</b>predicate/projection pushdown, constant folding, join reorder</div><i>&rarr;</i>
+<div><b>Physical plan</b>choose join algorithm, scan type</div><i>&rarr;</i>
+<div><b>Code generation</b>whole-stage codegen (Tungsten) to JVM bytecode</div>
+</div>
+<p>See it yourself: <code>df.explain()</code> (physical) or <code>df.explain("extended")</code> / <code>explain("formatted")</code>. Look for <code>PushedFilters</code> (filter pushed into Parquet), <code>BroadcastHashJoin</code> vs <code>SortMergeJoin</code>, and <code>Exchange</code> (= a shuffle).</p>
+
+<h3>4.3 Join strategies</h3>
+<table>
+<tr><th>Strategy</th><th>When</th><th>Cost</th></tr>
+<tr><td>Broadcast hash join</td><td>One side smaller than <code>autoBroadcastJoinThreshold</code> (or hinted)</td><td>No shuffle of the big side. Fastest.</td></tr>
+<tr><td>Sort-merge join</td><td>Both sides big (default for equi-joins)</td><td>Shuffle + sort both sides</td></tr>
+<tr><td>Shuffle hash join</td><td>One side much smaller per partition</td><td>Shuffle, no sort</td></tr>
+<tr><td>Broadcast nested loop / Cartesian</td><td>Non-equi or no join condition</td><td>Can be catastrophic</td></tr>
+</table>
+
+<h3>4.4 Adaptive Query Execution (AQE)</h3>
+<p>On by default since Spark 3.2 (<code>spark.sql.adaptive.enabled=true</code>). After each shuffle stage finishes, Spark knows the <i>real</i> sizes and can: <b>coalesce</b> many tiny shuffle partitions, <b>switch</b> a sort-merge join to a broadcast join, and <b>split skewed</b> partitions. This is why the old advice "tune shuffle.partitions per job" matters less now. Leave AQE on.</p>
+
+<h3>4.5 Spark UI: your debugger</h3>
+<p>Open <code>http://&lt;driver-host&gt;:4040</code> while running (or the History Server on :18080 afterwards, needs <code>spark.eventLog.enabled=true</code>). Tabs: <b>Jobs</b>, <b>Stages</b> (task time distribution; a huge max vs median = <i>skew</i>), <b>Storage</b> (cached data), <b>Environment</b> (the effective config: check here when a setting "does not work"), <b>Executors</b> (GC time, memory, shuffle read/write), <b>SQL</b> (the plan with row counts).</p>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="mem">
+<h2><span class="num">5</span>Memory and shuffle internals</h2>
+
+<h3>5.1 Anatomy of one executor's memory</h3>
+<p>Take <code>--executor-memory 10g</code> and defaults:</p>
+<div class="bar">
+<div style="flex:300;background:var(--red-s)">Reserved 300 MB</div>
+<div style="flex:5700;background:var(--blue-s)">Unified region 60% of (heap &minus; 300MB): ~5.8 GB<br><span style="font-weight:400">execution (joins, sorts, aggregations) &#8596; storage (cache), shared and borrowable</span></div>
+<div style="flex:3900;background:var(--green-s)">User memory ~3.9 GB<br><span style="font-weight:400">your objects, UDF data structures</span></div>
+</div>
+<div class="bar" style="height:44px">
+<div style="flex:10;background:var(--card2)">JVM heap = spark.executor.memory (10 GB)</div>
+<div style="flex:1.2;background:var(--amber-s)">overhead &ge;384 MB or 10% (off-heap, native, thread stacks, PySpark workers)</div>
+</div>
+<ul>
+<li><b>Heap</b> = <code>spark.executor.memory</code>. Inside it: 300 MB reserved; <code>spark.memory.fraction</code> (0.6) of the remainder is the <b>unified</b> region shared by <i>execution</i> and <i>storage</i>; <code>spark.memory.storageFraction</code> (0.5) of that is storage protected from eviction; the other 0.4 is <b>user memory</b>.</li>
+<li><b>Overhead</b> = <code>spark.executor.memoryOverhead</code> = <code>max(10% of executor memory, 384 MiB)</code> by default. It lives <i>outside</i> the heap. The cluster manager enforces <b>container size = heap + overhead (+ off-heap + pyspark memory)</b>. Exceed it and YARN/Kubernetes <b>kills</b> the container.</li>
+<li><b>Execution beats storage</b>: execution can evict cached blocks (down to the protected share) but storage cannot evict execution.</li>
+</ul>
+<div class="box bad"><b>Two different "out of memory" failures</b>
+<ul><li><code>java.lang.OutOfMemoryError: Java heap space</code> &rarr; heap too small: raise <code>spark.executor.memory</code>, add partitions, fix skew.</li>
+<li><code>Container killed by YARN for exceeding memory limits</code> / pod status <code>OOMKilled</code> (exit code 137) &rarr; overhead too small: raise <code>spark.executor.memoryOverhead</code>.</li></ul></div>
+
+<h3>5.2 Shuffle in detail</h3>
+<ol>
+<li><b>Map side</b>: each task in the upstream stage partitions its output by the target key, sorts/buffers it, and writes <b>one data file + one index file</b> on the executor's <b>local disk</b> (<code>spark.local.dir</code>).</li>
+<li><b>Reduce side</b>: each task in the next stage fetches its slice from <i>every</i> upstream executor over the network (up to <code>spark.reducer.maxSizeInFlight</code>, 48 MB, in flight).</li>
+<li>Shuffle files stay on disk until the application finishes (or the lineage is garbage-collected). They are the reason a dead executor can force re-computation.</li>
+</ol>
+<ul>
+<li>Fetch failures show up as <code>FetchFailedException</code>: the executor holding the shuffle files died or is unreachable.</li>
+<li>An <b>External Shuffle Service</b> (YARN) or <b>shuffle tracking / decommissioning / remote shuffle storage</b> (Kubernetes) are the different answers to "how do we keep shuffle data alive when executors come and go?" Section 12-14 explains.</li>
+</ul>
+
+<h3>5.3 Serialisation</h3>
+<p>Data crossing the network or cached serialised must be converted to bytes. Default is Java serialisation (slow, bulky). <b>Kryo</b> is 2-10x faster: <code>spark.serializer=org.apache.spark.serializer.KryoSerializer</code>. DataFrames use their own binary format (Tungsten) and mostly bypass this; Kryo matters for RDDs and cached <code>_SER</code> data. In Java, objects used in RDD closures/beans must be <code>Serializable</code>; otherwise you get <code>Task not serializable</code>.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="setup">
+<h2><span class="num">6</span>Project setup and build (Java &amp; Scala)</h2>
+
+<h3>6.1 Pick compatible versions</h3>
+<table>
+<tr><th>Spark</th><th>Java (JDK)</th><th>Scala</th><th>Hadoop client bundled</th></tr>
+<tr><td>3.5.x</td><td>8, 11, 17 (21 from 3.5.0)</td><td>2.12 (default build) or 2.13</td><td>3.3.4</td></tr>
+<tr><td>4.0.x</td><td><b>17+</b> (21 also)</td><td><b>2.13 only</b></td><td>3.4.1</td></tr>
+</table>
+<div class="box warn"><b>The #1 build error</b>
+The Scala binary version in your artifact names (<code>_2.12</code> / <code>_2.13</code>) must match the Spark build running on the cluster. Mismatch gives <code>NoSuchMethodError</code> or <code>java.lang.NoClassDefFoundError: scala/...</code> at runtime. (Java code still depends on Scala libraries underneath, so it applies to Java projects too.)</div>
+
+<h3>6.2 Install for local practice</h3>
+<pre data-l="bash"><code># macOS
+brew install openjdk@17 apache-spark       # gives spark-shell, spark-submit, pyspark
+spark-shell                                 # Scala REPL with `spark` ready
+# or download a tarball from spark.apache.org/downloads.html and set SPARK_HOME</code></pre>
+
+<h3>6.3 Java project: Maven <code>pom.xml</code></h3>
+<pre data-l="xml"><code>&lt;properties&gt;
+  &lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt;
+  &lt;spark.version&gt;3.5.3&lt;/spark.version&gt;
+  &lt;scala.binary&gt;2.12&lt;/scala.binary&gt;
+&lt;/properties&gt;
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.apache.spark&lt;/groupId&gt;
+    &lt;artifactId&gt;spark-sql_${scala.binary}&lt;/artifactId&gt;
+    &lt;version&gt;${spark.version}&lt;/version&gt;
+    &lt;scope&gt;provided&lt;/scope&gt;   &lt;!-- the cluster already has Spark --&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+&lt;build&gt;&lt;plugins&gt;
+  &lt;!-- builds one "fat" jar with your own third-party libs, not Spark itself --&gt;
+  &lt;plugin&gt;
+    &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;&lt;artifactId&gt;maven-shade-plugin&lt;/artifactId&gt;
+    &lt;version&gt;3.5.1&lt;/version&gt;
+    &lt;executions&gt;&lt;execution&gt;&lt;phase&gt;package&lt;/phase&gt;&lt;goals&gt;&lt;goal&gt;shade&lt;/goal&gt;&lt;/goals&gt;&lt;/execution&gt;&lt;/executions&gt;
+  &lt;/plugin&gt;
+&lt;/plugins&gt;&lt;/build&gt;</code></pre>
+<h3>6.4 Scala project: sbt <code>build.sbt</code></h3>
+<pre data-l="sbt"><code>ThisBuild / scalaVersion := "2.12.18"        // must match Spark's Scala build
+name := "sales-job"
+libraryDependencies += "org.apache.spark" %% "spark-sql" % "3.5.3" % "provided"
+// project/plugins.sbt:  addSbtPlugin("com.eed3si9n" % "sbt-assembly" % "2.1.5")
+// build the fat jar:    sbt assembly   -&gt; target/scala-2.12/sales-job-assembly-0.1.jar</code></pre>
+
+<div class="box tip"><b>Rules of thumb</b>
+<ul>
+<li><b><code>provided</code> scope</b> for Spark artifacts, so the jar does not bundle Spark and conflict with the cluster's copy. Consequence: running <code>main()</code> in your IDE fails with <code>ClassNotFoundException</code>. Enable "include dependencies with Provided scope" in the run configuration, and add <code>.master("local[*]")</code> for IDE runs only.</li>
+<li><b>Do not hard-code <code>.master(...)</code> in code you ship.</b> A value set in code overrides <code>--master</code> from <code>spark-submit</code> (see precedence in section 11) and your job will silently run locally on the cluster edge node.</li>
+<li><b>Java 17+ and Spark 3.5</b>: tests and IDE runs may need <code>--add-opens</code> JVM flags (Spark's own scripts add them; Maven Surefire does not). Symptom: <code>InaccessibleObjectException ... module java.base does not "opens java.nio"</code>.</li>
+<li>Prefer <code>spark-sql</code> only. Add <code>spark-mllib</code>, <code>spark-sql-kafka-0-10</code> (via <code>--packages</code>) when needed.</li>
+</ul></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="scala">
+<h2><span class="num">7</span>Scala examples (Spark's native language)</h2>
+<p>Sample data used below: <code>sales.csv</code> with columns <code>id,region,product,amount,ts</code>.</p>
+
+<h3>7.1 Try in the REPL first</h3>
+<pre data-l="scala"><code>$ spark-shell
+scala&gt; val df = Seq(("N","pen",10.0),("S","pen",5.0),("N","ink",7.5)).toDF("region","product","amount")
+scala&gt; df.show()
+scala&gt; df.groupBy("region").sum("amount").show()
+scala&gt; df.rdd.getNumPartitions</code></pre>
+
+<h3>7.2 RDD word count (the "hello world", low-level API)</h3>
+<pre data-l="scala"><code>val sc = spark.sparkContext
+val counts = sc.textFile("hdfs:///data/book.txt")   // or s3a://..., file:///...
+  .flatMap(_.split("\\s+"))                          // narrow
+  .filter(_.nonEmpty)                                // narrow
+  .map(w =&gt; (w.toLowerCase, 1))                      // narrow
+  .reduceByKey(_ + _)                                // WIDE: shuffle, map-side combine first
+counts.sortBy(_._2, ascending = false).take(10).foreach(println)</code></pre>
+<p>Prefer <code>reduceByKey</code> over <code>groupByKey</code>: it combines values on each partition <i>before</i> shuffling, so far less data moves.</p>
+
+<h3>7.3 A complete DataFrame application</h3>
+<pre data-l="scala"><code>package demo
+
+import org.apache.spark.sql.{Encoders, SaveMode, SparkSession, functions =&gt; F}
+import org.apache.spark.sql.expressions.Window
+
+case class Sale(id: Long, region: String, product: String, amount: Double, ts: java.sql.Timestamp)
+
+object SalesJob {
+  def main(args: Array[String]): Unit = {
+    val Array(in, out) = args
+    // Master/memory/etc. come from spark-submit, NOT from here.
+    val spark = SparkSession.builder().appName("SalesJob").getOrCreate()
+    import spark.implicits._
+
+    // explicit schema: faster and safer than inferSchema (which reads the file twice)
+    val sales = spark.read
+      .option("header", "true")
+      .schema(Encoders.product[Sale].schema)
+      .csv(in)
+      .filter($"amount" &gt; 0)                      // bad rows out early
+
+    val totals = sales.groupBy("region", "product")
+      .agg(F.sum("amount").as("total"), F.count(F.lit(1)).as("orders"))
+
+    // top 3 products per region with a window function
+    val w   = Window.partitionBy("region").orderBy(F.desc("total"))
+    val top = totals.withColumn("rank", F.row_number().over(w)).filter($"rank" &lt;= 3)
+
+    top.explain()                                  // see the plan
+    top.write.mode(SaveMode.Overwrite).partitionBy("region").parquet(out)
+    spark.stop()
+  }
+}</code></pre>
+
+<h3>7.4 Typed Dataset (compile-time safety)</h3>
+<pre data-l="scala"><code>val ds = sales.as[Sale]                          // DataFrame -&gt; Dataset[Sale]
+val big = ds.filter(_.amount &gt; 100)              // lambda: checked by the compiler
+val byRegion = ds.groupByKey(_.region).mapGroups((r, it) =&gt; (r, it.map(_.amount).sum))
+// tip: lambdas hide logic from Catalyst; use Column expressions ($"amount" &gt; 100) when you can</code></pre>
+
+<h3>7.5 SQL, joins, UDFs</h3>
+<pre data-l="scala"><code>sales.createOrReplaceTempView("sales")
+spark.sql("""SELECT region, round(avg(amount),2) AS avg_amt
+             FROM sales GROUP BY region HAVING count(*) &gt; 10 ORDER BY avg_amt DESC""").show()
+
+val regions = spark.read.parquet("s3a://bucket/dim/regions")   // small table
+val joined  = sales.join(F.broadcast(regions), Seq("region"), "left")   // broadcast hint
+
+// UDF = last resort (black box to optimiser, no pushdown, slower). Prefer built-ins in org.apache.spark.sql.functions.
+val shout = F.udf((s: String) =&gt; if (s == null) null else s.toUpperCase)
+sales.select(shout($"product")).show()</code></pre>
+
+<h3>7.6 Structured Streaming</h3>
+<pre data-l="scala"><code>val stream = spark.readStream.format("rate").option("rowsPerSecond", "5").load()  // test source
+val query  = stream.withColumn("bucket", $"value" % 3)
+  .groupBy("bucket").count()
+  .writeStream
+  .outputMode("complete")                         // append | update | complete
+  .format("console")
+  .option("checkpointLocation", "/tmp/chk/demo")  // REQUIRED in production: enables recovery
+  .start()
+query.awaitTermination()</code></pre>
+
+<h3>7.7 Partition control</h3>
+<pre data-l="scala"><code>df.rdd.getNumPartitions
+df.repartition(200, $"region")  // full shuffle, by key; increases or decreases
+df.coalesce(10)                 // NO full shuffle; only decreases (e.g. before writing fewer files)
+spark.conf.set("spark.sql.shuffle.partitions", "400")   // runtime-settable SQL conf</code></pre>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="java">
+<h2><span class="num">8</span>Java examples</h2>
+<p>The Java API mirrors Scala's, with three differences you will hit immediately: <b>(1)</b> <code>Dataset&lt;Row&gt;</code> instead of <code>DataFrame</code>; <b>(2)</b> methods like <code>read()</code>, <code>udf()</code> need parentheses; <b>(3)</b> typed lambdas need explicit functional interfaces (<code>MapFunction</code>, <code>FilterFunction</code>) and an <code>Encoder</code>.</p>
+
+<h3>8.1 DataFrame application (the same job as 7.3)</h3>
+<pre data-l="java"><code>package demo;
+
+import org.apache.spark.sql.*;
+import org.apache.spark.sql.expressions.Window;
+import org.apache.spark.sql.expressions.WindowSpec;
+import static org.apache.spark.sql.functions.*;
+
+public class SalesJob {
+  public static void main(String[] args) {
+    String in = args[0], out = args[1];
+    SparkSession spark = SparkSession.builder().appName("SalesJob").getOrCreate();
+
+    Dataset&lt;Row&gt; sales = spark.read()
+        .option("header", "true")
+        .option("inferSchema", "true")           // fine for learning; use .schema(StructType) in production
+        .csv(in)
+        .filter(col("amount").gt(0));
+
+    Dataset&lt;Row&gt; totals = sales.groupBy("region", "product")
+        .agg(sum("amount").alias("total"), count(lit(1)).alias("orders"));
+
+    WindowSpec w = Window.partitionBy("region").orderBy(desc("total"));
+    Dataset&lt;Row&gt; top = totals.withColumn("rank", row_number().over(w))
+        .filter(col("rank").leq(3));
+
+    top.explain();
+    top.write().mode(SaveMode.Overwrite).partitionBy("region").parquet(out);
+    spark.stop();
+  }
+}</code></pre>
+<p>Column operators become methods: Scala <code>$"a" &gt; 1</code> &rarr; Java <code>col("a").gt(1)</code>; <code>===</code> &rarr; <code>.equalTo()</code>; <code>&amp;&amp;</code> &rarr; <code>.and()</code>; <code>||</code> &rarr; <code>.or()</code>.</p>
+
+<h3>8.2 Typed Dataset with a JavaBean</h3>
+<pre data-l="java"><code>// Bean rules: public class, public no-arg constructor, getters + setters, Serializable.
+public class Sale implements java.io.Serializable {
+  private long id; private String region; private String product;
+  private double amount; private java.sql.Timestamp ts;
+  public Sale() {}
+  public long getId() { return id; }           public void setId(long v) { id = v; }
+  public String getRegion() { return region; } public void setRegion(String v) { region = v; }
+  public String getProduct() { return product; } public void setProduct(String v) { product = v; }
+  public double getAmount() { return amount; } public void setAmount(double v) { amount = v; }
+  public java.sql.Timestamp getTs() { return ts; } public void setTs(java.sql.Timestamp v) { ts = v; }
+}
+
+Dataset&lt;Sale&gt; ds = sales.as(Encoders.bean(Sale.class));      // column names must match bean properties
+
+Dataset&lt;Sale&gt; big = ds.filter((FilterFunction&lt;Sale&gt;) s -&gt; s.getAmount() &gt; 100);
+Dataset&lt;Double&gt; amounts = ds.map((MapFunction&lt;Sale, Double&gt;) Sale::getAmount, Encoders.DOUBLE());</code></pre>
+<div class="box warn"><b>Why the casts?</b> <code>map</code> and <code>filter</code> are overloaded for Scala and Java function types; without <code>(MapFunction&lt;Sale,Double&gt;)</code> javac reports "reference to map is ambiguous".</div>
+
+<h3>8.3 RDD word count</h3>
+<pre data-l="java"><code>import org.apache.spark.api.java.*;
+import scala.Tuple2;
+import java.util.Arrays;
+
+JavaSparkContext jsc = new JavaSparkContext(spark.sparkContext());
+JavaRDD&lt;String&gt; lines = jsc.textFile(args[0]);
+JavaPairRDD&lt;String, Integer&gt; counts = lines
+    .flatMap(l -&gt; Arrays.asList(l.split("\\s+")).iterator())   // must return an Iterator
+    .filter(w -&gt; !w.isEmpty())
+    .mapToPair(w -&gt; new Tuple2&lt;&gt;(w.toLowerCase(), 1))        // pairs use scala.Tuple2
+    .reduceByKey(Integer::sum);
+counts.take(10).forEach(System.out::println);</code></pre>
+
+<h3>8.4 SQL, broadcast join, UDF</h3>
+<pre data-l="java"><code>sales.createOrReplaceTempView("sales");
+spark.sql("SELECT region, round(avg(amount),2) AS avg_amt FROM sales GROUP BY region").show();
+
+Dataset&lt;Row&gt; regions = spark.read().parquet("s3a://bucket/dim/regions");
+Dataset&lt;Row&gt; joined = sales.join(broadcast(regions), "region");     // static import of functions.*
+
+spark.udf().register("shout",
+    (org.apache.spark.sql.api.java.UDF1&lt;String, String&gt;) s -&gt; s == null ? null : s.toUpperCase(),
+    org.apache.spark.sql.types.DataTypes.StringType);
+spark.sql("SELECT shout(product) FROM sales").show();</code></pre>
+
+<h3>8.5 Structured Streaming</h3>
+<pre data-l="java"><code>public static void main(String[] args) throws Exception {   // start()/awaitTermination() throw checked exceptions
+  SparkSession spark = SparkSession.builder().appName("Stream").getOrCreate();
+  Dataset&lt;Row&gt; stream = spark.readStream().format("rate").option("rowsPerSecond", "5").load();
+  StreamingQuery q = stream.groupBy(col("value").mod(3).alias("bucket")).count()
+      .writeStream().outputMode("complete").format("console")
+      .option("checkpointLocation", "/tmp/chk/demo").start();
+  q.awaitTermination();
+}</code></pre>
+
+<h3>8.6 Java-specific gotchas</h3>
+<ul>
+<li><b>Closures capture <code>this</code></b>: a lambda that uses an instance field drags the whole enclosing object into serialisation &rarr; <code>Task not serializable</code>. Copy the needed value into a local <code>final</code> variable first, or use a <code>static</code> method.</li>
+<li><b>Java records</b> as Dataset element types are not reliably supported by <code>Encoders.bean</code> across 3.x versions; use a regular bean (or check your exact version) instead.</li>
+<li><b>Null in primitives</b>: a bean with <code>int</code> will fail on a null column; use <code>Integer</code>.</li>
+<li><b>Static initialisation</b> on executors runs once per executor JVM, which is the correct place for expensive objects (DB pools). Use <code>mapPartitions</code> to create one per partition.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="vs">
+<h2><span class="num">9</span>Java vs Scala vs Python: which one?</h2>
+<table>
+<tr><th></th><th>Scala</th><th>Java</th><th>Python (PySpark)</th></tr>
+<tr><td>Performance (DataFrame/SQL)</td><td>Same: engine does the work in the JVM</td><td>Same</td><td>Same for built-ins; slower for Python UDFs (data crosses to Python workers; Arrow helps)</td></tr>
+<tr><td>Performance (custom lambdas)</td><td>Best</td><td>Best</td><td>Worst</td></tr>
+<tr><td>Verbosity</td><td>Lowest (case classes, implicits, pattern matching)</td><td>Highest (beans, casts, <code>Tuple2</code>)</td><td>Low</td></tr>
+<tr><td>Typed Datasets</td><td>Excellent (case classes auto-encode)</td><td>OK (needs beans + explicit encoders)</td><td>Not available</td></tr>
+<tr><td>New API arrives first in</td><td>Scala</td><td>Usually same release</td><td>Slightly lagging for some APIs</td></tr>
+<tr><td>Ecosystem</td><td>Spark internals, libraries (Delta, Iceberg, Hudi) written here</td><td>Fits enterprise Java stacks, Spring, existing teams</td><td>Data science, notebooks, ML</td></tr>
+<tr><td>Build</td><td>sbt or Maven; Scala version pinning</td><td>Maven/Gradle; simplest for Java teams</td><td>No build; dependency shipping via venv/conda-pack</td></tr>
+</table>
+<div class="box tip"><b>Recommendation</b> Use the language your team already maintains. With DataFrame/SQL the performance gap is negligible. Learn Scala enough to <i>read</i> Spark examples and source; they are mostly Scala.</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="submit">
+<h2><span class="num">10</span>spark-submit and deployment modes</h2>
+
+<h3>10.1 Anatomy of a command</h3>
+<pre data-l="bash"><code>spark-submit \
+  --class demo.SalesJob \            # main class (Java/Scala)
+  --master &lt;where&gt; \                 # local[*] | spark://h:7077 | yarn | k8s://https://...
+  --deploy-mode &lt;client|cluster&gt; \
+  --name sales-job \
+  --driver-memory 4g --driver-cores 2 \
+  --executor-memory 8g --executor-cores 4 --num-executors 10 \
+  --conf spark.sql.shuffle.partitions=400 \
+  --conf spark.serializer=org.apache.spark.serializer.KryoSerializer \
+  --packages org.apache.hadoop:hadoop-aws:3.3.4 \     # download extra jars from Maven
+  --jars extra1.jar,extra2.jar \                       # ship local jars
+  --files app.conf \                                   # ship files to every executor's working dir
+  app.jar  arg1  arg2                                  # your jar, then YOUR program arguments</code></pre>
+
+<h3>10.2 One command per platform</h3>
+<pre data-l="bash"><code># 1. Local (laptop)
+spark-submit --class demo.SalesJob --master "local[*]" target/sales-job.jar sales.csv out/
+
+# 2. Standalone cluster
+spark-submit --class demo.SalesJob --master spark://master-host:7077 --deploy-mode cluster \
+  --executor-memory 4g --total-executor-cores 16 hdfs:///apps/sales-job.jar in out
+
+# 3. YARN (Hadoop)   needs HADOOP_CONF_DIR or YARN_CONF_DIR pointing at the cluster's *-site.xml files
+spark-submit --class demo.SalesJob --master yarn --deploy-mode cluster --queue etl \
+  --num-executors 20 --executor-cores 4 --executor-memory 14g --conf spark.executor.memoryOverhead=2g \
+  hdfs:///apps/sales-job.jar hdfs:///data/sales hdfs:///out/sales
+
+# 4. Kubernetes / EKS   (see section 13 for the prerequisites)
+spark-submit --class demo.SalesJob \
+  --master k8s://https://&lt;EKS-API-ENDPOINT&gt;:443 --deploy-mode cluster \
+  --conf spark.kubernetes.container.image=&lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com/spark-sales:1.0 \
+  --conf spark.kubernetes.namespace=spark-jobs \
+  --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark \
+  --conf spark.executor.instances=10 \
+  local:///opt/app/sales-job.jar s3a://bucket/in s3a://bucket/out</code></pre>
+<p><code>local://</code> means "this path is already inside the container image". <code>file://</code> or bare paths mean "upload from the submitting machine".</p>
+
+<h3>10.3 Modes at a glance</h3>
+<table>
+<tr><th></th><th>local</th><th>Standalone</th><th>YARN</th><th>Kubernetes</th></tr>
+<tr><td>Who allocates resources</td><td>your JVM</td><td>Spark Master</td><td>ResourceManager</td><td>kube-scheduler</td></tr>
+<tr><td>Unit of resource</td><td>threads</td><td>executor process</td><td>container</td><td>pod</td></tr>
+<tr><td>Driver in cluster mode</td><td>n/a</td><td>on a worker</td><td>inside ApplicationMaster container</td><td>driver pod</td></tr>
+<tr><td>Multi-tenant</td><td>no</td><td>basic (FIFO)</td><td>queues (Capacity/Fair)</td><td>namespaces + quotas</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="config">
+<h2><span class="num">11</span>Configuration reference</h2>
+
+<h3>11.1 Four ways to set a config, and precedence</h3>
+<ol>
+<li><b>Code</b> (highest): <code>new SparkConf().set(...)</code> or <code>SparkSession.builder().config("k","v")</code>.</li>
+<li><b>spark-submit flags</b>: <code>--conf k=v</code> or the shortcut flags (<code>--executor-memory</code> &hellip;).</li>
+<li><b><code>$SPARK_HOME/conf/spark-defaults.conf</code></b>: cluster/site defaults (one <code>key value</code> per line).</li>
+<li><b>Built-in defaults</b> (lowest).</li>
+</ol>
+<p>Other files in <code>conf/</code>: <code>spark-env.sh</code> (environment: <code>JAVA_HOME</code>, <code>HADOOP_CONF_DIR</code>, <code>SPARK_WORKER_*</code> for standalone), <code>log4j2.properties</code> (Spark 3.3+; log levels), <code>metrics.properties</code> (metric sinks), <code>fairscheduler.xml</code> (pools), <code>workers</code> (standalone worker host list).</p>
+<div class="box warn"><b>Some settings cannot be changed after start</b>
+<code>spark.master</code>, <code>spark.driver.memory</code> (client mode: the JVM already started), <code>spark.executor.*</code> and all <code>spark.yarn.*</code>/<code>spark.kubernetes.*</code> must be present <i>before</i> the session starts. Runtime-modifiable: most <code>spark.sql.*</code>, via <code>spark.conf.set("k","v")</code> or SQL <code>SET k=v</code>. When a setting "doesn't work", open the UI <b>Environment</b> tab.</div>
+<div class="box note"><b>Prefix passthrough</b> Anything starting with <code>spark.hadoop.</code> is copied (prefix stripped) into the Hadoop <code>Configuration</code> that reads HDFS/S3: <code>spark.hadoop.fs.s3a.endpoint=...</code> becomes <code>fs.s3a.endpoint</code>. Same trick for <code>spark.hive.*</code>.</div>
+<p>Memory sizes accept <code>512m</code>, <code>2g</code> (JVM style); time values accept <code>30s</code>, <code>5m</code>. Rows tagged <span class="pill">core</span> are the ones to learn first.</p>
+
+<input id="q" type="search" placeholder="Filter configs (e.g. shuffle, memory, kubernetes, yarn, s3a)...">
+
+<h3>11.2 Application, driver and executor resources</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning / advice</th></tr></thead><tbody>
+<tr><td><code>spark.app.name</code></td><td>(none)</td><td>Name in UI / YARN / history server.</td></tr>
+<tr><td><code>spark.master</code> <span class="pill">core</span></td><td>(none)</td><td>Cluster manager URL. Prefer <code>--master</code>.</td></tr>
+<tr><td><code>spark.submit.deployMode</code></td><td>client</td><td><code>client</code> or <code>cluster</code>.</td></tr>
+<tr><td><code>spark.driver.memory</code> <span class="pill">core</span></td><td>1g</td><td>Driver heap. Raise if you <code>collect()</code>, broadcast large tables, or have huge plans/many partitions (task metadata).</td></tr>
+<tr><td><code>spark.driver.cores</code></td><td>1</td><td>Driver CPUs (cluster mode only).</td></tr>
+<tr><td><code>spark.driver.memoryOverhead</code></td><td>max(10%, 384m)</td><td>Non-heap driver memory.</td></tr>
+<tr><td><code>spark.driver.maxResultSize</code></td><td>1g</td><td>Cap on total serialised results returned by an action. Exceeding it aborts the job (protects the driver).</td></tr>
+<tr><td><code>spark.driver.host</code> / <code>spark.driver.port</code> / <code>spark.driver.bindAddress</code></td><td>auto</td><td>How executors reach the driver. Essential for client mode in containers/NAT.</td></tr>
+<tr><td><code>spark.executor.memory</code> <span class="pill">core</span></td><td>1g</td><td>Executor JVM heap.</td></tr>
+<tr><td><code>spark.executor.cores</code> <span class="pill">core</span></td><td>1 on YARN/K8s; all cores on standalone</td><td>Concurrent tasks per executor. Typical 4-5. More cores share one heap: more GC pressure and I/O contention.</td></tr>
+<tr><td><code>spark.executor.instances</code> <span class="pill">core</span></td><td>2 (YARN)</td><td>Number of executors when dynamic allocation is off.</td></tr>
+<tr><td><code>spark.executor.memoryOverhead</code> <span class="pill">core</span></td><td>max(10%, 384m)</td><td>Off-heap/native headroom. Raise for PySpark, large shuffles, many threads, Netty buffers.</td></tr>
+<tr><td><code>spark.executor.memoryOverheadFactor</code></td><td>0.10 (0.40 for non-JVM on K8s)</td><td>Fraction used when overhead is not set explicitly. (<code>spark.kubernetes.memoryOverheadFactor</code> is the older name.)</td></tr>
+<tr><td><code>spark.memory.offHeap.enabled</code> / <code>.size</code></td><td>false / 0</td><td>Tungsten off-heap memory. If enabled, size is <i>added</i> to the container request.</td></tr>
+<tr><td><code>spark.executor.pyspark.memory</code></td><td>(unset)</td><td>Python worker memory limit per executor (PySpark).</td></tr>
+<tr><td><code>spark.task.cpus</code></td><td>1</td><td>CPUs reserved per task (raise for multi-threaded tasks).</td></tr>
+<tr><td><code>spark.default.parallelism</code></td><td>total cores (min 2)</td><td>Default partitions for RDD shuffles (<code>reduceByKey</code> etc.). Not used by DataFrames.</td></tr>
+<tr><td><code>spark.local.dir</code></td><td>/tmp</td><td>Scratch for shuffle and spill. Point to fast local SSD/NVMe, several dirs comma-separated. Overridden by YARN/K8s local dirs.</td></tr>
+<tr><td><code>spark.jars</code> / <code>spark.jars.packages</code> / <code>spark.jars.excludes</code></td><td>(none)</td><td>Extra jars / Maven coordinates / exclusions (same as <code>--jars</code>, <code>--packages</code>).</td></tr>
+<tr><td><code>spark.files</code> / <code>spark.archives</code></td><td>(none)</td><td>Files / archives shipped to executors.</td></tr>
+<tr><td><code>spark.driver.extraJavaOptions</code> / <code>spark.executor.extraJavaOptions</code></td><td>(none)</td><td>Raw JVM flags (GC, <code>-Dkey=val</code>, <code>--add-opens</code> for Java 17). Never put <code>-Xmx</code> here; use the memory settings.</td></tr>
+<tr><td><code>spark.driver.extraClassPath</code> / <code>spark.executor.extraClassPath</code></td><td>(none)</td><td>Prepend to classpath (jars must already exist on the nodes).</td></tr>
+<tr><td><code>spark.driver.userClassPathFirst</code> / <code>spark.executor.userClassPathFirst</code></td><td>false</td><td>Prefer your jar's classes over Spark's (dependency conflicts; experimental).</td></tr>
+<tr><td><code>spark.executorEnv.[NAME]</code></td><td>-</td><td>Set an environment variable in executors.</td></tr>
+</tbody></table>
+
+<h3>11.3 Memory management</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.memory.fraction</code></td><td>0.6</td><td>Share of (heap &minus; 300 MB) for execution+storage. Lower leaves more for user objects.</td></tr>
+<tr><td><code>spark.memory.storageFraction</code></td><td>0.5</td><td>Part of the unified region immune to eviction by execution.</td></tr>
+<tr><td><code>spark.storage.memoryMapThreshold</code></td><td>2m</td><td>Block size above which Spark memory-maps files.</td></tr>
+<tr><td><code>spark.cleaner.periodicGC.interval</code></td><td>30min</td><td>Driver GC that triggers cleanup of unreferenced shuffle/broadcast data.</td></tr>
+<tr><td><code>spark.broadcast.blockSize</code></td><td>4m</td><td>Chunk size for broadcast transfer.</td></tr>
+</tbody></table>
+
+<h3>11.4 Shuffle and I/O</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.shuffle.service.enabled</code></td><td>false</td><td>Use an <b>External Shuffle Service</b> so shuffle files outlive executors (needed for classic dynamic allocation on YARN).</td></tr>
+<tr><td><code>spark.shuffle.compress</code></td><td>true</td><td>Compress map outputs (codec: <code>spark.io.compression.codec</code>, default lz4).</td></tr>
+<tr><td><code>spark.shuffle.spill.compress</code></td><td>true</td><td>Compress data spilled during shuffles.</td></tr>
+<tr><td><code>spark.shuffle.file.buffer</code></td><td>32k</td><td>Per-output-file buffer; raising (64k) cuts disk seeks.</td></tr>
+<tr><td><code>spark.reducer.maxSizeInFlight</code></td><td>48m</td><td>Max data a reduce task fetches at once. Raise on fast networks, lower if memory-bound.</td></tr>
+<tr><td><code>spark.reducer.maxReqsInFlight</code></td><td>unlimited</td><td>Limit concurrent fetch requests.</td></tr>
+<tr><td><code>spark.shuffle.io.maxRetries</code> / <code>spark.shuffle.io.retryWait</code></td><td>3 / 5s</td><td>Fetch retries before <code>FetchFailed</code>. Raise (e.g. 10 / 10s) for flaky/GC-heavy executors.</td></tr>
+<tr><td><code>spark.shuffle.sort.bypassMergeThreshold</code></td><td>200</td><td>Skip sorting when partitions &le; threshold and no map-side aggregation.</td></tr>
+<tr><td><code>spark.shuffle.io.preferDirectBufs</code></td><td>true</td><td>Use off-heap Netty buffers (counts toward overhead).</td></tr>
+<tr><td><code>spark.shuffle.checksum.enabled</code></td><td>true (3.2+)</td><td>Detect shuffle corruption.</td></tr>
+<tr><td><code>spark.shuffle.useOldFetchProtocol</code></td><td>false</td><td>Needed to read shuffle data from an old external shuffle service during upgrades.</td></tr>
+<tr><td><code>spark.io.compression.codec</code></td><td>lz4</td><td>Also <code>lzf</code>, <code>snappy</code>, <code>zstd</code> (smaller, more CPU).</td></tr>
+<tr><td><code>spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version</code></td><td>1</td><td>v2 is faster on HDFS but can leave partial output on failure. Do <b>not</b> rely on either for S3; use an S3A committer (section 13).</td></tr>
+</tbody></table>
+
+<h3>11.5 Serialisation</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.serializer</code></td><td>JavaSerializer</td><td>Set to <code>org.apache.spark.serializer.KryoSerializer</code> for RDD-heavy jobs.</td></tr>
+<tr><td><code>spark.kryo.registrationRequired</code></td><td>false</td><td>true = fail on unregistered classes (finds slow code paths).</td></tr>
+<tr><td><code>spark.kryo.classesToRegister</code></td><td>-</td><td>Comma list of classes to register.</td></tr>
+<tr><td><code>spark.kryoserializer.buffer.max</code></td><td>64m</td><td>Raise on "Kryo buffer overflow".</td></tr>
+<tr><td><code>spark.rdd.compress</code></td><td>false</td><td>Compress serialised cached RDD partitions.</td></tr>
+</tbody></table>
+
+<h3>11.6 Spark SQL / DataFrames</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.sql.shuffle.partitions</code> <span class="pill">core</span></td><td>200</td><td>Partitions after a shuffle in DataFrame/SQL. Too few &rarr; huge tasks, spill, OOM; too many &rarr; tiny tasks, overhead. AQE coalesces down when enabled.</td></tr>
+<tr><td><code>spark.sql.adaptive.enabled</code> <span class="pill">core</span></td><td>true (3.2+)</td><td>Adaptive Query Execution master switch.</td></tr>
+<tr><td><code>spark.sql.adaptive.coalescePartitions.enabled</code></td><td>true</td><td>Merge small shuffle partitions at runtime.</td></tr>
+<tr><td><code>spark.sql.adaptive.advisoryPartitionSizeInBytes</code></td><td>64MB</td><td>Target partition size for coalescing / skew splitting.</td></tr>
+<tr><td><code>spark.sql.adaptive.coalescePartitions.initialPartitionNum</code></td><td>(= shuffle.partitions)</td><td>Start high (e.g. 2000) and let AQE shrink.</td></tr>
+<tr><td><code>spark.sql.adaptive.skewJoin.enabled</code></td><td>true</td><td>Split skewed join partitions.</td></tr>
+<tr><td><code>spark.sql.adaptive.skewJoin.skewedPartitionFactor</code> / <code>...ThresholdInBytes</code></td><td>5.0 / 256MB</td><td>A partition is skewed if &gt; factor &times; median <i>and</i> &gt; threshold.</td></tr>
+<tr><td><code>spark.sql.adaptive.localShuffleReader.enabled</code></td><td>true</td><td>Avoid network fetch when AQE converts to broadcast join.</td></tr>
+<tr><td><code>spark.sql.autoBroadcastJoinThreshold</code> <span class="pill">core</span></td><td>10MB</td><td>Max table size to broadcast automatically. <code>-1</code> disables. Raising to 100-500 MB speeds many joins but risks driver/executor OOM.</td></tr>
+<tr><td><code>spark.sql.broadcastTimeout</code></td><td>300s</td><td>Wait time for a broadcast to complete.</td></tr>
+<tr><td><code>spark.sql.join.preferSortMergeJoin</code></td><td>true</td><td>Prefer SMJ over shuffled hash join.</td></tr>
+<tr><td><code>spark.sql.files.maxPartitionBytes</code> <span class="pill">core</span></td><td>128MB</td><td>Max bytes packed into one input partition when reading files.</td></tr>
+<tr><td><code>spark.sql.files.openCostInBytes</code></td><td>4MB</td><td>Estimated open cost; makes Spark pack many small files together.</td></tr>
+<tr><td><code>spark.sql.files.minPartitionNum</code></td><td>(cores)</td><td>Suggested minimum input partitions.</td></tr>
+<tr><td><code>spark.sql.files.ignoreCorruptFiles</code> / <code>ignoreMissingFiles</code></td><td>false</td><td>Skip unreadable/missing files instead of failing.</td></tr>
+<tr><td><code>spark.sql.parquet.compression.codec</code></td><td>snappy</td><td>Also <code>zstd</code>, <code>gzip</code>, <code>lz4</code>.</td></tr>
+<tr><td><code>spark.sql.parquet.filterPushdown</code></td><td>true</td><td>Push filters into Parquet row-group reads.</td></tr>
+<tr><td><code>spark.sql.sources.partitionOverwriteMode</code></td><td>static</td><td><code>dynamic</code> overwrites only the partitions present in the new data (very useful).</td></tr>
+<tr><td><code>spark.sql.session.timeZone</code></td><td>JVM zone</td><td>Set to <code>UTC</code> to avoid environment-dependent timestamps.</td></tr>
+<tr><td><code>spark.sql.ansi.enabled</code></td><td>false (3.x), <b>true (4.0)</b></td><td>Strict SQL semantics: overflow / invalid casts raise errors instead of returning null.</td></tr>
+<tr><td><code>spark.sql.catalogImplementation</code></td><td>in-memory (hive if <code>enableHiveSupport()</code>)</td><td>Where table metadata lives.</td></tr>
+<tr><td><code>spark.sql.warehouse.dir</code></td><td>spark-warehouse</td><td>Default managed table location.</td></tr>
+<tr><td><code>spark.sql.cbo.enabled</code></td><td>false</td><td>Cost-based optimiser (needs <code>ANALYZE TABLE ... COMPUTE STATISTICS</code>).</td></tr>
+<tr><td><code>spark.sql.inMemoryColumnarStorage.compressed</code></td><td>true</td><td>Compress cached DataFrames.</td></tr>
+<tr><td><code>spark.sql.execution.arrow.pyspark.enabled</code></td><td>false</td><td>Arrow transfer for pandas conversions (PySpark only).</td></tr>
+<tr><td><code>spark.sql.sources.commitProtocolClass</code></td><td>(default)</td><td>Set to <code>PathOutputCommitProtocol</code> for S3A committers.</td></tr>
+</tbody></table>
+
+<h3>11.7 Scheduling, dynamic allocation, fault tolerance</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.dynamicAllocation.enabled</code> <span class="pill">core</span></td><td>false</td><td>Scale executors up/down with the workload. Needs a way to keep shuffle data: external shuffle service (YARN) or <code>shuffleTracking</code> (K8s).</td></tr>
+<tr><td><code>spark.dynamicAllocation.minExecutors</code> / <code>initialExecutors</code> / <code>maxExecutors</code></td><td>0 / min / infinity</td><td><b>Always set <code>maxExecutors</code></b>; the default can swallow your whole cluster.</td></tr>
+<tr><td><code>spark.dynamicAllocation.executorIdleTimeout</code></td><td>60s</td><td>Release an executor idle this long.</td></tr>
+<tr><td><code>spark.dynamicAllocation.cachedExecutorIdleTimeout</code></td><td>infinity</td><td>Same, for executors holding cached data.</td></tr>
+<tr><td><code>spark.dynamicAllocation.schedulerBacklogTimeout</code></td><td>1s</td><td>Backlog duration before requesting more executors (then doubles each round).</td></tr>
+<tr><td><code>spark.dynamicAllocation.shuffleTracking.enabled</code> / <code>.timeout</code></td><td>true (3.4+) / infinity</td><td>Keep executors that hold live shuffle data (no external shuffle service). The Kubernetes approach.</td></tr>
+<tr><td><code>spark.scheduler.mode</code></td><td>FIFO</td><td><code>FAIR</code> shares executors between concurrent jobs in one application (pools in <code>fairscheduler.xml</code>).</td></tr>
+<tr><td><code>spark.task.maxFailures</code></td><td>4</td><td>Task retries before the job fails.</td></tr>
+<tr><td><code>spark.stage.maxConsecutiveAttempts</code></td><td>4</td><td>Stage retries after fetch failures.</td></tr>
+<tr><td><code>spark.speculation</code> (+ <code>.multiplier</code> 1.5, <code>.quantile</code> 0.75)</td><td>false</td><td>Re-launch slow tasks elsewhere. Helps stragglers on flaky hardware; avoid with non-idempotent side effects.</td></tr>
+<tr><td><code>spark.locality.wait</code></td><td>3s</td><td>How long to wait for a data-local slot before accepting a worse one. Set <code>0</code> on S3/K8s where locality does not exist.</td></tr>
+<tr><td><code>spark.excludeOnFailure.enabled</code></td><td>false</td><td>Stop scheduling on nodes/executors that keep failing (called <code>blacklist</code> before 3.1).</td></tr>
+<tr><td><code>spark.decommission.enabled</code> + <code>spark.storage.decommission.enabled</code> + <code>spark.storage.decommission.shuffleBlocks.enabled</code> + <code>spark.storage.decommission.rddBlocks.enabled</code></td><td>false</td><td>Graceful executor shutdown: migrate cached and shuffle blocks to surviving executors. Key for spot instances on Kubernetes.</td></tr>
+<tr><td><code>spark.scheduler.allocation.file</code></td><td>-</td><td>Path to fair-scheduler pools definition.</td></tr>
+</tbody></table>
+
+<h3>11.8 Networking and timeouts</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.network.timeout</code></td><td>120s</td><td>Default for most network timeouts. Raise to 300-600s when executors have long GC pauses (symptom: "Executor heartbeat timed out").</td></tr>
+<tr><td><code>spark.executor.heartbeatInterval</code></td><td>10s</td><td>Must be much smaller than <code>network.timeout</code>.</td></tr>
+<tr><td><code>spark.rpc.askTimeout</code> / <code>spark.rpc.lookupTimeout</code></td><td>= network.timeout / 120s</td><td>RPC waits.</td></tr>
+<tr><td><code>spark.rpc.message.maxSize</code></td><td>128 (MiB)</td><td>Max control-message size; raise for stages with many tasks/large map-output statuses.</td></tr>
+<tr><td><code>spark.blockManager.port</code></td><td>random</td><td>Fix for firewalls.</td></tr>
+<tr><td><code>spark.port.maxRetries</code></td><td>16</td><td>Port search attempts (UI 4040 &rarr; 4041&hellip;).</td></tr>
+</tbody></table>
+
+<h3>11.9 UI, logging, history, metrics</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.ui.enabled</code> / <code>spark.ui.port</code></td><td>true / 4040</td><td>Live UI.</td></tr>
+<tr><td><code>spark.eventLog.enabled</code> <span class="pill">core</span></td><td>false</td><td>Write events so the History Server can replay finished apps. Turn on everywhere.</td></tr>
+<tr><td><code>spark.eventLog.dir</code></td><td>file:///tmp/spark-events</td><td>Use shared storage (<code>hdfs://</code>, <code>s3a://</code>).</td></tr>
+<tr><td><code>spark.eventLog.compress</code> / <code>.rolling.enabled</code></td><td>false (true in 4.0) / true</td><td>Keep event logs small, roll for long streaming jobs.</td></tr>
+<tr><td><code>spark.history.fs.logDirectory</code></td><td>file:/tmp/spark-events</td><td>History Server reads from here (same as eventLog.dir). UI on :18080.</td></tr>
+<tr><td><code>spark.ui.retainedJobs</code> / <code>retainedStages</code> / <code>spark.sql.ui.retainedExecutions</code></td><td>1000 / 1000 / 1000</td><td>Driver memory used by UI; lower for very long-running jobs.</td></tr>
+<tr><td><code>spark.extraListeners</code></td><td>-</td><td>Custom <code>SparkListener</code> classes.</td></tr>
+<tr><td><code>spark.metrics.conf</code> / <code>spark.ui.prometheus.enabled</code></td><td>- / false</td><td>Metric sinks / expose Prometheus endpoint (<code>/metrics/executors/prometheus</code>).</td></tr>
+<tr><td><code>spark.executor.logs.rolling.strategy</code></td><td>(none)</td><td>Roll executor logs (<code>time</code> or <code>size</code>).</td></tr>
+</tbody></table>
+
+<h3>11.10 Structured Streaming</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.sql.streaming.checkpointLocation</code></td><td>-</td><td>Default checkpoint dir (or per-query option). Required for fault tolerance.</td></tr>
+<tr><td><code>spark.sql.streaming.stateStore.providerClass</code></td><td>HDFSBackedStateStoreProvider</td><td>Use RocksDB provider (<code>org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider</code>) for large state.</td></tr>
+<tr><td><code>spark.sql.streaming.metricsEnabled</code></td><td>false</td><td>Emit streaming metrics.</td></tr>
+<tr><td><code>spark.sql.streaming.minBatchesToRetain</code></td><td>100</td><td>Checkpoint batches kept.</td></tr>
+<tr><td>Kafka source options</td><td>-</td><td><code>maxOffsetsPerTrigger</code> limits batch size; <code>startingOffsets</code>.</td></tr>
+</tbody></table>
+
+<h3>11.11 Hadoop, S3A and Hive</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.hadoop.fs.defaultFS</code></td><td>file:///</td><td>Default file system for bare paths (HDFS URL on Hadoop clusters).</td></tr>
+<tr><td><code>spark.hadoop.fs.s3a.aws.credentials.provider</code></td><td>chain</td><td>How S3A gets credentials. For EKS IRSA with Hadoop 3.3.x: <code>com.amazonaws.auth.WebIdentityTokenCredentialsProvider</code>.</td></tr>
+<tr><td><code>spark.hadoop.fs.s3a.endpoint</code> / <code>.path.style.access</code></td><td>AWS</td><td>For MinIO / custom endpoints / VPC endpoints.</td></tr>
+<tr><td><code>spark.hadoop.fs.s3a.connection.maximum</code></td><td>96 (varies)</td><td>S3 HTTP connections; raise with many cores per executor.</td></tr>
+<tr><td><code>spark.hadoop.fs.s3a.fast.upload</code> / <code>.fast.upload.buffer</code></td><td>true / disk</td><td>Multipart upload buffering (<code>disk</code>, <code>array</code>, <code>bytebuffer</code>).</td></tr>
+<tr><td><code>spark.hadoop.fs.s3a.committer.name</code> + <code>.committer.magic.enabled</code></td><td>file / true (Hadoop 3.3.1+; false before)</td><td>Optional. <code>committer.name</code> picks <code>magic</code> or <code>directory</code>/<code>partitioned</code> committers to avoid slow, non-atomic "rename" on S3. On Hadoop 3.3.1+ (Spark 3.5 has 3.3.4) <code>name=magic</code> alone is enough; the <code>magic.enabled</code> flag is only needed on older Hadoop. Spark also needs the <code>spark-hadoop-cloud</code> bindings (section 13.8).</td></tr>
+<tr><td><code>spark.hadoop.fs.s3a.block.size</code></td><td>32M</td><td>Split size hint for S3 reads.</td></tr>
+<tr><td><code>spark.sql.hive.metastore.version</code> / <code>.jars</code></td><td>2.3.9 / builtin</td><td>Metastore client version (match your Hive/Glue setup).</td></tr>
+<tr><td><code>spark.hadoop.hive.metastore.uris</code></td><td>-</td><td>Thrift URI of the Hive Metastore.</td></tr>
+<tr><td><code>spark.hadoop.hive.metastore.client.factory.class</code></td><td>-</td><td>For AWS Glue Data Catalog: <code>com.amazonaws.glue.catalog.metastore.AWSGlueDataCatalogHiveClientFactory</code> (on EMR).</td></tr>
+</tbody></table>
+
+<h3>11.12 YARN-specific (<code>spark.yarn.*</code>)</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.yarn.queue</code> <span class="pill">core</span></td><td>default</td><td>YARN queue to submit to (also <code>--queue</code>).</td></tr>
+<tr><td><code>spark.yarn.am.memory</code> / <code>spark.yarn.am.cores</code></td><td>512m / 1</td><td>ApplicationMaster size in <b>client</b> mode (in cluster mode the driver's settings apply).</td></tr>
+<tr><td><code>spark.yarn.maxAppAttempts</code></td><td>yarn.resourcemanager.am.max-attempts</td><td>How many times YARN restarts the application after AM/driver failure. Often set to 1 for non-idempotent jobs.</td></tr>
+<tr><td><code>spark.yarn.am.attemptFailuresValidityInterval</code></td><td>-</td><td>Count failures only in this window (long-running streaming apps).</td></tr>
+<tr><td><code>spark.yarn.archive</code> / <code>spark.yarn.jars</code></td><td>-</td><td>Pre-uploaded Spark jars on HDFS; avoids re-uploading ~300 MB on every submit.</td></tr>
+<tr><td><code>spark.yarn.stagingDir</code></td><td>home dir on FS</td><td>Where app files are staged.</td></tr>
+<tr><td><code>spark.yarn.submit.waitAppCompletion</code></td><td>true</td><td>Cluster mode: keep client alive until app ends (false = fire and forget).</td></tr>
+<tr><td><code>spark.yarn.executor.nodeLabelExpression</code> / <code>spark.yarn.am.nodeLabelExpression</code></td><td>-</td><td>Restrict to labelled nodes (e.g. GPU or on-demand nodes).</td></tr>
+<tr><td><code>spark.yarn.tags</code></td><td>-</td><td>YARN application tags.</td></tr>
+<tr><td><code>spark.yarn.principal</code> / <code>spark.yarn.keytab</code> (or <code>--principal</code>, <code>--keytab</code>)</td><td>-</td><td>Kerberos login for long-running apps (token renewal).</td></tr>
+<tr><td><code>spark.yarn.access.hadoopFileSystems</code></td><td>-</td><td>Extra HDFS/cluster URIs for which to obtain delegation tokens.</td></tr>
+<tr><td><code>spark.yarn.historyServer.address</code></td><td>-</td><td>Link from the YARN UI to Spark History Server.</td></tr>
+<tr><td><code>spark.executor.failuresValidityInterval</code> / <code>spark.yarn.max.executor.failures</code></td><td>- / max(2&times;executors, 3)</td><td>Executor failure budget before the app is aborted.</td></tr>
+</tbody></table>
+
+<h3>11.13 Kubernetes-specific (<code>spark.kubernetes.*</code>)</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.kubernetes.container.image</code> <span class="pill">core</span></td><td>(none)</td><td>Image for driver and executors (<code>.driver.container.image</code> / <code>.executor.container.image</code> to differ). Required.</td></tr>
+<tr><td><code>spark.kubernetes.container.image.pullPolicy</code> / <code>.pullSecrets</code></td><td>IfNotPresent / -</td><td>Image pulling. ECR in the same account usually needs no secret on EKS.</td></tr>
+<tr><td><code>spark.kubernetes.namespace</code> <span class="pill">core</span></td><td>default</td><td>Where pods are created.</td></tr>
+<tr><td><code>spark.kubernetes.authenticate.driver.serviceAccountName</code> <span class="pill">core</span></td><td>default SA</td><td>ServiceAccount the driver uses to create executor pods <b>and</b> (via IRSA) to access AWS.</td></tr>
+<tr><td><code>spark.kubernetes.authenticate.executor.serviceAccountName</code></td><td>= driver's</td><td>ServiceAccount for executors.</td></tr>
+<tr><td><code>spark.kubernetes.driver.request.cores</code> / <code>.limit.cores</code></td><td>= driver.cores / unset</td><td>CPU request/limit of the driver pod.</td></tr>
+<tr><td><code>spark.kubernetes.executor.request.cores</code> / <code>.limit.cores</code></td><td>= executor.cores / unset</td><td>Allows fractional CPU requests (e.g. <code>3500m</code> on a 4-vCPU node) so pods fit alongside DaemonSets. Limits can cause CPU throttling.</td></tr>
+<tr><td><code>spark.kubernetes.memoryOverheadFactor</code></td><td>0.1 / 0.4 (non-JVM)</td><td>Older name for the overhead factor.</td></tr>
+<tr><td><code>spark.kubernetes.driver.label.*</code> / <code>.annotation.*</code> (and <code>executor.</code>)</td><td>-</td><td>Pod labels/annotations (cost allocation, Prometheus scraping, IAM).</td></tr>
+<tr><td><code>spark.kubernetes.node.selector.[k]</code> / <code>spark.kubernetes.driver.node.selector.[k]</code> / <code>spark.kubernetes.executor.node.selector.[k]</code></td><td>-</td><td>Schedule on specific nodes (e.g. driver on on-demand, executors on spot).</td></tr>
+<tr><td><code>spark.kubernetes.driver.podTemplateFile</code> / <code>spark.kubernetes.executor.podTemplateFile</code></td><td>-</td><td>YAML pod template for anything not exposed as a conf (tolerations, affinity, sidecars, topology spread).</td></tr>
+<tr><td><code>spark.kubernetes.executor.deleteOnTermination</code></td><td>true</td><td>false keeps finished executor pods for debugging.</td></tr>
+<tr><td><code>spark.kubernetes.driver.pod.name</code></td><td>generated</td><td>Fixed driver pod name (useful for scripts).</td></tr>
+<tr><td><code>spark.kubernetes.file.upload.path</code></td><td>-</td><td>Remote store (e.g. <code>s3a://bucket/uploads</code>) used when submitting local files/jars in cluster mode.</td></tr>
+<tr><td><code>spark.kubernetes.submission.waitAppCompletion</code></td><td>true</td><td>Keep spark-submit alive until the driver pod finishes.</td></tr>
+<tr><td><code>spark.kubernetes.allocation.batch.size</code> / <code>.batch.delay</code></td><td>5 / 1s</td><td>How fast executor pods are requested. Raise batch size for large jobs.</td></tr>
+<tr><td><code>spark.kubernetes.executor.podNamePrefix</code></td><td>app-based</td><td>Prefix for executor pod names.</td></tr>
+<tr><td><code>spark.kubernetes.driver.volumes.[type].[name].mount.path</code> (and <code>executor.</code>)</td><td>-</td><td>Mount <code>emptyDir</code>, <code>hostPath</code>, <code>persistentVolumeClaim</code>, <code>nfs</code>. Volumes named <code>spark-local-dir-*</code> are used as shuffle scratch.</td></tr>
+<tr><td><code>spark.kubernetes.driver.ownPersistentVolumeClaim</code> / <code>.reusePersistentVolumeClaim</code></td><td>false</td><td>Driver-owned PVCs for executors; reuse lets replacement executors recover shuffle data (3.2+).</td></tr>
+<tr><td><code>spark.kubernetes.driverEnv.[NAME]</code> / <code>spark.kubernetes.driver.secrets.*</code> / <code>spark.kubernetes.driver.secretKeyRef.*</code></td><td>-</td><td>Env vars and secrets injection.</td></tr>
+<tr><td><code>spark.kubernetes.scheduler.name</code> / <code>spark.kubernetes.driver.scheduler.name</code></td><td>default-scheduler</td><td>Use Volcano or YuniKorn for gang scheduling and queues.</td></tr>
+<tr><td><code>spark.kubernetes.driver.connectionTimeout</code> / <code>.requestTimeout</code></td><td>10000 ms</td><td>API-server client timeouts.</td></tr>
+<tr><td><code>spark.kubernetes.executor.apiPollingInterval</code> / <code>.missingPodDetectDelta</code></td><td>30s / 30s</td><td>How the driver notices lost executor pods.</td></tr>
+<tr><td><code>spark.kubernetes.executor.checkAllContainers</code></td><td>false</td><td>Treat a failing <i>sidecar</i> container as executor failure (set true if you inject sidecars, e.g. service mesh).</td></tr>
+<tr><td><code>spark.kubernetes.driver.service.deleteOnTermination</code> / <code>spark.kubernetes.driver.service.ipFamilies</code></td><td>true / -</td><td>Headless Service for driver DNS.</td></tr>
+</tbody></table>
+
+<h3>11.14 Security</h3>
+<table class="cfg"><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>spark.authenticate</code> (+ <code>spark.authenticate.secret</code>)</td><td>false</td><td>Shared-secret authentication between Spark components. On YARN the secret is generated automatically; on K8s you must provide it via a Secret.</td></tr>
+<tr><td><code>spark.network.crypto.enabled</code></td><td>false</td><td>Encrypt RPC traffic (needs <code>spark.authenticate=true</code>).</td></tr>
+<tr><td><code>spark.io.encryption.enabled</code></td><td>false</td><td>Encrypt spilled/shuffle files on local disk.</td></tr>
+<tr><td><code>spark.ssl.enabled</code> and <code>spark.ssl.*</code></td><td>false</td><td>TLS for UI and other endpoints.</td></tr>
+<tr><td><code>spark.acls.enable</code> / <code>spark.ui.view.acls</code></td><td>false</td><td>UI access control lists.</td></tr>
+<tr><td><code>spark.ui.filters</code></td><td>-</td><td>Servlet filter for UI authentication (YARN adds its proxy filter automatically).</td></tr>
+<tr><td><code>spark.redaction.regex</code></td><td>(secret|password|token...)</td><td>Hide sensitive values in UI/logs.</td></tr>
+</tbody></table>
+
+<div class="box note"><b>Where to find everything else</b>
+<code>spark.apache.org/docs/3.5.3/configuration.html</code>, <code>/running-on-yarn.html</code>, <code>/running-on-kubernetes.html</code>, <code>/sql-performance-tuning.html</code>, <code>/structured-streaming-programming-guide.html</code>. In a running <code>spark-shell</code>, <code>spark.sql("SET -v").show(1000, false)</code> lists every SQL config with its default and description.</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="yarn">
+<h2><span class="num">12</span>Spark on Hadoop (YARN + HDFS)</h2>
+<p>"Hadoop" here means two separate services Spark can use: <b>HDFS</b> (storage) and <b>YARN</b> (resource management). Spark on Hadoop is the classic enterprise deployment (Cloudera/Hortonworks lineage, on-prem clusters, AWS EMR on EC2).</p>
+
+<h3>12.1 The Hadoop pieces in plain language</h3>
+<table>
+<tr><th>Piece</th><th>Role</th><th>Analogy</th></tr>
+<tr><td><b>HDFS NameNode</b></td><td>Metadata: which files exist, which DataNodes hold each block</td><td>Library catalogue</td></tr>
+<tr><td><b>HDFS DataNode</b></td><td>Stores file blocks (128 MB default, 3 replicas)</td><td>Bookshelves</td></tr>
+<tr><td><b>YARN ResourceManager (RM)</b></td><td>Cluster-wide scheduler; decides who gets containers, enforces queues</td><td>Building manager</td></tr>
+<tr><td><b>YARN NodeManager (NM)</b></td><td>Per-machine agent; launches and monitors containers, enforces memory limits</td><td>Floor supervisor</td></tr>
+<tr><td><b>Container</b></td><td>A bundle of memory + vcores on one NM</td><td>A rented desk</td></tr>
+<tr><td><b>ApplicationMaster (AM)</b></td><td>The first container of an app; negotiates more containers with the RM</td><td>Your project lead</td></tr>
+</table>
+<p>The key trick: <b>DataNodes and NodeManagers run on the same machines</b>. Compute goes to where the data is (data locality).</p>
+
+<h3>12.2 What happens on <code>spark-submit --master yarn --deploy-mode cluster</code></h3>
+<div class="flow">
+<div><b>1. Client</b>uploads your jar + Spark jars to HDFS staging dir; asks RM to start an app</div><i>&rarr;</i>
+<div><b>2. RM</b>allocates container #1 on some NM and starts the <b>ApplicationMaster</b></div><i>&rarr;</i>
+<div><b>3. AM = driver</b>(cluster mode) your <code>main()</code> runs inside the AM container</div><i>&rarr;</i>
+<div><b>4. Driver asks RM</b>for N executor containers (with locality hints from HDFS block locations)</div><i>&rarr;</i>
+<div><b>5. NMs launch executors</b>; they register with the driver and run tasks</div>
+</div>
+<div class="grid">
+<div class="card"><b>yarn-cluster</b><br>Driver in the AM container (inside the cluster). Client may exit. Logs via <code>yarn logs -applicationId application_...</code>. Use for production.</div>
+<div class="card"><b>yarn-client</b><br>Driver on the submitting machine; the AM only requests executors. Interactive shells and notebooks. The client machine must stay up and be reachable from executors.</div>
+</div>
+
+<h3>12.3 Container sizing: the YARN memory formula</h3>
+<pre data-l="text"><code>container request = spark.executor.memory + spark.executor.memoryOverhead (+ offHeap.size + pyspark.memory)
+                  rounded UP to a multiple of yarn.scheduler.minimum-allocation-mb
+must be &lt;= yarn.scheduler.maximum-allocation-mb  (else the app is rejected at submit)
+all containers on a node must fit within yarn.nodemanager.resource.memory-mb (and ...cpu-vcores)</code></pre>
+<div class="card">
+<b>Worked sizing example (starting point, not gospel)</b><br>
+Cluster: 10 NodeManagers, each exposing 16 vcores and 64 GB to YARN (leaving the OS and Hadoop daemons their share).
+<ul>
+<li>Leave 1 vcore and ~1 GB per node for the OS/daemons: 15 vcores, 63 GB usable per node.</li>
+<li>5 cores per executor &rarr; 15 / 5 = <b>3 executors per node</b> &rarr; 30 total; leave 1 for the AM &rarr; <code>--num-executors 29</code> (or let dynamic allocation decide).</li>
+<li>Memory per executor slot: 63 GB / 3 = 21 GB. Overhead &asymp; 10% &asymp; 2 GB &rarr; <code>--executor-memory 19g</code>.</li>
+<li>Check that 19g + 2g = 21 GB &le; <code>yarn.scheduler.maximum-allocation-mb</code>.</li>
+<li>Why ~5 cores? Beyond ~5 concurrent tasks per JVM, HDFS client throughput and GC contention tend to hurt. It is a heuristic; measure.</li>
+</ul></div>
+
+<h3>12.4 Data locality: the big HDFS advantage</h3>
+<p>The scheduler tries, in order: <code>PROCESS_LOCAL</code> (data cached in this executor's JVM) &rarr; <code>NODE_LOCAL</code> (data on this machine's disk, typically an HDFS block replica) &rarr; <code>RACK_LOCAL</code> &rarr; <code>ANY</code>. It waits <code>spark.locality.wait</code> (3s) for a better slot before downgrading. Reading a block locally avoids the network. See the "Locality Level" column in the Stages tab.</p>
+
+<h3>12.5 Shuffle service and dynamic allocation on YARN</h3>
+<p>Dynamic allocation removes idle executors, but their shuffle files would vanish. YARN's answer is the <b>Spark External Shuffle Service</b>: a long-running daemon inside every NodeManager (an "auxiliary service") that serves shuffle files from local disk even after the executor is gone.</p>
+<pre data-l="xml"><code>&lt;!-- yarn-site.xml on every NodeManager; also put spark-&lt;ver&gt;-yarn-shuffle.jar on the NM classpath --&gt;
+&lt;property&gt;&lt;name&gt;yarn.nodemanager.aux-services&lt;/name&gt;&lt;value&gt;mapreduce_shuffle,spark_shuffle&lt;/value&gt;&lt;/property&gt;
+&lt;property&gt;&lt;name&gt;yarn.nodemanager.aux-services.spark_shuffle.class&lt;/name&gt;
+          &lt;value&gt;org.apache.spark.network.yarn.YarnShuffleService&lt;/value&gt;&lt;/property&gt;</code></pre>
+<pre data-l="bash"><code>--conf spark.shuffle.service.enabled=true \
+--conf spark.dynamicAllocation.enabled=true \
+--conf spark.dynamicAllocation.minExecutors=2 --conf spark.dynamicAllocation.maxExecutors=50</code></pre>
+<p>Since Spark 3.0 you can alternatively use <code>shuffleTracking</code> (no daemon, but executors holding shuffle data stay alive longer).</p>
+
+<h3>12.6 Queues, security, logs</h3>
+<ul>
+<li><b>Queues</b>: YARN's Capacity or Fair Scheduler splits the cluster between teams. Submit with <code>--queue etl</code>. If your queue is full, the app sits in <code>ACCEPTED</code> state ("waiting for resources"). Preemption may kill your containers when another queue reclaims its capacity.</li>
+<li><b>Kerberos</b>: secured clusters need a ticket (<code>kinit</code>) or <code>--principal user@REALM --keytab /path/user.keytab</code>. Spark gets <b>delegation tokens</b> for HDFS/Hive/HBase and renews them for long jobs.</li>
+<li><b>Logs</b>: after the app ends, NodeManagers aggregate container logs to HDFS: <code>yarn logs -applicationId application_1700000000000_0042</code>. Live view: YARN RM UI &rarr; ApplicationMaster link proxies to the Spark UI (port 4040 of the driver).</li>
+<li><b>Hadoop config discovery</b>: Spark finds the cluster via <code>HADOOP_CONF_DIR</code>/<code>YARN_CONF_DIR</code> (<code>core-site.xml</code>, <code>hdfs-site.xml</code>, <code>yarn-site.xml</code>). Without it you get <code>Exception: When running with master 'yarn' either HADOOP_CONF_DIR or YARN_CONF_DIR must be set</code>.</li>
+<li><b>Speed-up</b>: set <code>spark.yarn.archive=hdfs:///spark/spark-libs.zip</code> to avoid uploading Spark's jars each submit.</li>
+<li><b>Hive</b>: with <code>enableHiveSupport()</code> and <code>hive-site.xml</code> in <code>conf/</code>, Spark SQL reads Hive tables via the Hive Metastore.</li>
+</ul>
+
+<h3>12.7 Typical YARN errors and fixes</h3>
+<table>
+<tr><th>Message</th><th>Cause</th><th>Fix</th></tr>
+<tr><td><code>Container killed by YARN for exceeding memory limits. 10.1 GB of 10 GB physical memory used</code></td><td>Heap + off-heap exceeded the container</td><td>Raise <code>spark.executor.memoryOverhead</code> (e.g. 2-4g); reduce cores per executor; fix skew.</td></tr>
+<tr><td><code>Requested executor memory ... above the max threshold</code></td><td>Container &gt; <code>yarn.scheduler.maximum-allocation-mb</code></td><td>Lower request or ask admins to raise.</td></tr>
+<tr><td>App stuck in ACCEPTED</td><td>Queue/cluster has no free resources (or AM can't fit)</td><td>Check queue capacity; lower requested resources; <code>spark.yarn.am.memory</code>.</td></tr>
+<tr><td><code>Application failed 2 times due to AM Container ... exited with exitCode: 13</code></td><td>Driver crashed early; or code called <code>.master("local")</code> hard-coded</td><td>Read the driver log (<code>yarn logs</code>); remove hard-coded master.</td></tr>
+<tr><td><code>ExecutorLostFailure ... Container marked as failed ... exit status: -100</code></td><td>Node lost / preempted / decommissioned</td><td>Usually transient; check node health; enable shuffle service.</td></tr>
+<tr><td><code>FetchFailedException</code></td><td>Executor with shuffle data died</td><td>External shuffle service; raise <code>spark.shuffle.io.maxRetries</code>; fix memory.</td></tr>
+</table>
+<div class="box note"><b>AWS EMR (EC2)</b> is "Spark on YARN" with AWS-managed HDFS (on instance disks, ephemeral) and EMRFS (S3). Everything above applies; the main difference is that data normally lives in <b>S3</b>, so you lose HDFS locality and use S3A/EMRFS committers (see section 13.8).</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="eks">
+<h2><span class="num">13</span>Spark on EKS (Kubernetes on AWS)</h2>
+<p>Here "EKS" = Amazon Elastic Kubernetes Service, a managed Kubernetes control plane. Spark treats it as a <b>generic Kubernetes</b> cluster (the same applies to GKE, AKS, on-prem). There is <b>no YARN, no HDFS, no NodeManager, and no Spark Master</b>: Kubernetes itself starts the driver and executors as <b>pods</b>.</p>
+
+<h3>13.1 Mental model</h3>
+<div class="box ana"><b>Analogy</b> YARN is a coworking space with its own receptionist (RM) and desks (containers) next to the filing room (HDFS). Kubernetes is a general-purpose building: any company can rent rooms (pods), the files are stored off-site (S3), and you bring your own furniture (a Docker image with Spark and your code inside).</div>
+
+<svg viewBox="0 0 900 330" role="img" aria-label="Spark on EKS">
+<rect class="b" x="10" y="10" width="880" height="310" rx="14"/><text x="25" y="32" font-weight="700">EKS cluster (VPC)</text>
+<rect class="m" x="30" y="50" width="200" height="90" rx="10"/><text x="45" y="75" font-weight="700">Control plane</text><text class="sm" x="45" y="95">API server, scheduler</text><text class="sm" x="45" y="113">(managed by AWS)</text>
+<rect class="d" x="270" y="50" width="200" height="90" rx="10"/><text x="285" y="75" font-weight="700">Driver pod</text><text class="sm" x="285" y="95">your main(); Service for DNS</text><text class="sm" x="285" y="113">ServiceAccount + IRSA role</text>
+<rect class="e" x="510" y="50" width="170" height="90" rx="10"/><text x="525" y="75" font-weight="700">Executor pod 1</text><text class="sm" x="525" y="95">on node A (on-demand/spot)</text>
+<rect class="e" x="700" y="50" width="170" height="90" rx="10"/><text x="715" y="75" font-weight="700">Executor pod N</text><text class="sm" x="715" y="95">on node B</text>
+<path class="ln" d="M270,95 L230,95"/><text class="sm" x="232" y="88">create pods</text>
+<path class="ln" d="M470,95 L510,95"/>
+<rect class="p" x="270" y="180" width="200" height="50" rx="10"/><text x="285" y="210">Karpenter / Cluster Autoscaler</text>
+<rect class="b" x="510" y="180" width="360" height="50" rx="10"/><text x="525" y="210">EC2 worker nodes (managed node groups)</text>
+<rect class="m" x="30" y="260" width="200" height="45" rx="10"/><text x="45" y="288">ECR: Spark image</text>
+<rect class="m" x="270" y="260" width="300" height="45" rx="10"/><text x="285" y="288">S3: input / output / event logs</text>
+<rect class="m" x="610" y="260" width="260" height="45" rx="10"/><text x="625" y="288">CloudWatch / Prometheus / Grafana</text>
+</svg>
+
+<h3>13.2 What spark-submit does on Kubernetes (cluster mode)</h3>
+<ol>
+<li><code>spark-submit</code> talks to the K8s API server (using your <code>kubeconfig</code> credentials) and creates the <b>driver pod</b> from your image.</li>
+<li>The driver starts, then (using its ServiceAccount) asks the API server to create <b>executor pods</b> (<code>spark.executor.instances</code>, or as many as dynamic allocation wants). Executor pods are <i>owned by</i> the driver pod, so if the driver pod is deleted Kubernetes garbage-collects the executors.</li>
+<li>kube-scheduler places pods on nodes. If no node has room, the pods are <code>Pending</code> until the autoscaler (Karpenter / Cluster Autoscaler) adds EC2 nodes (this takes 1-5 minutes).</li>
+<li>Nodes pull the image from ECR, executors start and connect back to the driver through a headless Service.</li>
+<li>Job runs. On completion the driver pod ends in <code>Completed</code> (kept for logs); executor pods are deleted.</li>
+</ol>
+<p>Driver pod states: <code>kubectl get pods -n spark-jobs</code>, logs: <code>kubectl logs -f &lt;driver-pod&gt;</code>, UI: <code>kubectl port-forward &lt;driver-pod&gt; 4040:4040</code>.</p>
+
+<h3>13.3 Prerequisites checklist</h3>
+<ol>
+<li>An EKS cluster with worker capacity (managed node groups, or Karpenter) in subnets with enough free IPs (every pod gets a VPC IP with the default CNI).</li>
+<li>A <b>container image</b> with Spark + your jar + S3 libraries, pushed to ECR.</li>
+<li>A <b>namespace</b>, a <b>ServiceAccount</b> and <b>RBAC</b> so the driver may create/list/watch/delete pods, services and configmaps.</li>
+<li>An <b>IAM role for the ServiceAccount (IRSA)</b> or EKS Pod Identity granting S3 (and other AWS) access. No access keys in the config.</li>
+<li>An S3 bucket for data and for Spark event logs.</li>
+<li>A way to submit: <code>spark-submit</code> from a bastion/CI, the <b>Spark Operator</b>, <b>EMR on EKS</b>, or an orchestrator (Airflow, Argo).</li>
+</ol>
+
+<h3>13.4 Build the image</h3>
+<pre data-l="dockerfile"><code># Official Spark image; pick tag matching your Spark/Scala/Java versions
+FROM apache/spark:3.5.3-scala2.12-java17-ubuntu
+USER root
+# S3A needs hadoop-aws matching the Hadoop version Spark 3.5 ships (3.3.4) + matching AWS SDK bundle
+ADD --chmod=644 https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar /opt/spark/jars/
+ADD --chmod=644 https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar /opt/spark/jars/
+COPY target/sales-job.jar /opt/app/sales-job.jar
+USER 185                                   # the non-root "spark" user in the official image</code></pre>
+<pre data-l="bash"><code>docker build -t &lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com/spark-sales:1.0 .
+aws ecr get-login-password | docker login --username AWS --password-stdin &lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com
+docker push &lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com/spark-sales:1.0
+# Alternative: $SPARK_HOME/bin/docker-image-tool.sh -r &lt;repo&gt; -t 1.0 build push</code></pre>
+<div class="box warn"><b>Version lock-step</b> <code>hadoop-aws</code> <b>must</b> equal the <code>hadoop-client-api</code> version inside Spark's <code>jars/</code> folder (3.3.4 for Spark 3.5.x; 3.4.1 for Spark 4.0, which uses AWS SDK v2). Mismatches produce <code>NoSuchMethodError</code>/<code>ClassNotFoundException</code> in S3A. Also: IRSA needs an AWS SDK recent enough to understand web-identity tokens (1.12.x is fine).</div>
+
+<h3>13.5 Namespace, RBAC and IRSA</h3>
+<pre data-l="yaml"><code>apiVersion: v1
+kind: Namespace
+metadata: {name: spark-jobs}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark
+  namespace: spark-jobs
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::&lt;acct&gt;:role/spark-s3-role   # IRSA: this SA assumes this IAM role
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: spark-role, namespace: spark-jobs}
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "persistentvolumeclaims"]
+  verbs: ["create", "get", "list", "watch", "delete", "deletecollection", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: spark-rb, namespace: spark-jobs}
+subjects: [{kind: ServiceAccount, name: spark, namespace: spark-jobs}]
+roleRef: {kind: Role, name: spark-role, apiGroup: rbac.authorization.k8s.io}</code></pre>
+<p>The IAM role needs a trust policy for the cluster's OIDC provider scoped to <code>system:serviceaccount:spark-jobs:spark</code>, and a policy allowing <code>s3:GetObject</code>, <code>s3:PutObject</code>, <code>s3:DeleteObject</code>, <code>s3:ListBucket</code> on your buckets. (Alternative: EKS Pod Identity.)</p>
+
+<h3>13.6 The submit command</h3>
+<pre data-l="bash"><code>spark-submit \
+  --master k8s://https://&lt;CLUSTER-ID&gt;.gr7.&lt;region&gt;.eks.amazonaws.com:443 \
+  --deploy-mode cluster --name sales-job --class demo.SalesJob \
+  --conf spark.kubernetes.namespace=spark-jobs \
+  --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark \
+  --conf spark.kubernetes.container.image=&lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com/spark-sales:1.0 \
+  --conf spark.driver.memory=4g --conf spark.executor.memory=8g --conf spark.executor.cores=4 \
+  --conf spark.kubernetes.executor.request.cores=3500m \
+  --conf spark.dynamicAllocation.enabled=true \
+  --conf spark.dynamicAllocation.shuffleTracking.enabled=true \
+  --conf spark.dynamicAllocation.minExecutors=2 --conf spark.dynamicAllocation.maxExecutors=40 \
+  --conf spark.hadoop.fs.s3a.aws.credentials.provider=com.amazonaws.auth.WebIdentityTokenCredentialsProvider \
+  --conf spark.eventLog.enabled=true --conf spark.eventLog.dir=s3a://my-bucket/spark-events \
+  local:///opt/app/sales-job.jar s3a://my-bucket/in s3a://my-bucket/out</code></pre>
+<p>Find the endpoint: <code>aws eks describe-cluster --name &lt;c&gt; --query cluster.endpoint</code>, or <code>kubectl cluster-info</code>.</p>
+
+<h3>13.7 Spark Operator (declarative alternative)</h3>
+<p>The Kubeflow <b>Spark Operator</b> (installed with Helm) adds a <code>SparkApplication</code> custom resource so jobs are YAML objects, ideal for GitOps, Argo Workflows and Airflow.</p>
+<pre data-l="yaml"><code>apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata: {name: sales-job, namespace: spark-jobs}
+spec:
+  type: Scala                # Java | Scala | Python | R
+  mode: cluster
+  image: &lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com/spark-sales:1.0
+  mainClass: demo.SalesJob
+  mainApplicationFile: local:///opt/app/sales-job.jar
+  arguments: ["s3a://my-bucket/in", "s3a://my-bucket/out"]
+  sparkVersion: "3.5.3"
+  restartPolicy: {type: OnFailure, onFailureRetries: 2}
+  sparkConf:
+    spark.eventLog.enabled: "true"
+    spark.eventLog.dir: s3a://my-bucket/spark-events
+  driver:  {cores: 1, memory: 4g, serviceAccount: spark}
+  executor: {instances: 10, cores: 4, memory: 8g}</code></pre>
+
+<h3>13.8 What is genuinely different on EKS (and why it bites)</h3>
+<div class="grid">
+<div class="card"><b>Storage: S3 instead of HDFS</b><ul>
+<li>No data locality: all reads cross the network. Set <code>spark.locality.wait=0</code>.</li>
+<li>S3 is an object store: "rename" = copy + delete, not atomic. The default output committer is slow and can leave partial output. Use the <b>S3A "magic" committer</b> (needs the <code>spark-hadoop-cloud</code> module):
+<pre style="font-size:11.5px"><code>spark.hadoop.fs.s3a.committer.name=magic
+spark.hadoop.fs.s3a.committer.magic.enabled=true
+spark.sql.sources.commitProtocolClass=org.apache.spark.internal.io.cloud.PathOutputCommitProtocol
+spark.sql.parquet.output.committer.class=org.apache.spark.internal.io.cloud.BindingParquetOutputCommitter</code></pre></li>
+<li>S3 has been strongly consistent since December 2020, so the old "eventual consistency" workarounds (S3Guard) are obsolete.</li>
+<li>Many small files = many S3 LIST/GET calls and request throttling (503 SlowDown). Compact files; prefer Parquet; consider table formats (Iceberg/Delta/Hudi).</li></ul></div>
+<div class="card"><b>Shuffle: no external shuffle service</b><ul>
+<li>Shuffle files live on the executor pod's local disk. When the pod goes, the files go.</li>
+<li>Dynamic allocation therefore uses <code>shuffleTracking</code> (keep executors alive while they hold needed shuffle data), which makes scale-down less aggressive than on YARN.</li>
+<li>Default scratch is the container's writable layer or <code>emptyDir</code> on the node's root volume (small, slow, counts toward ephemeral-storage limits and can cause pod <i>eviction</i>). Mount fast storage: an <code>emptyDir</code>/<code>hostPath</code> volume named <code>spark-local-dir-1</code> on NVMe instance store, or an EBS-backed PVC.</li>
+<li>Spot interruptions: enable <code>spark.decommission.enabled</code> + <code>spark.storage.decommission.enabled</code> + <code>...shuffleBlocks.enabled</code> to migrate blocks before the node dies; use PVC reuse for stronger recovery.</li></ul></div>
+<div class="card"><b>Resources &amp; scheduling</b><ul>
+<li>Pod memory limit = executor memory + overhead. Exceeding it = <code>OOMKilled</code> (exit 137).</li>
+<li>No YARN queues: use Kubernetes namespaces + ResourceQuota/LimitRange, priority classes; for queues/gang scheduling add Volcano or YuniKorn (<code>spark.kubernetes.scheduler.name</code>). Without gang scheduling, many jobs can each get only a driver and starve (deadlock) when the cluster is full.</li>
+<li>Node startup latency: pending executors wait for Karpenter / Cluster Autoscaler to launch EC2 nodes. Keep a warm buffer or use overprovisioning pods.</li>
+<li>CPU: set requests slightly under node allocatable (<code>spark.kubernetes.executor.request.cores=3500m</code> on 4 vCPU) so executors fit next to DaemonSets (CNI, kube-proxy, log agents).</li>
+<li>Pod IPs: with the AWS VPC CNI each pod consumes a VPC IP; large jobs can exhaust subnet IPs (consider prefix delegation or custom networking).</li></ul></div>
+<div class="card"><b>Security &amp; identity</b><ul>
+<li>No Kerberos/HDFS delegation tokens; instead <b>IAM Roles for Service Accounts</b> (or Pod Identity) give temporary S3 credentials to the pod.</li>
+<li>RBAC controls what the driver may do inside Kubernetes. Use separate ServiceAccounts per team/job class with least privilege.</li>
+<li>Secrets via Kubernetes Secrets (<code>spark.kubernetes.driver.secrets.*</code>) or AWS Secrets Manager CSI driver. For <code>spark.authenticate</code>, you must supply the shared secret yourself.</li></ul></div>
+<div class="card"><b>Logs, UI, history</b><ul>
+<li>No YARN log aggregation. Pod logs vanish when executor pods are deleted. Ship them with Fluent Bit / CloudWatch / Loki, or set <code>spark.kubernetes.executor.deleteOnTermination=false</code> while debugging.</li>
+<li>Driver UI via <code>kubectl port-forward</code> or an Ingress. Persist event logs to S3 and run a <b>Spark History Server</b> (Helm chart, or a Deployment) reading <code>s3a://.../spark-events</code>.</li>
+<li>Metrics: <code>spark.ui.prometheus.enabled=true</code> plus pod annotations or ServiceMonitors.</li></ul></div>
+<div class="card"><b>Dependencies &amp; reproducibility</b><ul>
+<li>Everything is baked into the image: reproducible, but a code change = rebuild + push + (slow) image pull on new nodes. Mitigate with small images, node image caching, ECR pull-through, or SOCI/lazy-loading.</li>
+<li>Avoid <code>--packages</code> at runtime in production (downloads on every driver start); bake jars in the image.</li>
+<li>Version upgrades are an image-tag change; you can run Spark 3.4 and 3.5 jobs side by side.</li></ul></div>
+</div>
+
+<h3>13.9 EMR on EKS</h3>
+<p><b>Amazon EMR on EKS</b> is a managed layer on top of your EKS cluster: you register a <i>virtual cluster</i> against a namespace and submit jobs through the EMR API (<code>aws emr-containers start-job-run</code>). AWS supplies an optimised Spark runtime image, manages the job-runner pods, IAM job-execution roles (IRSA under the hood), and integrates with CloudWatch/S3 logging and Managed Endpoints for Studio notebooks. You still pay for EC2 nodes plus an EMR uplift per vCPU/GB. Pick it when you want EMR-grade features without running your own operator and images. (Spark on EKS "by hand" = more control, less AWS-specific lock-in.)</p>
+
+<h3>13.10 Practice locally for free</h3>
+<pre data-l="bash"><code>brew install kind kubectl && kind create cluster --name spark
+kubectl create namespace spark-jobs
+kubectl create serviceaccount spark -n spark-jobs
+kubectl create rolebinding spark-rb --clusterrole=edit --serviceaccount=spark-jobs:spark -n spark-jobs
+spark-submit --master k8s://$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}') \
+  --deploy-mode cluster --name pi --class org.apache.spark.examples.SparkPi \
+  --conf spark.kubernetes.container.image=apache/spark:3.5.3 \
+  --conf spark.kubernetes.namespace=spark-jobs \
+  --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark \
+  --conf spark.executor.instances=2 \
+  local:///opt/spark/examples/jars/spark-examples_2.12-3.5.3.jar 1000
+kubectl get pods -n spark-jobs -w</code></pre>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="cmp">
+<h2><span class="num">14</span>Is Spark's behaviour different on Hadoop vs EKS?</h2>
+<p><b>Short answer:</b> your <i>code</i> and Spark's <i>engine</i> (DAG, stages, tasks, Catalyst, AQE, memory model, shuffle algorithm) are identical. What differs is the <i>infrastructure around it</i>: how resources are granted, where data lives, how shuffle files survive, how you authenticate, and where logs go. Those differences change performance, cost and failure modes.</p>
+<table>
+<tr><th>Aspect</th><th>Spark on Hadoop (YARN + HDFS)</th><th>Spark on EKS (Kubernetes + S3)</th></tr>
+<tr><td>Resource manager</td><td>YARN ResourceManager/NodeManagers</td><td>Kubernetes API server + kube-scheduler</td></tr>
+<tr><td>Unit of execution</td><td>YARN container (JVM launched by NM)</td><td>Pod (container launched from your image)</td></tr>
+<tr><td>Driver (cluster mode)</td><td>Inside the ApplicationMaster container</td><td>Dedicated driver pod</td></tr>
+<tr><td>Submit master URL</td><td><code>yarn</code> (reads <code>HADOOP_CONF_DIR</code>)</td><td><code>k8s://https://api-server:443</code> (reads kubeconfig)</td></tr>
+<tr><td>Code/dependency distribution</td><td>Uploaded to HDFS staging each submit; classpath shared with Hadoop libs</td><td>Baked into Docker image (<code>local://</code>) or uploaded to S3</td></tr>
+<tr><td>Storage</td><td>HDFS: co-located, block-aware, rename is atomic &amp; cheap</td><td>S3: remote, no locality, rename non-atomic, needs S3A committers</td></tr>
+<tr><td>Data locality</td><td>Yes: NODE_LOCAL / RACK_LOCAL scheduling</td><td>None for S3. Network throughput and request rates dominate.</td></tr>
+<tr><td>Compute/storage coupling</td><td>Tightly coupled: scale together</td><td>Decoupled: scale compute to zero while data stays in S3</td></tr>
+<tr><td>Shuffle durability</td><td>External Shuffle Service in NM survives executor loss</td><td>No service: shuffle tracking, decommissioning, PVC reuse (or remote shuffle plugins)</td></tr>
+<tr><td>Dynamic allocation</td><td>Mature (shuffle service)</td><td>Works via shuffle tracking; coarser scale-down</td></tr>
+<tr><td>Elasticity</td><td>Fixed nodes (EMR can resize); YARN queues share them</td><td>Autoscaler adds EC2 nodes on demand (1-5 min latency), good with spot</td></tr>
+<tr><td>Multi-tenancy</td><td>Queues, preemption (Capacity/Fair scheduler)</td><td>Namespaces, ResourceQuota, priority classes, optional Volcano/YuniKorn</td></tr>
+<tr><td>Memory enforcement</td><td>NodeManager kills container over limit ("exceeding memory limits")</td><td>cgroups/kubelet: <code>OOMKilled</code> (137) or eviction for ephemeral storage</td></tr>
+<tr><td>Identity &amp; security</td><td>Kerberos, delegation tokens, Ranger/Sentry, HDFS ACLs</td><td>RBAC, IRSA / Pod Identity, S3 bucket policies, K8s Secrets, network policies</td></tr>
+<tr><td>Logs</td><td>YARN log aggregation, <code>yarn logs</code></td><td>Pod logs, need to ship to CloudWatch/S3/Loki; driver logs via <code>kubectl logs</code></td></tr>
+<tr><td>Spark UI access</td><td>RM proxy link</td><td>Port-forward / Ingress; History Server on S3 event logs</td></tr>
+<tr><td>Startup latency</td><td>Seconds to a minute (containers on running nodes)</td><td>Seconds to minutes (image pull, possibly node scale-up)</td></tr>
+<tr><td>Ops burden</td><td>Run/patch Hadoop stack (or use EMR/Cloudera)</td><td>Run/patch Kubernetes add-ons (CNI, autoscaler, operator, image pipeline), but shared with other workloads</td></tr>
+<tr><td>Cost model</td><td>Always-on cluster (paid even when idle) unless EMR transient</td><td>Pay for nodes while pods run; spot-friendly; but S3 requests and cross-AZ traffic cost money</td></tr>
+<tr><td>Typical failure modes</td><td>Queue starvation, container killed (overhead), NameNode/RM issues, Kerberos expiry</td><td>Pending pods (no capacity/IPs), ImagePullBackOff, RBAC "forbidden", S3 throttling, executor loss on spot, driver can't be reached</td></tr>
+</table>
+<div class="box tip"><b>When to choose which</b>
+<ul>
+<li><b>YARN/HDFS</b>: you already run Hadoop, need data locality on huge steady-state ETL, rely on Kerberos/Ranger, and have a fixed-size cluster.</li>
+<li><b>EKS + S3</b>: cloud-native, bursty/variable workloads, data already in S3, many teams sharing one Kubernetes platform, want container isolation and spot savings.</li>
+</ul></div>
+<div class="box note"><b>Same program, different configs</b> In practice the Scala/Java code is unchanged. You change only: <code>--master</code>, the file URIs (<code>hdfs://</code> &rarr; <code>s3a://</code>), the packaging (jar on HDFS &rarr; image), and a handful of resource/shuffle/credential configs. Keep everything environment-specific out of the code (arguments + <code>--conf</code>).</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="tune">
+<h2><span class="num">15</span>Tuning and troubleshooting playbook</h2>
+<h3>15.1 The tuning order (80/20)</h3>
+<ol>
+<li><b>Read less data</b>: columnar format (Parquet/ORC), select only needed columns, filter early, partition tables by common filter columns (so Spark prunes whole directories).</li>
+<li><b>Avoid or shrink shuffles</b>: broadcast the small side of joins; pre-aggregate; do not <code>distinct</code>/<code>groupBy</code> on high-cardinality columns needlessly.</li>
+<li><b>Get partition counts right</b>: aim for roughly 2-4 tasks per core and partitions of ~100-200 MB. Leave AQE on.</li>
+<li><b>Fix skew</b>: one key holding most rows makes one task run forever. AQE skew join handles many joins; otherwise salt the key (add random suffix, aggregate twice).</li>
+<li><b>Right-size executors</b>: 4-5 cores, enough memory, adequate overhead. Prefer fewer big executors to thousands of tiny ones, but not huge heaps (&gt;32 GB) with long GC pauses.</li>
+<li><b>Cache only what is reused</b>; unpersist when done.</li>
+<li><b>Avoid UDFs</b> where built-ins exist; if needed, vectorised/pandas UDFs (Python) or typed Scala functions.</li>
+<li><b>Output files</b>: avoid thousands of tiny files (<code>coalesce</code> before write, or <code>maxRecordsPerFile</code>); avoid one giant file.</li>
+</ol>
+
+<h3>15.2 Diagnosis table</h3>
+<table>
+<tr><th>Symptom</th><th>Look at</th><th>Likely cause &rarr; action</th></tr>
+<tr><td>One task takes 10&times; the median in a stage</td><td>Stages tab &rarr; task time distribution; shuffle read size</td><td>Data skew &rarr; AQE skew, salting, broadcast join.</td></tr>
+<tr><td>Job slow, lots of spill (memory/disk) in stage</td><td>Stage details &rarr; "Spill (memory/disk)"</td><td>Partitions too big &rarr; more shuffle partitions, more memory per core.</td></tr>
+<tr><td>Thousands of tiny tasks, each ms</td><td>Stages: &gt;10k tasks, short duration</td><td>Too many partitions/small files &rarr; coalesce, AQE, raise <code>maxPartitionBytes</code>.</td></tr>
+<tr><td><code>OutOfMemoryError: Java heap space</code> in executor</td><td>Executors tab, GC time</td><td>Big partitions / skew / large broadcast &rarr; more partitions, memory, avoid <code>collect_list</code> blow-ups.</td></tr>
+<tr><td>OOM in driver</td><td>Driver log</td><td><code>collect()</code>, huge broadcast, too many partitions &rarr; raise <code>spark.driver.memory</code>, write to storage instead of collecting.</td></tr>
+<tr><td><code>Task not serializable</code></td><td>Stack trace names the class</td><td>Closure captures non-serialisable object/enclosing class &rarr; make it <code>Serializable</code>, copy to local val, create inside <code>mapPartitions</code>.</td></tr>
+<tr><td><code>Total size of serialized results ... bigger than spark.driver.maxResultSize</code></td><td>Driver log</td><td>Too much data returned to driver &rarr; do not collect; or raise limit modestly.</td></tr>
+<tr><td><code>Executor heartbeat timed out</code>, many GC pauses</td><td>Executors tab (GC time &gt; 10%)</td><td>Memory pressure &rarr; more memory/less cores/Kryo; raise <code>spark.network.timeout</code>.</td></tr>
+<tr><td>Executors idle, cores unused</td><td>Executors/Stages tabs</td><td>Too few partitions (&lt; total cores) &rarr; repartition; or tiny file count.</td></tr>
+<tr><td><code>ClassNotFoundException</code> / <code>NoSuchMethodError</code></td><td>Stack trace</td><td>Missing jar on cluster, or Scala 2.12/2.13 mismatch, or dependency conflict &rarr; shade/relocate, check versions.</td></tr>
+<tr><td>Job "hangs" at start</td><td>Cluster manager UI / <code>kubectl get pods</code></td><td>No resources: queue full / pods Pending (capacity, quota, IPs).</td></tr>
+<tr><td>Setting seems ignored</td><td>UI Environment tab</td><td>Overridden by code (precedence), or set too late, or wrong key spelling.</td></tr>
+</table>
+<h3>15.3 Habits that save you</h3>
+<ul>
+<li>Always call <code>explain()</code> on new heavy queries before running them at scale.</li>
+<li>Test on a small sample locally (<code>local[*]</code>, <code>df.limit(10000)</code>) before launching the full job.</li>
+<li>Turn on <code>spark.eventLog.enabled</code> everywhere so you can debug finished jobs.</li>
+<li>Name your jobs and stages (<code>spark.sparkContext.setJobDescription("...")</code>) to read the UI easily.</li>
+<li>Keep configs in a version-controlled file per environment (<code>--properties-file</code>), not scattered in code.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="end">
+<h2><span class="num">16</span>Glossary, self-test and learning roadmap</h2>
+
+<h3>16.1 Glossary</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>AQE</td><td>Adaptive Query Execution: re-plans using runtime statistics.</td></tr>
+<tr><td>Application</td><td>One running <code>SparkSession</code>/driver and its executors.</td></tr>
+<tr><td>ApplicationMaster</td><td>YARN's per-app coordinator container.</td></tr>
+<tr><td>Broadcast</td><td>Copy a small dataset to every executor.</td></tr>
+<tr><td>Catalyst</td><td>Spark SQL's rule-based/cost-based query optimiser.</td></tr>
+<tr><td>Checkpoint</td><td>Saved state for recovery (streaming) or to truncate lineage.</td></tr>
+<tr><td>DAG</td><td>Directed acyclic graph of operations the driver builds.</td></tr>
+<tr><td>Dataset / DataFrame / RDD</td><td>Typed table / untyped table / low-level distributed collection.</td></tr>
+<tr><td>Driver / Executor</td><td>Coordinator JVM / worker JVM.</td></tr>
+<tr><td>Dynamic allocation</td><td>Executor count grows and shrinks with load.</td></tr>
+<tr><td>IRSA</td><td>IAM Roles for Service Accounts (EKS pod &rarr; AWS credentials).</td></tr>
+<tr><td>Lineage</td><td>Recipe of how a partition was derived; used for recomputation.</td></tr>
+<tr><td>Narrow / wide dependency</td><td>No shuffle / shuffle.</td></tr>
+<tr><td>Partition</td><td>A chunk of a dataset processed by one task.</td></tr>
+<tr><td>Shuffle</td><td>Redistribution of data across partitions through disk and network.</td></tr>
+<tr><td>Skew</td><td>Uneven partition sizes.</td></tr>
+<tr><td>Stage</td><td>Set of tasks that run without a shuffle in between.</td></tr>
+<tr><td>Task</td><td>Smallest unit of work: one stage on one partition.</td></tr>
+<tr><td>Tungsten</td><td>Binary memory format + whole-stage code generation.</td></tr>
+<tr><td>YARN</td><td>Hadoop's resource manager.</td></tr>
+</table>
+
+<h3>16.2 Self-test (click to reveal)</h3>
+<details><summary>1. Why does <code>df.filter(...)</code> not start any computation?</summary><p>It is a transformation: lazy. Only an action (<code>show</code>, <code>count</code>, <code>write</code>...) triggers a job.</p></details>
+<details><summary>2. A job has 3 shuffles. How many stages does it have at minimum?</summary><p>Four: each shuffle boundary ends a stage. (More if there are multiple inputs/joins.)</p></details>
+<details><summary>3. Your YARN job dies with "Container killed by YARN for exceeding memory limits". Which setting do you raise first and why?</summary><p><code>spark.executor.memoryOverhead</code>: the off-heap part ran out, not the JVM heap.</p></details>
+<details><summary>4. Why can't you simply use YARN's external shuffle service on EKS?</summary><p>There is no NodeManager; executors are pods that disappear with their local disk. Use shuffle tracking, decommissioning (block migration), PVC reuse, or a remote shuffle storage plugin.</p></details>
+<details><summary>5. What does <code>local:///opt/app/job.jar</code> mean in an EKS submit?</summary><p>The jar is already inside the container image at that path; no upload happens.</p></details>
+<details><summary>6. Which is better for a word count: <code>groupByKey</code> or <code>reduceByKey</code>?</summary><p><code>reduceByKey</code>: it pre-combines on each partition before the shuffle, moving less data.</p></details>
+<details><summary>7. You hard-coded <code>.master("local[*]")</code> and submitted to YARN. What happens?</summary><p>The code-level setting has highest precedence, so the driver runs locally inside the AM container and uses no executors, ignoring the cluster.</p></details>
+<details><summary>8. How is data locality different on HDFS vs S3?</summary><p>HDFS blocks live on the compute nodes, so tasks can run next to the data (NODE_LOCAL). S3 is remote; every read crosses the network, so there is no locality and <code>spark.locality.wait</code> can be 0.</p></details>
+<details><summary>9. Executor has 10g heap and default settings. How much is usable for execution + storage?</summary><p>(10 GB &minus; 300 MB) &times; 0.6 &asymp; 5.8 GB (shared); about 3.9 GB is "user memory"; plus separately ~1 GB overhead outside the heap.</p></details>
+<details><summary>10. Name two reasons a Java Dataset lambda needs a cast like <code>(MapFunction&lt;A,B&gt;)</code>.</summary><p>The Dataset API overloads <code>map</code> for Scala <code>Function1</code> and Java <code>MapFunction</code>; the compiler cannot infer which a lambda means, so the cast disambiguates. Also the encoder argument tells Spark how to serialise the result type.</p></details>
+
+<h3>16.3 Suggested learning roadmap</h3>
+<ol>
+<li><b>Week 1</b>: install, <code>spark-shell</code>, sections 2 and 7.1-7.3 on a CSV; read <code>explain()</code> output; open the UI.</li>
+<li><b>Week 2</b>: do the same in a Java Maven project (8.1-8.2); practise joins, windows, partitioned Parquet writes.</li>
+<li><b>Week 3</b>: induce problems on purpose (skew, many small files, too few partitions) and diagnose them in the UI; try AQE on/off.</li>
+<li><b>Week 4</b>: <code>kind</code> cluster + 13.10; then write your own Dockerfile and submit a real job.</li>
+<li><b>Week 5</b>: read about the platform you will use at work: YARN (section 12) or EKS (section 13); configure dynamic allocation, event logs, History Server.</li>
+<li><b>Later</b>: Structured Streaming with Kafka, table formats (Delta/Iceberg), MLlib, Spark Connect, performance deep dives (Learning Spark 2nd ed., "High Performance Spark", the official docs).</li>
+</ol>
+<div class="box note"><b>Spark 4.0 changes to keep an eye on</b> Scala 2.13 only; Java 17 minimum; ANSI mode default on (stricter SQL errors); Mesos removed; Spark Connect (thin client over gRPC) much more capable; new SQL features (VARIANT type, SQL scripting, pipe syntax); Hadoop 3.4 / AWS SDK v2 for S3A. Check the migration guide before upgrading.</div>
+</section>
+</main>
+
+<script>
+// theme toggle
+const root=document.documentElement,key='spark-theme';
+if(localStorage[key])root.dataset.theme=localStorage[key];
+document.getElementById('theme').onclick=()=>{
+  const dark=getComputedStyle(root).getPropertyValue('--bg').trim()==='#0f1420';
+  root.dataset.theme=localStorage[key]=dark?'light':'dark';
+};
+// scroll-spy
+const links=[...document.querySelectorAll('nav a.l')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
+}),{rootMargin:'-10% 0px -80% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+// config filter
+document.getElementById('q').oninput=e=>{
+  const v=e.target.value.toLowerCase();
+  document.querySelectorAll('table.cfg tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(v)?'':'none');
+};
+</script>
+</body>
+</html>

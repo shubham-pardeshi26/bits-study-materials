@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLOps: Pre-mid (CS-1 to CS-7)</title>
+<style>
+:root{
+ --bg:#f4f6fb;--card:#ffffff;--fg:#1b2231;--mut:#556078;--line:#d8deea;--code:#eef1f8;
+ --blue:#2563eb;--green:#15803d;--orange:#c2410c;--purple:#7e22ce;--teal:#0f766e;--red:#b91c1c;--yellow:#a16207;
+ --tblue:rgba(37,99,235,.13);--tgreen:rgba(21,128,61,.13);--torange:rgba(234,88,12,.14);--tpurple:rgba(126,34,206,.12);--tteal:rgba(15,118,110,.13);--tred:rgba(185,28,28,.12);--tyellow:rgba(202,138,4,.18);--tgray:rgba(100,116,139,.13);
+ --side:#ffffff;
+}
+[data-theme=dark]{
+ --bg:#0f141d;--card:#18202d;--fg:#e6ebf5;--mut:#9aa6bd;--line:#2c3649;--code:#101722;
+ --blue:#7aa7ff;--green:#4ade80;--orange:#fb923c;--purple:#c58bff;--teal:#2dd4bf;--red:#f87171;--yellow:#facc15;
+ --tblue:rgba(122,167,255,.17);--tgreen:rgba(74,222,128,.15);--torange:rgba(251,146,60,.17);--tpurple:rgba(197,139,255,.17);--tteal:rgba(45,212,191,.15);--tred:rgba(248,113,113,.16);--tyellow:rgba(250,204,21,.16);--tgray:rgba(148,163,184,.16);
+ --side:#131a26;
+}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme=light]){
+ --bg:#0f141d;--card:#18202d;--fg:#e6ebf5;--mut:#9aa6bd;--line:#2c3649;--code:#101722;
+ --blue:#7aa7ff;--green:#4ade80;--orange:#fb923c;--purple:#c58bff;--teal:#2dd4bf;--red:#f87171;--yellow:#facc15;
+ --tblue:rgba(122,167,255,.17);--tgreen:rgba(74,222,128,.15);--torange:rgba(251,146,60,.17);--tpurple:rgba(197,139,255,.17);--tteal:rgba(45,212,191,.15);--tred:rgba(248,113,113,.16);--tyellow:rgba(250,204,21,.16);--tgray:rgba(148,163,184,.16);
+ --side:#131a26;
+ }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex}
+a{color:inherit}
+aside{position:sticky;top:0;height:100vh;width:265px;flex:0 0 265px;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:14px 12px 30px;font-size:13.5px}
+aside .home{display:block;font-weight:700;text-decoration:none;padding:6px 8px;border-radius:8px;background:var(--tgray);margin-bottom:8px}
+aside .grp{margin:10px 0 2px;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+aside a.l{display:block;text-decoration:none;padding:3px 8px;border-radius:6px;color:var(--mut);border-left:3px solid transparent}
+aside a.l.sub{padding-left:20px;font-size:12.5px}
+aside a.l:hover{background:var(--tgray)}
+aside a.l.on{color:var(--fg);font-weight:600;background:var(--tgray);border-left-color:var(--ac,var(--blue))}
+aside a.l.a8{--ac:var(--blue)}aside a.l.a9{--ac:var(--green)}aside a.l.a10{--ac:var(--orange)}aside a.l.a101{--ac:var(--purple)}aside a.l.a11{--ac:var(--teal)}aside a.l.a12{--ac:var(--yellow)}aside a.l.a13{--ac:var(--blue)}aside a.l.a14{--ac:var(--green)}aside a.l.a15{--ac:var(--orange)}aside a.l.a16{--ac:var(--purple)}
+#theme{margin-top:12px;width:100%;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer;font:inherit}
+main{flex:1;min-width:0;padding:22px clamp(14px,3vw,40px) 60px;max-width:1180px}
+header.top h1{margin:0 0 4px;font-size:clamp(24px,4vw,34px)}
+header.top p{margin:0;color:var(--mut)}
+.radar{margin:16px 0 8px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red)}
+.radar h2{margin:0 0 8px;font-size:16px}
+.radar ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+.radar li{margin-bottom:4px;break-inside:avoid}
+section.sec{margin-top:36px;padding-top:6px}
+.s8{--ac:var(--blue);--at:var(--tblue)}.s9{--ac:var(--green);--at:var(--tgreen)}.s10{--ac:var(--orange);--at:var(--torange)}.s101{--ac:var(--purple);--at:var(--tpurple)}.s11{--ac:var(--teal);--at:var(--tteal)}.s12{--ac:var(--yellow);--at:var(--tyellow)}.s13{--ac:var(--blue);--at:var(--tblue)}.s14{--ac:var(--green);--at:var(--tgreen)}.s15{--ac:var(--orange);--at:var(--torange)}.s16{--ac:var(--purple);--at:var(--tpurple)}.sx{--ac:var(--red);--at:var(--tred)}
+section.sec>h2{margin:0;padding:10px 16px;border-radius:12px 12px 0 0;background:var(--ac);color:#fff;font-size:20px}
+[data-theme=dark] section.sec>h2{color:#0b1020}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) section.sec>h2{color:#0b1020}}
+.banner{padding:12px 16px;background:var(--at);border:1px solid var(--ac);border-top:0;border-radius:0 0 12px 12px;font-weight:600;margin-bottom:14px}
+h3{margin:0 0 6px;font-size:16px;color:var(--ac)}
+h4{margin:10px 0 4px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:12px;padding:14px 16px;margin:14px 0}
+.card ul,.box ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid>.card{margin:0}
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--card)}
+.box h3{color:inherit}
+.remember{border-left:6px solid var(--green);background:var(--tgreen)}
+.traps{border-left:6px solid var(--red);background:var(--tred)}
+.cmp{border-left:6px solid var(--ac);background:var(--card)}
+.ex{border-left:6px solid var(--yellow);background:var(--tyellow)}
+.quiz{border-left:6px solid var(--ac);background:var(--card)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--tyellow);border:1px solid var(--yellow);color:var(--fg);margin-right:6px;vertical-align:1px}
+.chip.an{background:var(--tpurple);border-color:var(--purple)}
+.chip.ou{background:var(--tgray);border-color:var(--mut)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid var(--ac);background:var(--at);margin:1px 2px}
+.pill.g{border-color:var(--green);background:var(--tgreen)}.pill.r{border-color:var(--red);background:var(--tred)}.pill.y{border-color:var(--yellow);background:var(--tyellow)}.pill.b{border-color:var(--blue);background:var(--tblue)}.pill.o{border-color:var(--orange);background:var(--torange)}.pill.p{border-color:var(--purple);background:var(--tpurple)}.pill.t{border-color:var(--teal);background:var(--tteal)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+.tw{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--at)}
+tbody tr:nth-child(even) td{background:var(--tgray)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+code{background:var(--code);padding:0 4px;border-radius:4px}
+pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line);margin:8px 0}
+pre code{background:none;padding:0}
+svg{display:block;width:100%;height:auto;max-width:900px;margin:8px auto}
+svg text{fill:var(--fg);font:12px system-ui,sans-serif}
+svg .s{font-size:10.5px;fill:var(--mut)}svg .b{font-weight:700}svg .m{text-anchor:middle}svg .h{font-size:14px;font-weight:700}
+svg .bb{fill:var(--tblue);stroke:var(--blue);stroke-width:1.5}svg .bg{fill:var(--tgreen);stroke:var(--green);stroke-width:1.5}svg .bo{fill:var(--torange);stroke:var(--orange);stroke-width:1.5}svg .bp{fill:var(--tpurple);stroke:var(--purple);stroke-width:1.5}svg .bt{fill:var(--tteal);stroke:var(--teal);stroke-width:1.5}svg .br{fill:var(--tred);stroke:var(--red);stroke-width:1.5}svg .by{fill:var(--tyellow);stroke:var(--yellow);stroke-width:1.5}svg .bn{fill:var(--tgray);stroke:var(--mut);stroke-width:1.2}
+svg .ln{stroke:var(--mut);stroke-width:1.6;fill:none;marker-end:url(#ar)}svg .ls{stroke:var(--mut);stroke-width:1.4;fill:none}svg .dash{stroke-dasharray:5 4}
+svg .cb{stroke:var(--blue);stroke-width:2.2;fill:none}svg .cr{stroke:var(--red);stroke-width:2.2;fill:none}svg .cg{stroke:var(--green);stroke-width:2.2;fill:none}
+svg .fb{fill:var(--blue)}svg .fr{fill:var(--red)}svg .fg{fill:var(--green)}svg .fo{fill:var(--orange)}svg .fp{fill:var(--purple)}svg .ft{fill:var(--teal)}svg .fy{fill:var(--yellow)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+details[open]>summary{margin-bottom:4px;color:var(--ac)}
+.cap{font-size:12.5px;color:var(--mut);text-align:center;margin:-2px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.big{font-size:15.5px;font-weight:700}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+footer{margin-top:30px;color:var(--mut);font-size:12.5px}
+@media (max-width:860px){
+ body{display:block}
+ aside{position:sticky;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line);z-index:5;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px;padding:8px;align-items:center}
+ aside .grp,aside a.l.sub{display:none}
+ aside a.l,aside .home{white-space:nowrap;flex:0 0 auto;margin:0}
+ #theme{width:auto;margin:0;flex:0 0 auto}
+ .radar ol{columns:1}.two{grid-template-columns:1fr}
+}
+@media print{
+ aside{display:none}body{display:block;background:#fff}
+ .card,.box,svg,table,details{break-inside:avoid}
+ details>*{display:block}
+ main{max-width:none;padding:0}
+}
+.s1{--ac:var(--blue);--at:var(--tblue)}.s2{--ac:var(--green);--at:var(--tgreen)}.s3{--ac:var(--orange);--at:var(--torange)}.s4{--ac:var(--purple);--at:var(--tpurple)}.s5{--ac:var(--teal);--at:var(--tteal)}.s6{--ac:var(--yellow);--at:var(--tyellow)}.s7{--ac:var(--red);--at:var(--tred)}aside a.l.a1{--ac:var(--blue)}aside a.l.a2{--ac:var(--green)}aside a.l.a3{--ac:var(--orange)}aside a.l.a4{--ac:var(--purple)}aside a.l.a5{--ac:var(--teal)}aside a.l.a6{--ac:var(--yellow)}aside a.l.a7{--ac:var(--red)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8499"/></marker></defs></svg>
+<aside id="nav">
+<a class="home" href="../index.html">&#8962; Home</a>
+<a class="home" href="../mlops.html">&#8594; MLOps end-sem page (CS-8+)</a>
+<div class="grp">CS-1 Intro, principles, tools</div>
+<a class="l a1" href="#cs1">CS-1 overview</a>
+<a class="l a1 sub" href="#cs1-gap">Why MLOps: the deployment gap</a>
+<a class="l a1 sub" href="#cs1-def">DevOps, then MLOps</a>
+<a class="l a1 sub" href="#cs1-hard">What makes ML hard in production</a>
+<a class="l a1 sub" href="#cs1-prin">MLOps principles</a>
+<a class="l a1 sub" href="#cs1-tools">Tools and workflow</a>
+<a class="l a1 sub" href="#cs1-qa">Remember / traps / quiz</a>
+<div class="grp">CS-2 Lifecycle, architecture</div>
+<a class="l a2" href="#cs2">CS-2 overview</a>
+<a class="l a2 sub" href="#cs2-life">The ML lifecycle (AWS view)</a>
+<a class="l a2 sub" href="#cs2-detail">Data, model, deployment and monitoring in detail</a>
+<a class="l a2 sub" href="#cs2-parts">Supporting components and lineage</a>
+<a class="l a2 sub" href="#cs2-arch">ML system architecture: nine components (Louis Dorard)</a>
+<a class="l a2 sub" href="#cs2-drive">Drivers, definitions and maturity levels</a>
+<a class="l a2 sub" href="#cs2-diff">ML vs traditional software, and the people</a>
+<a class="l a2 sub" href="#cs2-qa">Remember / traps / quiz</a>
+<div class="grp">CS-3 Platforms, case studies</div>
+<a class="l a3" href="#cs3">CS-3 overview</a>
+<a class="l a3 sub" href="#cs3-plat">Kubeflow vs MLflow vs SageMaker</a>
+<a class="l a3 sub" href="#cs3-uber">Uber Michelangelo (internal ML-as-a-service)</a>
+<a class="l a3 sub" href="#cs3-other">Netflix and Spotify</a>
+<a class="l a3 sub" href="#cs3-qa">Remember / traps / quiz</a>
+<div class="grp">CS-4 Experiments, registry</div>
+<a class="l a4" href="#cs4">CS-4 overview</a>
+<a class="l a4 sub" href="#cs4-track">Experiment tracking: what, what to log, why</a>
+<a class="l a4 sub" href="#cs4-meta">Metadata and the ML metadata store</a>
+<a class="l a4 sub" href="#cs4-reg">Model registry</a>
+<a class="l a4 sub" href="#cs4-qa">Remember / traps / quiz</a>
+<div class="grp">CS-5 Formats, packaging</div>
+<a class="l a5" href="#cs5">CS-5 overview</a>
+<a class="l a5 sub" href="#cs5-fmt">Model file formats</a>
+<a class="l a5 sub" href="#cs5-pack">Packaging and serialization</a>
+<a class="l a5 sub" href="#cs5-cont">Container types for ML</a>
+<a class="l a5 sub" href="#cs5-qa">Remember / traps / quiz</a>
+<div class="grp">CS-6 Deployment, orchestration</div>
+<a class="l a6" href="#cs6">CS-6 overview</a>
+<a class="l a6 sub" href="#cs6-real">Deployment reality</a>
+<a class="l a6 sub" href="#cs6-pat">Four deployment patterns</a>
+<a class="l a6 sub" href="#cs6-orch">Orchestration: Airflow and Kubeflow</a>
+<a class="l a6 sub" href="#cs6-qa">Remember / traps / quiz</a>
+<div class="grp">CS-7 Batch vs online, MLaaS</div>
+<a class="l a7" href="#cs7">CS-7 overview</a>
+<a class="l a7 sub" href="#cs7-feat">Features and the three serving modes</a>
+<a class="l a7 sub" href="#cs7-arch">Architectures and a latency budget</a>
+<a class="l a7 sub" href="#cs7-serve">Online serving details and cloud serving</a>
+<a class="l a7 sub" href="#cs7-mlaas">MLaaS, integrated platforms and case studies</a>
+<a class="l a7 sub" href="#cs7-qa">Remember / traps / quiz</a>
+<div class="grp">Wrap-up</div><a class="l a1" href="#cheat">Cheat-sheet</a>
+<button id="theme" type="button" aria-label="Toggle dark or light theme">Toggle dark / light</button>
+</aside>
+<main>
+<header class="top">
+<h1>MLOps: Pre-mid (CS-1 to CS-7)</h1>
+<p>Course: Introduction to MLOps (BITS Pilani). Lean revision for the pre-mid sessions: MLOps basics and principles, ML lifecycle and system architecture, platforms and case studies, experiment tracking and registry, model formats and packaging, deployment and orchestration, batch vs online serving and MLaaS. References like [S123] mean slide (PDF page) 123. <span class="chip an">beyond slides</span> marks extras that are not on the slides.</p>
+</header>
+<section class="sec s1" id="cs1">
+<h2>CS-1 &middot; Introduction to MLOps: why, what, principles, tools</h2>
+<div class="banner">Big idea: most ML models never reach production. MLOps borrows DevOps habits (automate, version, test, monitor) and adds data and models to the things you must manage. Slides S4-S101.</div>
+
+<div class="card" id="cs1-gap">
+<h3>Why MLOps: the deployment gap</h3>
+<svg viewBox="0 0 528 136" role="img" id="cs1flow"><title>MLOps = three phases that loop</title><text class="s b" x="0" y="16">MLOps = three phases that loop</text><rect class="bb" x="0" y="34" width="160" height="58" rx="10"/><text class="b m" x="80.0" y="58">Data phase</text><text class="s m" x="80.0" y="77">business, data, design</text><rect class="bo" x="184" y="34" width="160" height="58" rx="10"/><text class="b m" x="264.0" y="58">Model phase</text><text class="s m" x="264.0" y="77">model + data engineering</text><path class="ln" d="M161,63.0 H183"/><rect class="bg" x="368" y="34" width="160" height="58" rx="10"/><text class="b m" x="448.0" y="58">Operations phase</text><text class="s m" x="448.0" y="77">test, deliver, monitor</text><path class="ln" d="M345,63.0 H367"/><path class="ln dash" d="M448.0,92 V118 H80.0 V93"/><text class="s m" x="264.0" y="112">feedback: monitor, retrain, revisit</text></svg>
+<ul>
+<li>ML only creates business value when the model is deployed inside a wider software system, and bridging build to deploy is hard [S6].</li>
+<li>McKinsey survey of 3073 executives: only <b>20%</b> of AI is in production, <b>80%</b> still developing/experimenting/contemplating; of 160 use cases <b>88%</b> never left the experimental stage [S52].</li>
+<li>Model code is the tip of the iceberg: data collection, configuration, feature extraction, data verification, monitoring, serving infrastructure and resource management surround it [S26, S32].</li>
+<li>Skipping engineering creates <b>technical debt</b> (future rework cost of choosing an easy, limited solution) [S48]. Knight Capital lost <b>$465 million in 45 minutes</b> from obsolete experimental code paths [S39].</li>
+<li>Core ML headache: <b>Changing Anything Changes Everything</b>. Data, model and code are entangled, so MLOps accepts this and builds pipelines around it [S67].</li>
+</ul>
+<div class="box ex"><span class="chip an">worked example</span> Knight Capital: 465 / 45 = <b>about $10.3 million lost per minute</b>. One unmonitored automated deployment cost more per minute than most teams spend on tooling in a year.</div>
+</div>
+
+<div class="card" id="cs1-def">
+<h3>DevOps, then MLOps</h3>
+<div class="grid">
+<div>
+<h4>DevOps [S9-S13]</h4>
+<ul>
+<li>Dev team builds software, Ops team runs infrastructure; if they do not talk, Dev builds what Ops cannot run.</li>
+<li>DevOps = practices combining Dev and IT Ops to shorten the development life cycle and give <b>continuous delivery</b> with high quality.</li>
+<li>= <b>technology + processes + mindset</b> that continuously create value.</li>
+<li>Top two practices: <b>CI</b> (merge often, auto build and test) and <b>CD</b> (always a deployable version) [S64].</li>
+</ul>
+</div>
+<div>
+<h4>MLOps [S14, S65, S18-19]</h4>
+<ul>
+<li>Tools, processes and mindset that make the ML lifecycle <b>reproducible, trackable, testable, maintainable</b>.</li>
+<li>Practices for rapidly and reliably developing, deploying and maintaining models in production; ties together data engineers, data scientists and ops.</li>
+<li>Why not plain DevOps? <b>"Because data changes everything."</b> MLOps applies DevOps to the data management and analytics around ML.</li>
+</ul>
+</div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>DevOps idea</th><th>MLOps counterpart [S94]</th></tr></thead>
+<tbody>
+<tr><td>Code reproducibility</td><td>Model reproducibility</td></tr>
+<tr><td>Code testing</td><td>Model validation</td></tr>
+<tr><td>App deployment</td><td>Model deployment</td></tr>
+<tr><td>(no equivalent)</td><td><b>Model retraining</b></td></tr>
+</tbody></table></div>
+<p>Pipeline steps named on the slide [S22]: data collection, ingestion, analysis and curation, labelling, validation, preparation (split, versioning), model training, model evaluation (KPIs on test set), ML system validation, ML system deployment.</p>
+</div>
+
+<div class="card" id="cs1-hard">
+<h3>What makes ML hard in production</h3>
+<div class="tw"><table>
+<thead><tr><th>Part [S54-S58]</th><th>The problem</th></tr></thead>
+<tbody>
+<tr><td><b>I Dataset dependency</b></td><td>Live data differs from training data, so output changes and behaviour differs from the sandbox.</td></tr>
+<tr><td><b>II Topologies</b></td><td>Many coupled pipelines; feature pipelines must match for training and inference; canaries and A/B tests.</td></tr>
+<tr><td><b>III Heterogeneity, scale</b></td><td>Different engines and languages; batch training but REST or streaming inference.</td></tr>
+<tr><td><b>IV Compliance</b></td><td>Model risk management, GDPR explanations, fairness monitoring.</td></tr>
+<tr><td><b>V Collaboration, process</b></td><td>Data science and Ops mismatch; many objects to version; models do not fit plain source control.</td></tr>
+</tbody></table></div>
+<p>Everyday pain [S33-S34]: "I cannot reproduce your run", "it does not build on my machine", "did my change help?", "is the model in production?". High-risk AI uses [S90-S92]: credit scoring, recruitment, law enforcement, justice, education, critical infrastructure.</p>
+</div>
+
+<div class="card" id="cs1-prin">
+<h3>MLOps principles</h3>
+<div class="tw"><table>
+<thead><tr><th>Principle [S70-S76]</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><b>Continuous X</b></td><td><b>CI</b> merge and auto test; <b>CD</b> auto build, test, deploy models; <b>CT</b> (training) keep training models to compare; <b>CM</b> (monitoring) watch the system in production; <b>continuous documentation</b>.</td></tr>
+<tr><td><b>Version everything</b></td><td>Artifacts = data, code, models, environments, documentation. Gives <b>reproducibility</b> (rerun, same result), <b>traceability</b> (result to code/data) and <b>collaboration</b>.</td></tr>
+<tr><td><b>Automate</b></td><td>Remove manual, error-prone steps; "automate everything, then reintroduce people strategically".</td></tr>
+<tr><td><b>If it is not tested, it is broken</b></td><td>Tests must pass before merge; test the whole system, test all artifacts (not just code), mix testing approaches.</td></tr>
+<tr><td><b>Reusability</b></td><td>Modularity, tools that play well with others (agnostic, interoperable), discoverable code and artifacts.</td></tr>
+<tr><td><b>Collaboration</b></td><td>Frequent communication across roles; share experiments, results, models, deployments.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card" id="cs1-tools">
+<h3>Tools and workflow</h3>
+<div class="grid">
+<div>
+<h4>Three tool layers [S78-S80]</h4>
+<ul>
+<li><b>Dev tools</b>: code repository, CI/CD pipelines, model/data/app monitoring.</li>
+<li><b>ML tools</b>: data analysis (languages, IDEs), training frameworks, deployment environment, prediction serving.</li>
+<li><b>MLOps-specific</b>: data versioning, <b>feature store</b> (central place to store, version, share features), <b>metadata store</b>.</li>
+</ul>
+<p>Example stack [S47]: Kubernetes, DVC, Hydra, Label Studio, Datadog, Weights and Biases, Cloud Run, Airflow.</p>
+</div>
+<div>
+<h4>Choosing tools [S45-S49, S82]</h4>
+<ul>
+<li>Pick by the <b>4 Cs</b>: Cost, Coverage, Complexity, Community; often you must try both.</li>
+<li>2006: write everything from scratch (full control, slow). Today: a tool for everything (easy start, but integration is hard).</li>
+<li>Thoughtworks Radar: <b>Adopt</b>, <b>Trial</b>, <b>Assess</b>, <b>Hold</b>.</li>
+<li>MLOps engineer = software development + ML + data engineering [S36].</li>
+</ul>
+</div>
+</div>
+<p><b>Deployment strategy trade-offs</b> [S86]: batch prediction (simple, but stale), edge (low latency, offline, private, but limited resources and hard updates), model-in-service (reuses infrastructure, compatibility issues), model-as-service (scalable, but more latency and DevOps), serverless function (pay per use, size limits).</p>
+<p>Release path [S87-S88]: staging / pre-production tests (integration, load, fairness, slices), then <b>shadow</b>, <b>A/B</b> or <b>canary</b>, then production; monitor data drift, model drift, fairness, business metrics, app performance; alert, then <b>rollback</b> or <b>retrain</b>.</p>
+</div>
+
+<div class="grid" id="cs1-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>MLOps = DevOps + data + models; goal: reproducible, trackable, testable, maintainable.</li>
+<li>Phases: <b>Data</b> then <b>Model</b> then <b>Operations</b>, looping.</li>
+<li>Principles: Continuous X (CI, CD, CT, CM), version everything, automate, test, reuse, collaborate.</li>
+<li>Tool choice: 4 Cs (cost, coverage, complexity, community).</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>CT is continuous <b>training</b>, CM is continuous <b>monitoring</b>; do not swap them.</li>
+<li>MLOps does not guarantee ML success [S99]; it should improve feedback, not block data scientists.</li>
+<li>"Version everything" includes data and environments, not only code.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 Define MLOps and say why DevOps alone is not enough.</summary>MLOps is a set of tools, processes and mindset making the ML lifecycle reproducible, trackable, testable and maintainable. DevOps manages code; in ML the data and the model also change, so they must be versioned, validated, retrained and monitored too [S14, S18].</details>
+<details><summary>Q2 Name the three phases of the MLOps lifecycle and one activity in each.</summary>Data (business and data understanding, design), Model (model and data engineering, stable model), Operations (testing, versioning, continuous delivery, monitoring) [S15-S17].</details>
+<details><summary>Q4 Why version artifacts? Give three benefits.</summary>Reproducibility, traceability and collaboration [S72].</details>
+<details><summary>Q5 List the 4 Cs for choosing an MLOps tool.</summary>Cost, Coverage, Complexity, Community [S49].</details>
+<details><summary>Q6 (scenario) A model needs to work offline on a phone and keep data private. Which deployment option and what is the cost?</summary>Edge prediction: low latency, offline, privacy; cost is limited device resources and frameworks, hard updates and hard monitoring [S86].</details>
+</div>
+</section>
+
+<section class="sec s2" id="cs2">
+<h2>CS-2 &middot; ML lifecycle, system architecture, drivers, maturity, people</h2>
+<div class="banner">Big idea: the ML lifecycle is a loop (goal, framing, data, model, deploy, monitor) held together by a feature store, a model registry, feedback loops and lineage. Slides S102-S192.</div>
+
+<div class="card" id="cs2-life">
+<h3>The ML lifecycle (AWS view)</h3>
+<svg viewBox="0 0 1080 136" role="img" id="cs2flow"><title>ML lifecycle: phases are not strictly sequential</title><text class="s b" x="0" y="16">ML lifecycle: phases are not strictly sequential</text><rect class="bb" x="0" y="34" width="160" height="58" rx="10"/><text class="b m" x="80.0" y="58">Business goal</text><text class="s m" x="80.0" y="77">value + success metric</text><rect class="bt" x="184" y="34" width="160" height="58" rx="10"/><text class="b m" x="264.0" y="58">Problem framing</text><text class="s m" x="264.0" y="77">label, metric, is ML needed</text><path class="ln" d="M161,63.0 H183"/><rect class="bo" x="368" y="34" width="160" height="58" rx="10"/><text class="b m" x="448.0" y="58">Data processing</text><text class="s m" x="448.0" y="77">collect, prepare, features</text><path class="ln" d="M345,63.0 H367"/><rect class="bp" x="552" y="34" width="160" height="58" rx="10"/><text class="b m" x="632.0" y="58">Model development</text><text class="s m" x="632.0" y="77">train, tune, evaluate</text><path class="ln" d="M529,63.0 H551"/><rect class="bg" x="736" y="34" width="160" height="58" rx="10"/><text class="b m" x="816.0" y="58">Deployment</text><text class="s m" x="816.0" y="77">inference, release</text><path class="ln" d="M713,63.0 H735"/><rect class="br" x="920" y="34" width="160" height="58" rx="10"/><text class="b m" x="1000.0" y="58">Monitoring</text><text class="s m" x="1000.0" y="77">drift, alerts</text><path class="ln" d="M897,63.0 H919"/><path class="ln dash" d="M1000.0,92 V118 H80.0 V93"/><text class="s m" x="540.0" y="112">feedback: monitor, retrain, revisit</text></svg>
+<ul>
+<li><b>Business goal</b>: the most important phase; define value, measurable success criteria, feasibility, cost of wrong predictions, small POCs [S104-S106].</li>
+<li><b>Problem framing</b>: what is observed and what is predicted (label/target) and the metric; check whether simple business rules do better; start with a simple, interpretable model [S107].</li>
+<li>Phases have <b>feedback loops</b> back into earlier phases [S104].</li>
+</ul>
+</div>
+
+<div class="card" id="cs2-detail">
+<h3>Data, model, deployment and monitoring in detail</h3>
+<div class="tw"><table>
+<thead><tr><th>Phase</th><th>Key points from the slides</th></tr></thead>
+<tbody>
+<tr><td><b>Data processing</b> [S113-S119]</td><td>Collection (label, ingest and aggregate; batch or streaming; SQL, data lake, ETL). Pre-processing: <b>clean</b> (impute, remove outliers/duplicates), <b>partition</b> train/validate/test, <b>scale</b>, <b>balance/unbias</b>, <b>augment</b>. <b>Data leakage</b> = test info leaking into training; remove duplicates before splitting. Feature engineering: creation (one-hot, binning), transformation, extraction (PCA, ICA, LDA), selection. <b>The same steps run on inference requests.</b></td></tr>
+<tr><td><b>Model development</b> [S120-S125]</td><td>Pick algorithm (accuracy, explainability, training/prediction time, memory), train, debug (overfitting, vanishing gradients), tune <b>hyperparameters</b> (learning rate, epochs, layers). Distributed training: <b>data parallelism</b> (split the data into mini-batches across nodes) vs <b>model parallelism</b> (split the model across devices). Output = <b>model artifact</b> (parameters + model definition + metadata). <b>Offline evaluation</b> on a holdout never used for training or validation.</td></tr>
+<tr><td><b>Deployment</b> [S126-S128]</td><td>Features from feature store, artifact from model registry, inference code from a container repository. Release strategies below. Inference pipeline (batch or real time) + scheduler pipeline for periodic retraining.</td></tr>
+<tr><td><b>Monitoring</b> [S129]</td><td>Capture data, compare with training set, apply rules, alert. Detects data quality, model quality, bias drift, feature attribution drift. <b>Data drift</b> = input distribution changes vs training; <b>concept drift</b> = properties of the target change. Alarm manager triggers the model update (re-train) pipeline.</td></tr>
+</tbody></table></div>
+<h4>Release strategies [S127]</h4>
+<div class="tw"><table>
+<thead><tr><th>Strategy</th><th>How it works</th></tr></thead>
+<tbody>
+<tr><td><b>Blue/green</b></td><td>Two identical production environments; switch live traffic to green after testing; keep blue as backup.</td></tr>
+<tr><td><b>Canary</b></td><td>New release to a small group of users first, then gradually to everyone.</td></tr>
+<tr><td><b>A/B test</b></td><td>Defined share of traffic to new model, rest to old; like canary but larger groups and longer (days or weeks).</td></tr>
+<tr><td><b>Shadow</b></td><td>New version runs alongside; inputs go to both; only the old version serves users, the new one is for analysis.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card" id="cs2-parts">
+<h3>Supporting components and lineage</h3>
+<ul>
+<li><b>Feature store</b> [S110]: stops teams redoing feature code; <b>online</b> store = low latency for real-time inference, <b>offline</b> store = feature history for training and batch scoring.</li>
+<li><b>Model registry</b>: model artifacts and metadata, like version control for models. <b>Feedback loops</b>: performance loop (automated evaluation), model-drift loop (automated retraining). <b>Alarm manager</b> turns monitor alerts into actions; <b>scheduler</b> retrains at set intervals [S112].</li>
+<li><b>Lineage tracker</b> [S131-S133]: recreate the ML environment at a point in time by versioning infrastructure as code (removes configuration drift), data and schemas, model features and hyperparameters, code and container images.</li>
+</ul>
+</div>
+
+<div class="card" id="cs2-arch">
+<h3>ML system architecture: nine components (Louis Dorard)</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Component [S139-S149]</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>Ground-truth collector</b></td><td>Keeps collecting true outcomes (sale price, churn, spam label), often after a wait.</td></tr>
+<tr><td>2</td><td><b>Data labeller</b></td><td>Creates labels by hand when inputs exist without labels (Label Studio).</td></tr>
+<tr><td>3</td><td><b>Evaluator</b></td><td>Compares models on a secret test set and decides if one is safe to integrate.</td></tr>
+<tr><td>4</td><td><b>Performance monitor</b></td><td>Stores production inputs, predictions and truths, calls the evaluator, updates a dashboard (drift, anomalies).</td></tr>
+<tr><td>5</td><td><b>Featurizer</b></td><td>Turns an id or raw input into the full feature vector.</td></tr>
+<tr><td>6</td><td><b>Orchestrator</b></td><td>Core. ETL and split, featurize, send to model builder with a metric, test the best model, ask the evaluator, decide whether to push to the server. Run by a scheduler or API (CI/CD) on Docker, Kubernetes, Airflow or an ML platform [S145-S146].</td></tr>
+<tr><td>7</td><td><b>Model builder</b></td><td>Trains several models, picks the best on the validation set.</td></tr>
+<tr><td>8</td><td><b>Model server</b></td><td>Loads a saved model (ONNX, PMML) and answers prediction API calls in parallel.</td></tr>
+<tr><td>9</td><td><b>Front-end</b></td><td>Simplifies or explains output, domain logic and fallbacks, logs production data, routes to candidate models.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card" id="cs2-drive">
+<h3>Drivers, definitions and maturity levels</h3>
+<ul>
+<li><b>Deployment gap</b> [S158]: Algorithmia 2020 survey (~750 people): only <b>22%</b> of ML-using companies had deployed a model; half need 1 week to 3 months, 18% need 3 months to a year. Challenges: scale, version control, reproducibility, stakeholder alignment. [S173]: as much as 87% of ML projects never go live.</li>
+<li><b>Three levels of change</b> [S161]: <b>data, model, code</b>; any of them can trigger a build ("Changing Anything Changes Everything").</li>
+<li><b>Issues in production</b> [S163]: data quality, <b>model decay</b> (real data moves away from training data), <b>locality</b> (model pre-trained on other demographics fails for a new customer).</li>
+<li><b>Definition</b> (MLOps SIG) [S164]: extension of DevOps that treats ML and data science assets as <b>first-class citizens</b>. CDF capabilities [S165]: unify ML and software release cycles, automated testing of ML artifacts (data validation, model testing, integration tests), agile for ML, less technical debt, language/framework/platform agnostic.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>Maturity model [S168-S171]</th><th>Levels</th></tr></thead>
+<tbody>
+<tr><td><b>Google</b> (3)</td><td>0 Manual process, 1 ML pipeline automation, 2 CI/CD pipeline automation</td></tr>
+<tr><td><b>Azure</b> (5)</td><td>0 No MLOps, 1 DevOps but no MLOps, 2 Automated training, 3 Automated model deployment, 4 Full MLOps automated operations</td></tr>
+<tr><td><b>GigaOm</b> (5, like CMMI)</td><td>Levels 0 to 4, each described by five categories: strategy, architecture, modeling, processes, management</td></tr>
+</tbody></table></div>
+<p>Common thread: level 0 = no ML practices, top level = automated operations; in the middle, gradual automation (Azure: automation of training and deployment).</p>
+</div>
+
+<div class="card" id="cs2-diff">
+<h3>ML vs traditional software, and the people</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>Traditional software [S175-S179]</th><th>ML system</th></tr></thead>
+<tbody>
+<tr><td>Logic</td><td>Explicit rules written by developers</td><td>Rules learned indirectly from data</td></tr>
+<tr><td>Build trigger</td><td>Code change in git</td><td>Code change <b>or new data</b> or model change</td></tr>
+<tr><td>"Executable"</td><td>Binary, packaged (docker)</td><td>Trained, weighted model (varies by toolkit); may be pickled</td></tr>
+<tr><td>Data in git?</td><td>Not an issue</td><td>Data too large for git</td></tr>
+<tr><td>Testing</td><td>Pass/fail</td><td>Numeric performance; error cost depends on business (fraud: calling a bad transaction good is far riskier)</td></tr>
+<tr><td>Learning</td><td>none</td><td>Online learning vs offline learning; retraining needed</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Roles and what they need from MLOps</b> [S182-S188]: <b>subject matter expert</b> (business KPIs, performance in business terms, feedback loop); <b>data scientist</b> (automated packaging and delivery, tests, one view of all models); <b>data engineer</b> (see pipeline details); <b>software engineer</b> (versioning, automatic tests); <b>DevOps engineer</b> (fit into enterprise CI/CD); <b>model risk manager / auditor</b> (automated reports, lineage, compliance before release); <b>ML architect</b> (scalable environment, resource overview).</li>
+</ul>
+<p><b>ML engineer</b> (Google): designs, builds and productionises ML models, responsible AI, scalable. <b>MLOps engineer</b>: more focused on <b>post-production</b>: cloud MLOps, CI/CD orchestration, containerisation, deployment, versioning, quality monitoring [S189-S190].</p>
+</div>
+
+<div class="grid" id="cs2-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>Lifecycle: goal, framing, data, model, deployment, monitoring, with feedback loops.</li>
+<li>Release strategies: blue/green, canary, A/B, shadow.</li>
+<li>Drift: data drift = inputs change; concept drift = target relationship changes.</li>
+<li>Three levels of change: data, model, code.</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>A/B is not shadow: in shadow, users never see the new model's output.</li>
+<li>Online feature store = low latency serving; offline = history for training. Do not swap.</li>
+<li>Data parallelism splits <b>data</b>, model parallelism splits the <b>model</b>.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 List the phases of the ML lifecycle.</summary>Business goal identification, ML problem framing, data processing, model development, deployment, monitoring [S104].</details>
+<details><summary>Q2 Compare canary and A/B testing.</summary>Canary: new release to a small group, widened gradually. A/B: a defined share of traffic to new vs old model, larger groups and longer time scale (days or weeks) [S127].</details>
+<details><summary>Q4 Name the nine components of the ML system architecture.</summary>Ground-truth collector, data labeller, evaluator, performance monitor, featurizer, orchestrator, model builder, model server, front-end [S139].</details>
+<details><summary>Q5 Give Google's and Azure's MLOps maturity levels.</summary>Google: 0 manual, 1 ML pipeline automation, 2 CI/CD pipeline automation. Azure: 0 no MLOps, 1 DevOps no MLOps, 2 automated training, 3 automated model deployment, 4 full MLOps automated operations [S168-S169].</details>
+<details><summary>Q6 (scenario) Only 22% of firms in a survey had deployed an ML model. What are three reasons given?</summary>Scale, version control, model reproducibility and aligning stakeholders; plus model decay, data quality and locality in production [S158, S163].</details>
+</div>
+</section>
+<section class="sec s3" id="cs3">
+<h2>CS-3 &middot; MLOps platforms and industry case studies</h2>
+<div class="banner">Big idea: Kubeflow (Kubernetes-native scale), MLflow (lightweight tracking) and SageMaker (managed on AWS) solve different problems; Uber, Netflix and Spotify show what a real platform looks like. Slides S193-S248.</div>
+
+<div class="card" id="cs3-plat">
+<h3>Kubeflow vs MLflow vs SageMaker</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>Kubeflow [S196-S199]</th><th>MLflow [S200-S203]</th><th>Amazon SageMaker [S204-S207]</th></tr></thead>
+<tbody>
+<tr><td><b>What</b></td><td>Open-source, Kubernetes-native ML platform (from Google)</td><td>Open-source logging layer for development (from Databricks)</td><td>AWS managed end-to-end ML platform</td></tr>
+<tr><td><b>Key features</b></td><td>Pipelines, multi-framework (TensorFlow, PyTorch, XGBoost), Katib HPO, Istio/Argo/Prometheus</td><td>Experiment tracking, model registry, REST/cloud deployment, framework agnostic</td><td>Integrated studio, AutoML, scalable infra, Ground Truth labelling, drift monitoring, instant endpoints</td></tr>
+<tr><td><b>Pros</b></td><td>Highly scalable, flexible, customisable, open standards</td><td>Easy, lightweight, widely adopted</td><td>End-to-end, tight AWS integration, no infra maintenance</td></tr>
+<tr><td><b>Cons</b></td><td>Complex setup, steep learning curve, resource hungry</td><td>Limited scalability, no native orchestration, single-machine focus</td><td>Vendor lock-in, high cost, heavy for small teams</td></tr>
+<tr><td><b>Pick when</b></td><td>Kubernetes-first org with complex workflows at scale</td><td>Lightweight tracking and model management</td><td>Heavily invested in AWS, want managed</td></tr>
+</tbody></table></div>
+<p>One-liner [S209]: Kubeflow wins on scale and orchestration, MLflow on simplicity and experimentation, SageMaker on managed convenience at a premium. The choice depends on size, infrastructure and requirements.</p>
+</div>
+
+<div class="card" id="cs3-uber">
+<h3>Uber Michelangelo (internal ML-as-a-service)</h3>
+<ul>
+<li><b>Problem before</b> [S214-S215]: scattered tools (R, scikit-learn), models limited to one desktop, no standard experiment store, no path to production (custom serving container per project).</li>
+<li><b>Components</b> [S219]: open source (HDFS, Spark, Samza, Cassandra, MLLib, XGBoost, TensorFlow) on Uber's data lake and Kafka. Feature store (Palette) serves batch and real-time features [S212].</li>
+<li><b>Three deployment modes</b> [S225]: <b>offline</b> (Spark batch job), <b>online</b> (prediction service cluster behind a load balancer, RPC calls), <b>library</b> (embedded, Java API).</li>
+<li><b>Referencing models</b> [S228-S229]: a model is identified by <b>UUID</b> plus an optional <b>tag</b>; redeploy a new model to the same tag and clients switch with no code change; A/B tests by sending traffic splits to UUIDs or tags.</li>
+<li><b>Monitoring</b> [S231]: sample predictions, join with observed outcomes, publish R-squared, RMSLE, RMSE and MAE to the time-series monitor with threshold alerts.</li>
+<li>Use case [S217-S218]: UberEATS delivery-time estimate with <b>gradient boosted tree regression</b>, using request, 7-day historical and near-real-time 1-hour features.</li>
+</ul>
+<div class="box ex"><span class="chip an">worked example</span> Scale [S230]: P95 latency under 5 ms (no Cassandra features) or under 10 ms (with); top models serve over 250,000 predictions per second. 250,000 x 86,400 s = <b>21.6 billion predictions per day</b> from a single model. Models are stateless, so scaling out is just adding hosts behind the load balancer (online) or Spark executors (offline).</div>
+</div>
+
+<div class="card" id="cs3-other">
+<h3>Netflix and Spotify</h3>
+<div class="tw"><table>
+<thead><tr><th></th><th>Netflix [S235-S240]</th><th>Spotify [S242-S248]</th></tr></thead>
+<tbody>
+<tr><td><b>Trigger</b></td><td>2008 outage from database corruption; stopped DVD shipping</td><td>Running data centres did not help the music product; wanted Google Cloud (BigQuery, Pub/Sub, Dataflow)</td></tr>
+<tr><td><b>Move</b></td><td>Left vertically scaled RDBMS for distributed cloud systems on AWS, microservices; migration 2009 to 2012; 700+ microservices later, far cheaper per stream</td><td>Plan in 2015, services and data split. 1200 microservices moved in a 2-week window with product work paused; ~20,000 data jobs and Europe's largest on-premise Hadoop moved over about a year; DCs closed 2017</td></tr>
+<tr><td><b>ML angle</b></td><td><b>Metaflow</b>: Python/R framework, code as DAGs with decorators, automatic versioning of code, data and experiments, hands off to schedulers. 80% of viewing comes from recommendations; funnel: candidate generation (tens of thousands to about 10,000 titles) then ranking with deep nets over a central feature store</td><td><b>Discover Weekly</b>: hybrid of collaborative filtering (ALS matrix factorisation on Spark), audio CNNs (solve <b>cold start</b>) and NLP on text; a weekend <b>batch job</b> on Spark; also data lineage and governance, Backstage developer portal</td></tr>
+</tbody></table></div>
+<div class="box ex"><span class="chip an">worked example</span> Discover Weekly: 500 million users x 30 songs = <b>15 billion track slots</b> produced in a weekend batch run; real-time serving per user would not be needed because the cadence is weekly.</div>
+</div>
+
+<div class="grid" id="cs3-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>Kubeflow = Kubernetes, scale, orchestration (Katib for tuning, KServe for serving). MLflow = tracking + registry. SageMaker = managed AWS, lock-in.</li>
+<li>Michelangelo: 6 steps (manage data, train, evaluate, deploy, predict, monitor); 3 deployment modes (offline, online, library).</li>
+<li>Metaflow = Netflix, DAGs for data scientists. Discover Weekly = hybrid batch.</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>MLflow does not orchestrate multi-node GPU jobs or autoscale; that is Kubeflow or SageMaker territory.</li>
+<li>Metaflow is Netflix, Michelangelo is Uber; do not mix them.</li>
+<li>Do not claim SageMaker is open source; its cons are cost and lock-in.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 Compare Kubeflow, MLflow and SageMaker in one line each.</summary>Kubeflow: scalable Kubernetes-native pipelines, hard setup. MLflow: lightweight tracking/registry, no orchestration. SageMaker: fully managed AWS platform, lock-in and cost [S209].</details>
+<details><summary>Q2 What problems did Uber have before Michelangelo?</summary>Mixed tools, models bound to desktops, no experiment store, and no standard path to deploy (custom serving container each time) [S214-S215].</details>
+<details><summary>Q4 What is Metaflow?</summary>Netflix's human-centric Python/R framework: workflows as DAGs with decorators, automatic versioning of code, data and experiments, integration with cloud schedulers [S239].</details>
+<details><summary>Q5 Why is Discover Weekly a batch workload and how does it avoid cold start?</summary>Weekly cadence means a big Spark job over a weekend is cheap and practical; audio analysis with CNNs lets new tracks with few listeners be recommended [S247-S248].</details>
+<details><summary>Q6 (scenario) A small team needs experiment tracking only, no Kubernetes. Which platform?</summary>MLflow: lightweight, easy, framework agnostic; accept limited scalability [S203].</details>
+</div>
+</section>
+
+<section class="sec s4" id="cs4">
+<h2>CS-4 &middot; Model experimentation, metadata and model registry</h2>
+<div class="banner">Big idea: you will run hundreds of experiments; log code, environment, data, parameters and metrics for every run in one place, then promote the winner through a registry. Slides S250-S317.</div>
+
+<div class="card" id="cs4-track">
+<h3>Experiment tracking: what, what to log, why</h3>
+<svg viewBox="0 0 528 136" role="img" id="cs4flow"><title>Three components of an experiment tracking system [S256]</title><text class="s b" x="0" y="16">Three components of an experiment tracking system [S256]</text><rect class="bb" x="0" y="34" width="160" height="58" rx="10"/><text class="b m" x="80.0" y="58">Client library</text><text class="s m" x="80.0" y="77">log and query from code</text><rect class="bp" x="184" y="34" width="160" height="58" rx="10"/><text class="b m" x="264.0" y="58">Experiment database</text><text class="s m" x="264.0" y="77">stores the metadata</text><path class="ln" d="M161,63.0 H183"/><rect class="bg" x="368" y="34" width="160" height="58" rx="10"/><text class="b m" x="448.0" y="58">Dashboard</text><text class="s m" x="448.0" y="77">search, compare, drill down</text><path class="ln" d="M345,63.0 H367"/></svg>
+<ul>
+<li><b>Definition</b>: saving all experiment-related information you care about for every run [S255]. Experiments differ by model, hyperparameters, data, code and even library versions, so metrics differ and you must know which setup gave the best result [S254].</li>
+<li><b>Minimum to track</b> [S264]: <b>code</b>, <b>environment</b> (Dockerfile, requirements.txt, conda.yml), <b>data</b> (hash or location, DVC), <b>parameters</b> (run config), <b>metrics</b> (train, validation, test). More: weights, ROC/confusion matrix plots, sample predictions [S255].</li>
+<li><b>Experiment tracking vs model management vs MLOps</b> [S257-S258]: tracking = iterative development (useful even if nothing ships); model management = after production (versioning, registry, testing versions, rollback); MLOps = the whole lifecycle including both.</li>
+<li><b>Benefits</b> [S260-S263]: one place for runs from laptop, cloud or Colab; search, filter, compare, reproduce; overlay learning curves, compare confusion matrices, view code diffs, hardware use, SHAP/LIME explanations.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>How to track [S266-S270]</th><th>Why it fails or works</th></tr></thead>
+<tbody>
+<tr><td>Spreadsheet + naming conventions</td><td>Manual, easy to overwrite, long filenames, no versioning, unusable at hundreds of runs. "Please do not."</td></tr>
+<tr><td>Versioning config files in GitHub</td><td>Git compares two branches, not many experiments; poor organisation; no live monitoring (saved after the run).</td></tr>
+<tr><td>Modern experiment tracking tools</td><td>Central database + dashboard + client library; ML-aware, integrated, built for comparing runs.</td></tr>
+</tbody></table></div>
+<div class="box ex"><span class="chip">slide example</span> Which metric to track? [S265] Customer-intent model (buy / not buy): FN = prospect would buy but model says no (type II error), FP = type I. If the business accepts some FP but wants fewer FN, optimise <b>recall</b>. <span class="chip an">numbers added</span> With TP 40, FN 10, FP 20, TN 130: recall = 40/50 = <b>0.80</b>, precision = 40/60 = 0.67. Lower the threshold: TP 46, FN 4, FP 44, TN 106 gives recall 46/50 = <b>0.92</b> but precision 46/90 = 0.51. Tracking both per run shows the trade-off.</div>
+<div class="box ex"><span class="chip an">beyond slides</span> What tracking looks like in MLflow:
+<pre><code>import mlflow
+with mlflow.start_run():
+    mlflow.log_param("lr", 0.01)          # parameters
+    mlflow.log_metric("recall", 0.92)     # metrics
+    mlflow.log_artifact("confusion.png")  # files
+    mlflow.sklearn.log_model(model, "model")
+</code></pre></div>
+</div>
+
+<div class="card" id="cs4-meta">
+<h3>Metadata and the ML metadata store</h3>
+<ul>
+<li><b>Dataset / feature / label metadata</b> [S272-S274]: provenance and location, responsible team, version and creation date, use restrictions (licence, regulation), label source and confidence. <b>Pipeline metadata</b> [S275]: intermediate artifacts and which run produced them (MLMD in TFX).</li>
+<li><b>ML metadata</b> [S284-S287] covers four things: <b>experiments/runs</b> (data version, git SHA, hyperparameters, metrics, hardware use, plots), <b>artifacts</b> (path, hash, description, author), <b>trained models</b> (package, version, evaluations, maintainer, drift metrics) and <b>pipelines</b> (node inputs and outputs, cached outputs).</li>
+</ul>
+<ul>
+<li><b>Metadata store</b> [S288-S290]: a database plus UI plus client SDK to log, store, display, compare, organise, filter and query all model metadata. <b>Repository</b> = objects and their relations (e.g. an experiment tracker); <b>registry</b> = checkpoint of important items for a specific purpose (e.g. model registry); <b>store</b> = place you shop for metadata.</li>
+<li>Two flavours: <b>pipeline-first</b> (process-centred, MLMD behind Kubeflow and TFX) vs <b>model-first</b> (output-centred, MLflow, Neptune).</li>
+<li>One system vs many [S277-S278]: one system makes correlation easy but is hard to keep stable; multiple decoupled systems are nimble and fail independently but make joint reporting harder. Metadata systems must never sit in the live training or serving path. Metadata is "most ignored" yet valuable [S279].</li>
+<li>Build vs maintain vs buy [S291]: understand the problem, look for existing tools first, estimate build and maintenance effort.</li>
+</ul>
+</div>
+
+<div class="card" id="cs4-reg">
+<h3>Model registry</h3>
+<ul>
+<li><b>What</b> [S296-S299]: a central repository for managing and documenting models; data scientists push trained models in, then they are tested, validated and deployed. Answers: where is the best version, how was it trained, what runs in production, how to roll back. A <b>repository</b> only stores; a <b>registry</b> manages the full lifecycle (the terms are often mixed). It integrates with the experiment tracker.</li>
+<li><b>Key features</b> [S301-S307]: central storage and UI (search, status staged/deployed/retired, approve); <b>versioning</b>; links to training runs (dataset version, owner, run id, dependencies); <b>staging</b> checks (integration, fairness); CI/CD hooks and promotion dev to staging to production; API for downstream services.</li>
+<li><b>Where it sits</b> [S309-S312]: between development and deployment. MLOps level 0: manual hand-off. Levels 1 and 2: the automated pipeline delivers models into the registry, tests gate the release, triggers promote or archive.</li>
+<li><b>Build, maintain or buy</b> [S313-S316]: build needs storage, DB, API and UI plus time and people; self-hosted open source needs operations and support; managed buy needs compliance (data may have to stay on-premise), cost, security, SLA.</li>
+</ul>
+</div>
+
+<div class="grid" id="cs4-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>Track: <b>code, environment, data, parameters, metrics</b>.</li>
+<li>Tracking system = client library + database + dashboard.</li>
+<li>Tracking is for development; model management/registry starts at production.</li>
+<li>Repository (objects) vs registry (checkpoint) vs store (shop).</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>Spreadsheets and Git are "works until it does not"; the slide verdict is to use a real tool.</li>
+<li>Do not say experiment tracking = MLOps; it is one part of MLOps.</li>
+<li>A model registry is not just a file store; it manages lifecycle stages and approvals.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 What should be tracked for every ML experiment?</summary>Code, environment, data (version/hash), parameters and metrics; optionally weights, plots, sample predictions [S264].</details>
+<details><summary>Q2 Why are spreadsheets and Git poor experiment trackers?</summary>Spreadsheets: manual, easy to overwrite, naming mistakes, unmanageable at scale. Git: built to compare two branches, hard to compare many runs, no live monitoring [S267-S269].</details>
+<details><summary>Q4 Pipeline-first vs model-first metadata store?</summary>Pipeline-first centres on pipeline runs (MLMD in Kubeflow/TFX); model-first centres on models and experiments (MLflow, Neptune) [S290].</details>
+<details><summary>Q5 List four features of a model registry.</summary>Central storage and UI, versioning, integration with experiment tracking/training pipelines, staging checks, CI/CD integration, API for downstream systems [S301-S307].</details>
+<details><summary>Q6 (scenario) Your org must keep models on-premise for compliance. Build, maintain or buy a registry?</summary>Managed vendors raise industry and compliance questions (data may need to stay on-premise); weigh building or self-hosting open source, with cost, operations and support in mind [S316].</details>
+</div>
+</section>
+
+<section class="sec s5" id="cs5">
+<h2>CS-5 &middot; Model file formats, serialization and packaging</h2>
+<div class="banner">Big idea: a trained model is just a file; choose a format that the serving environment can read, then wrap it (usually in Docker) so it runs the same everywhere. Slides S319-S369.</div>
+
+<div class="card" id="cs5-fmt">
+<h3>Model file formats</h3>
+<p>Two families [S322]: <b>language-agnostic exchange formats</b> and <b>vendor/framework-specific formats</b>. A model must run <b>outside its training environment</b> (e.g. scikit-learn model used in a Spark job).</p>
+<div class="tw"><table>
+<thead><tr><th>Format</th><th>Ext</th><th>What it is [S320-S328]</th></tr></thead>
+<tbody>
+<tr><td><b>Amalgamation</b></td><td>source</td><td>Model plus code bundled in one source file that compiles anywhere (e.g. SKompiler turns sklearn into SQL, Excel, PFA, SymPy).</td></tr>
+<tr><td><b>PMML</b></td><td>.pmml</td><td>XML, standardised by the Data Mining Group; older; does not support all algorithms; limited in open source due to licensing.</td></tr>
+<tr><td><b>PFA</b></td><td>JSON</td><td>Portable Format for Analytics; designed to replace PMML; JSON document describing a scoring engine with control structures and functions; needs a PFA-enabled environment.</td></tr>
+<tr><td><b>ONNX</b></td><td>.onnx</td><td>Open Neural Network eXchange; framework-independent; supported by Microsoft, Facebook, Amazon; run by ONNX runtimes (inference engines); most deep learning tools export to it.</td></tr>
+<tr><td><b>YAML (MLflow)</b></td><td>.yaml</td><td>MLflow stores a YAML description of the packaged model files so deployment tools know what to deploy.</td></tr>
+<tr><td>Scikit-learn</td><td>.pkl</td><td>Pickled Python object.</td></tr>
+<tr><td>TensorFlow</td><td>.pb</td><td>Protocol buffer file (SavedModel).</td></tr>
+<tr><td>Keras / PyTorch</td><td>.h5 / .pt</td><td>HDF arrays / TorchScript (servable from C++).</td></tr>
+<tr><td>H2O, Spark (MLeap), Apple</td><td>POJO/MOJO, MLeap bundle, .mlmodel</td><td>Java objects; JAR runtime for any Java app; Core ML for iOS (convert with coremltools).</td></tr>
+</tbody></table></div>
+<ul>
+<li>Model files are read by batch applications, or loaded into memory by a serving server (e.g. TensorFlow Serving), which may hold several versions for A/B tests [S321].</li>
+<li>Pick portable formats knowing the cost: each supports a limited set of algorithms and may behave subtly differently [S378].</li>
+<li><span class="chip an">beyond slides</span> Pickle can execute code when loaded, so never unpickle files from untrusted sources; prefer ONNX or safe formats for sharing.</li>
+</ul>
+</div>
+
+<div class="card" id="cs5-pack">
+<h3>Packaging and serialization</h3>
+<svg viewBox="0 0 896 136" role="img" id="cs5flow"><title>From trained model to running service</title><text class="s b" x="0" y="16">From trained model to running service</text><rect class="bb" x="0" y="34" width="160" height="58" rx="10"/><text class="b m" x="80.0" y="58">Train</text><text class="s m" x="80.0" y="77">in notebook or job</text><rect class="bo" x="184" y="34" width="160" height="58" rx="10"/><text class="b m" x="264.0" y="58">Serialize</text><text class="s m" x="264.0" y="77">.pkl / .onnx / .pb</text><path class="ln" d="M161,63.0 H183"/><rect class="bp" x="368" y="34" width="160" height="58" rx="10"/><text class="b m" x="448.0" y="58">Wrap in API</text><text class="s m" x="448.0" y="77">Flask or FastAPI</text><path class="ln" d="M345,63.0 H367"/><rect class="bt" x="552" y="34" width="160" height="58" rx="10"/><text class="b m" x="632.0" y="58">Dockerfile</text><text class="s m" x="632.0" y="77">build image</text><path class="ln" d="M529,63.0 H551"/><rect class="bg" x="736" y="34" width="160" height="58" rx="10"/><text class="b m" x="816.0" y="58">Run container</text><text class="s m" x="816.0" y="77">docker run, K8s</text><path class="ln" d="M713,63.0 H735"/></svg>
+<ul>
+<li><b>Model packaging</b> = exporting the final model into a format (PMML, PFA, ONNX...) a business application can consume [S332].</li>
+<li><b>Why package</b> [S333-S335]: <b>portability</b> (ship to VM, serverless...), <b>inference</b> (serve in real time or batch), <b>interoperability</b> (exchange between models and components), <b>deployment agnosticity</b> (same artifact in VM, container, streaming, microservice or batch).</li>
+<li><b>Three ways</b> [S336]: serialized files, containers, microservices. <b>Serialization</b> converts an object into a storable artefact (file or buffer) that can be rebuilt (<b>deserialized</b>) in another environment [S337].</li>
+<li><b>Docker chain</b> [S340-S342]: <b>Dockerfile</b> (text recipe) builds a <b>Docker image</b> (snapshot) which runs as a <b>container</b> (runtime instance). Containers hold code plus all dependencies, so they run the same everywhere.</li>
+<li><b>Microservices</b> [S343-S345]: independently deployable, loosely coupled; usually a serialized model inside a Docker image behind a REST API (Flask, Django, FastAPI), orchestrated by Kubernetes; Kubeflow serves at scale.</li>
+<li>No standard open solution exists for deployment; inference is stateless, lightweight and idempotent, so containers became the <b>de facto standard</b>. Serverless alternative: zip with a single entry point on AWS Lambda, Azure Functions or Google Cloud Functions, watch artifact size limits [S346-S347].</li>
+</ul>
+</div>
+
+<div class="card" id="cs5-cont">
+<h3>Container types for ML</h3>
+<div class="tw"><table>
+<thead><tr><th>Type [S348-S363]</th><th>Purpose</th><th>Input / output</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><b>Training-only</b></td><td>Only trains the model</td><td>data + hyperparameters / model artifact (.h5, .pkl, .pt)</td><td>CMD runs train.py; scale horizontally on Kubernetes for distributed training or tuning</td></tr>
+<tr><td><b>Inference</b></td><td>Serve predictions</td><td>request / prediction</td><td>Flask app loads model.pkl, exposes <code>/predict</code>; load balance replicas</td></tr>
+<tr><td><b>Batch prediction</b></td><td>Score a large dataset</td><td>CSV or DB / predictions for all rows</td><td>Read in chunks (e.g. 1000 rows), write output file; spread over containers</td></tr>
+<tr><td><b>Hybrid</b></td><td>Train, batch and serve in one container</td><td>depends on command</td><td>ENTRYPOINT plus argument (train, batch_predict, serve_inference); good for small projects</td></tr>
+<tr><td><b>Pipeline</b></td><td>One container per stage (ingest, preprocess, features, train, evaluate)</td><td>per stage</td><td>Orchestrate with Kubernetes or Airflow; stages scale independently, modular updates</td></tr>
+</tbody></table></div>
+<h4>Standard 4-step workflow [S364-S367]</h4>
+<ol>
+<li><b>Serialize</b> the model: pickle (sklearn), ONNX (cross-platform), SavedModel/checkpoints (TF, PyTorch).</li>
+<li><b>Wrap in a web API</b> with FastAPI (async, auto docs) or Flask (simple).</li>
+<li><b>Dockerfile</b>: base image, WORKDIR, copy requirements first (cache), pip install, copy app and model, EXPOSE, CMD.</li>
+<li><b>Build and run</b>.</li>
+</ol>
+<pre><code>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py model.pkl ./
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+docker build -t ml-model-service:v1 .
+docker run -p 8000:8000 ml-model-service:v1</code></pre>
+<p><b>Best practices</b> [S368]: slim or distroless base image; keep huge weights (LLMs) outside the image and load from S3 or a mounted volume; GPU images (<code>nvidia/cuda</code>, <code>--gpus all</code>); <code>/health</code> or <code>/ready</code> endpoint so the orchestrator waits until the model is loaded.</p>
+</div>
+
+<div class="grid" id="cs5-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>Language-agnostic: PMML (XML), PFA (JSON), ONNX, amalgamation, MLflow YAML.</li>
+<li>Vendor: .pkl sklearn, .pb TF, .h5 Keras, .pt PyTorch, MOJO H2O, MLeap Spark, .mlmodel Apple.</li>
+<li>Packaging reasons: portability, inference, interoperability, deployment agnosticity.</li>
+<li>Dockerfile builds image, image runs as container.</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>PFA replaces PMML, but PFA is JSON, PMML is XML.</li>
+<li>Portable does not mean identical: limited algorithm support and subtle behaviour differences.</li>
+<li>Do not bake multi-GB weights into the image.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 Name two language-agnostic and two vendor-specific formats.</summary>PMML and ONNX (also PFA, amalgamation); .pkl for scikit-learn and .h5 for Keras (also .pb, .pt, MOJO, .mlmodel) [S323-S328].</details>
+<details><summary>Q2 What is ONNX and why does it matter?</summary>Open Neural Network eXchange: a framework-independent model format consumed by ONNX runtimes, making models interoperable across frameworks [S325].</details>
+<details><summary>Q4 Distinguish Dockerfile, image and container.</summary>Dockerfile: ordered build instructions; image: built snapshot; container: running instance of the image [S340-S342].</details>
+<details><summary>Q5 When use a hybrid container vs pipeline containers?</summary>Hybrid for small projects wanting simplicity; pipeline containers for complex multi-stage workflows needing independent scaling and modular updates [S362-S369].</details>
+<details><summary>Q6 (scenario) A 40 GB LLM needs to be served in Docker. What do you do?</summary>Keep weights out of the image: build a code-only container and mount cloud storage (S3 / network FS) to pull the weights at runtime; use GPU base image and a health endpoint [S368].</details>
+</div>
+</section>
+<section class="sec s6" id="cs6">
+<h2>CS-6 &middot; Deployment patterns and orchestration</h2>
+<div class="banner">Big idea: deployment is easy for a demo and hard in production. Choose where the model runs (in the app, on the device, on a server, in a stream) and use an orchestrator (Airflow, Kubeflow) to run the pipeline around it. Slides S371-S416.</div>
+
+<div class="card" id="cs6-real">
+<h3>Deployment reality</h3>
+<ul>
+<li><b>Deploy</b> = make the model run and be reachable (development, staging, production). The easy version is a Flask/FastAPI POST endpoint in a container on AWS or GCP [S372-S373]; the hard parts are millions of users, millisecond latency, 99% uptime, alerting, debugging and seamless fixes [S375].</li>
+<li><b>Four myths</b> [S374]: you deploy only one or two models; performance stays the same if you do nothing; models need few updates; engineers need not worry about scale.</li>
+<li><b>Two types</b> [S377]: <b>model-as-a-service</b> (REST endpoint, live scoring) vs <b>embedded model</b> (packaged in an app, e.g. batch scoring). Version mismatches in runtimes change predictions.</li>
+<li><b>Dependencies</b> [S378-S379]: export to PMML, PFA, ONNX or POJO (portable but limited algorithms, subtle differences) or use <b>containers</b> (lighter than VMs, enable blue-green and scaling, orchestrated by Kubernetes).</li>
+<li><b>Production checklist</b> [S380-S381]: sign-off, production-like re-creation, revalidate accuracy, explainability, governance, data quality, load test, integration tests. Automate; regulated industries (finance, pharma) keep manual steps.</li>
+</ul>
+</div>
+
+<div class="card" id="cs6-pat">
+<h3>Four deployment patterns</h3>
+<div class="tw"><table>
+<thead><tr><th>Pattern</th><th>How</th><th>Plus</th><th>Minus</th></tr></thead>
+<tbody>
+<tr><td><b>Static</b> [S383-S384]</td><td>Model packaged as a resource in the software (DLL, .so, serialized in resource location)</td><td>Fast, no upload of user data (privacy), works offline, vendor need not keep it running</td><td>Hard to upgrade model without upgrading the app; GPU or hardware needs complicate it</td></tr>
+<tr><td><b>Dynamic on device</b> [S385-S390]</td><td>Model not in app binary: (a) <b>parameters</b> with a runtime (TensorFlow Lite, Core ML), (b) <b>serialized object</b> deserialized by app, (c) <b>browser</b> (TensorFlow.js, can use GPU)</td><td>Fast, offloads servers, update model without app update</td><td>Hard to monitor; heavy updates, users on mixed versions; model easy to reverse-engineer or attack; browser re-downloads each start</td></tr>
+<tr><td><b>Dynamic on server</b> [S391-S398]</td><td>REST API (or gRPC) on VM, container or serverless: the most frequent pattern</td><td>Central control and monitoring</td><td>Network latency, server cost</td></tr>
+<tr><td><b>Streaming</b> [S399-S400]</td><td>Models registered in a stream-processing engine (Storm, Spark, Flink) or library (Samza, Kafka Streams, Akka Streams); data flows through a topology of nodes</td><td>Many models on one input without one REST call each</td><td>Needs stream infrastructure</td></tr>
+</tbody></table></div>
+<h4>Server options compared [S392-S398]</h4>
+<div class="tw"><table>
+<thead><tr><th></th><th>Virtual machine</th><th>Container</th><th>Serverless</th></tr></thead>
+<tbody>
+<tr><td><b>Isolation</b></td><td>Own OS per VM (overhead)</td><td>Isolated runtime, shares host OS (lighter)</td><td>Cloud manages everything</td></tr>
+<tr><td><b>Scaling</b></td><td>Several identical VMs behind a load balancer, manual or autoscaling group</td><td>Orchestrator (Kubernetes, AWS Fargate, GKE) plus cluster autoscaler; can <b>scale to zero</b></td><td>Automatic, thousands of requests per second</td></tr>
+<tr><td><b>Plus</b></td><td>Conceptually simple (Flask/FastAPI, TF Serving gRPC)</td><td>Resource-efficient, cheaper than VM</td><td>No servers; pay for compute time; easy canary and rollback; sync and async</td></tr>
+<tr><td><b>Minus</b></td><td>Maintain servers, virtualisation overhead, highest cost</td><td>More complex, needs expertise</td><td>Limits on run time, zip size, RAM; no GPU</td></tr>
+</tbody></table></div>
+<p><b>REST vs streaming</b> [S399-S400]: with REST you need one API per model; for a news article you would call one API for topic, another for named entities, another for summary. Streaming is the inverse: models live inside the engine and each element flows through the topology; nodes pass output on, return it to the client or persist it.</p>
+</div>
+
+<div class="card" id="cs6-orch">
+<h3>Orchestration: Airflow and Kubeflow</h3>
+<ul>
+<li><b>Why</b> [S402-S406]: ML systems are multi-stage (ingest, process, store, train, validate, test, release, CI/CD, monitor) with dependencies (data + code = model). Orchestration gives execution order, component interconnection, dependency resolution, <b>retries</b>, version and release management; <b>interoperability</b> across data sources, languages and frameworks; <b>scalability</b> (big data, batch and real time, hybrid); <b>monitoring and traceability</b> of data quality, model and system performance.</li>
+<li><b>Tools</b> [S407]: Apache Beam, Airflow, Kubeflow, Dagster, MLRun, Prefect, Argo.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>Tool [S408-S416]</th><th>What it is</th><th>Choose when</th><th>Cautions</th></tr></thead>
+<tbody>
+<tr><td><b>Apache Beam</b></td><td>Unified batch + stream <b>data processing</b> API, SDKs in Java/Python, runs across infrastructure (GCP Dataflow is based on Beam)</td><td>Heavy ETL / feature engineering over streams</td><td>Orchestration is implicit in the pipeline; not a workflow scheduler</td></tr>
+<tr><td><b>Apache Airflow</b></td><td>Workflow <b>orchestrator</b>: tasks as <b>DAGs</b>, parallelism, scheduling, dependency management, ETL, training, hyperparameter tools (Hyperopt, Optuna)</td><td>You already run Airflow for data and ML is an extension</td><td>General purpose, not ML-specialised; manual caching and partial recomputation; delegates transforms to Spark or Beam</td></tr>
+<tr><td><b>Kubeflow (Pipelines)</b></td><td>Kubernetes-native end-to-end ML platform: pipelines as DAGs, training operators (TF, PyTorch, XGBoost), <b>Katib</b> HPO, <b>KServe</b> serving, ML Metadata</td><td>You run Kubernetes and need multi-tenant GPU scheduling and ML-specialised pipelines</td><td>Weak local development; upgrades tied to Kubernetes releases; needs platform team</td></tr>
+</tbody></table></div>
+<p>Beam vs Airflow [S412]: Beam <b>does</b> the data processing (ETL, feature engineering, streaming); Airflow <b>schedules and orchestrates</b> multi-step workflows and retraining triggers and relies on Beam or Spark to transform data. Complements [S411, S416]: Airflow + a model registry and serving runtime; Kubeflow + MLflow for tracking and KServe for serving.</p>
+</div>
+
+<div class="grid" id="cs6-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>Patterns: <b>static</b>, <b>dynamic on device</b> (parameters / serialized object / browser), <b>dynamic on server</b> (VM / container / serverless), <b>streaming</b>.</li>
+<li>Server model-as-a-service vs embedded model.</li>
+<li>Containers share the host OS; VMs each run their own OS; serverless = zip of code, pay per use.</li>
+<li>Orchestration need: order, dependencies, retries, interoperability, scale, monitoring.</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>Static deployment makes model upgrades require an app upgrade; dynamic does not.</li>
+<li>On-device deployment is hard to monitor and exposes the model to reverse engineering.</li>
+<li>Serverless: no GPU and size limits, so deep models may not fit.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 List the four model deployment patterns.</summary>Static (part of installable package), dynamic on user device, dynamic on server, model streaming [S382].</details>
+<details><summary>Q2 Give three ways to deploy dynamically on the user's device.</summary>Deploy model parameters (with a runtime), a serialized object, or to the browser (e.g. TensorFlow.js) [S385].</details>
+<details><summary>Q4 Why does a complex system favour streaming over REST?</summary>REST needs one endpoint per model per input; in streaming all models run inside the stream engine and each data element flows through a topology of nodes [S399-S400].</details>
+<details><summary>Q5 Why orchestrate ML pipelines? Differentiate Beam and Airflow.</summary>For execution order, dependencies, retries, interoperability, scale and monitoring. Beam processes batch and stream data; Airflow schedules multi-step DAG workflows and calls other tools for transforms [S403-S412].</details>
+<details><summary>Q6 (scenario) You run Kubernetes and need GPU scheduling for ML pipelines. Which tool and which caution?</summary>Kubeflow Pipelines; caution weaker local development and upgrades tied to Kubernetes releases; pair with MLflow for tracking and KServe for serving [S415-S416].</details>
+</div>
+</section>
+
+<section class="sec s7" id="cs7">
+<h2>CS-7 &middot; Serving patterns (batch vs online), integrated ML platforms, MLaaS</h2>
+<div class="banner">Big idea: decide how predictions are delivered. Batch precomputes them cheaply but stale; online answers on demand within a latency budget; streaming reacts to continuous data. MLaaS rents the whole stack. Slides S418-S482.</div>
+
+<div class="card" id="cs7-feat">
+<h3>Features and the three serving modes</h3>
+<div class="tw"><table>
+<thead><tr><th>Feature kind [S421]</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><b>Batch features</b></td><td>Computed from historical data at intervals (item embeddings of a recommender).</td></tr>
+<tr><td><b>Streaming features</b></td><td>Derived from live data (items a user is viewing in this session).</td></tr>
+<tr><td><b>Online features</b></td><td>Any feature used at real-time prediction time: stored batch features fetched when needed plus real-time ones.</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th></th><th>Batch (asynchronous / offline)</th><th>Online (synchronous / real time)</th><th>Streaming</th></tr></thead>
+<tbody>
+<tr><td><b>Trigger</b> [S422, S442-S443]</td><td>Periodic or triggered; results stored (SQL, in-memory DB) and looked up later</td><td>On each request, one observation at a time, any time of day</td><td>Continuous stream; each element scored as it arrives [S453]</td></tr>
+<tr><td><b>Latency</b></td><td>Hours acceptable; lookup is instant</td><td>Milliseconds to seconds</td><td>Near real time</td></tr>
+<tr><td><b>Examples</b> [S424-S425, S430, S440-S441, S454]</td><td>Netflix recommendations every 4 hours, overnight content recommendations, predictive maintenance, marketing campaigns, weather and economic forecasts, nightly churn</td><td>Fraud detection, credit scoring, personalisation, chatbots, autocomplete, dynamic pricing</td><td>Factory sensors and cameras for safety: vibration anomaly predicts failure, missing protective gear</td></tr>
+<tr><td><b>Plus</b> [S435, S450]</td><td>Cost-effective; code like training code (fewer bugs); very fast reads; no live service</td><td>Immediate predictions; handles unbounded inputs and fresh data; quick prototype over REST</td><td>Reacts as events happen</td></tr>
+<tr><td><b>Minus</b> [S436, S451]</td><td>Stale; needs finite input space (hard for NLP); heavy compute for large data</td><td>Hosting cost (GPU), always-on energy use, complex, needs real-time monitoring</td><td>Complex infrastructure</td></tr>
+</tbody></table></div>
+<p>New users with no history need generic recommendations; hot or frequently used data can be cached even in real-time serving [S425]. For batch serving of unseen inputs, store inputs with predictions (schema: user id, timestamp, features, output) [S426-S427].</p>
+</div>
+
+<div class="card" id="cs7-arch">
+<h3>Architectures and a latency budget</h3>
+<svg viewBox="0 0 896 238" role="img" id="cs7flow"><title>Batch (top) vs online (bottom) architecture [S432, S449]</title><text class="s b" x="0" y="16">Batch (top) vs online (bottom) architecture [S432, S449]</text><rect class="bo" x="0" y="34" width="160" height="58" rx="10"/><text class="b m" x="80.0" y="58">Scheduler</text><text class="s m" x="80.0" y="77">Airflow / Step Functions</text><rect class="bb" x="184" y="34" width="160" height="58" rx="10"/><text class="b m" x="264.0" y="58">Extract, preprocess</text><text class="s m" x="264.0" y="77">from data lake</text><path class="ln" d="M161,63.0 H183"/><rect class="bp" x="368" y="34" width="160" height="58" rx="10"/><text class="b m" x="448.0" y="58">Batch inference</text><text class="s m" x="448.0" y="77">Spark / Databricks</text><path class="ln" d="M345,63.0 H367"/><rect class="bg" x="552" y="34" width="160" height="58" rx="10"/><text class="b m" x="632.0" y="58">Store predictions</text><text class="s m" x="632.0" y="77">BigQuery / Snowflake</text><path class="ln" d="M529,63.0 H551"/><rect class="bt" x="736" y="34" width="160" height="58" rx="10"/><text class="b m" x="816.0" y="58">Apps</text><text class="s m" x="816.0" y="77">dashboards, marketing</text><path class="ln" d="M713,63.0 H735"/><rect class="bb" x="0" y="136" width="160" height="58" rx="10"/><text class="b m" x="80.0" y="160">Client</text><text class="s m" x="80.0" y="179">app, web, API</text><rect class="bo" x="184" y="136" width="160" height="58" rx="10"/><text class="b m" x="264.0" y="160">API gateway</text><text class="s m" x="264.0" y="179">routing</text><path class="ln" d="M161,165.0 H183"/><rect class="bp" x="368" y="136" width="160" height="58" rx="10"/><text class="b m" x="448.0" y="160">Model server</text><text class="s m" x="448.0" y="179">TF Serving, FastAPI</text><path class="ln" d="M345,165.0 H367"/><rect class="bg" x="552" y="136" width="160" height="58" rx="10"/><text class="b m" x="632.0" y="160">Online features</text><text class="s m" x="632.0" y="179">Redis, DynamoDB</text><path class="ln" d="M529,165.0 H551"/><rect class="br" x="736" y="136" width="160" height="58" rx="10"/><text class="b m" x="816.0" y="160">Monitoring</text><text class="s m" x="816.0" y="179">logs and metrics</text><path class="ln" d="M713,165.0 H735"/></svg>
+<ul>
+<li><b>Batch</b> [S431-S433]: scheduler, read warehouse, run model in parallel, write predictions back. For pre-computed scores (email targeting), volumes where an online SLA cannot be met, and analysis.</li>
+<li><b>Online</b> [S444-S447]: client, load balancer, model-server replicas, feature store, prediction cache. For latency SLA under 200 ms and low to medium QPS; autoscale with a Kubernetes HorizontalPodAutoscaler (min 3, max 50 replicas, 60% CPU target).</li>
+<li>Stacks [S434, S452]: nightly telecom churn (Airflow, Spark, Snowflake); weekly demand forecast for 2000 stores; fintech credit score in 50 to 100 ms (TensorFlow Serving, Redis, Kubernetes); bank fraud on Kafka with TorchServe.</li>
+</ul>
+<div class="box ex"><span class="chip">slide example</span> Fraud latency budget [S446], total 100 ms: feature fetch 40 + inference 15 + overhead 10 + buffer 35 = <b>100 ms</b>. The feature fetch is the biggest slice, so features are fetched asynchronously.
+<br><span class="chip an">beyond slides</span> Kubernetes autoscaling rule: desired = ceil(replicas x current / target); 3 replicas at 90% CPU vs a 60% target gives ceil(3 x 90 / 60) = <b>5</b>. Batch refresh every 4 hours = 24 / 4 = <b>6 runs a day</b>, with no always-on service.</div>
+</div>
+
+<div class="card" id="cs7-serve">
+<h3>Online serving details and cloud serving</h3>
+<ul>
+<li><b>Online serving</b> [S456]: a REST API scores one row in a fraction of a second, or a few hundred or thousand rows bundled in one request (less network traffic, higher throughput, lower cost). <b>SageMaker Asynchronous Inference</b>: large payloads up to <b>1 GB</b>, results wait up to <b>15 minutes</b>, scales instance count to zero when idle.</li>
+<li><b>Interoperability</b> [S457]: export the model as a stateless function callable from a microservice or serverless platform (Lambda, Azure Functions, Google Cloud Functions). TensorFlow <b>SavedModel</b> (protocol buffers) is framework agnostic; BigQuery ML models can be exported to SavedModel; <b>ONNX</b> works with many inference engines.</li>
+<li><b>Cloud serving infrastructure</b> [S458-S459]: scalable instances (memory-optimised <code>ml.r</code>, compute-optimised <code>ml.c</code>); SageMaker can attach <b>fractional GPU accelerators</b> to CPU instances to avoid paying for a full GPU 24/7; several models can share an endpoint. Four steps: create model object, create endpoint configuration (production variants), create endpoint, deploy. Vertex AI and Azure ML work similarly.</li>
+</ul>
+</div>
+
+<div class="card" id="cs7-mlaas">
+<h3>MLaaS, integrated platforms and case studies</h3>
+<ul>
+<li><b>MLaaS</b> = ML tools and infrastructure delivered as a cloud service. Nine architecture steps [S463-S467]: data collection and ingestion, pre-processing, model building (pre-built or custom algorithms, notebooks), training (scalable compute, AutoML, distributed training), evaluation, deployment (API, batch or edge), monitoring and management (alerts, retraining, versioning), security and compliance, user interface (portals, APIs, SDKs).</li>
+<li><b>Integrated platforms</b> [S469]: AWS, Google Cloud, Microsoft Azure, IBM Watson, Oracle Cloud, Alibaba Cloud, SAP BTP, Salesforce Einstein, Databricks, H2O.ai.</li>
+</ul>
+<div class="grid">
+<div>
+<h4>Advantages [S476]</h4>
+<ul><li><b>Cost efficiency</b>: no upfront infrastructure, pay for use.</li><li><b>Scalability</b>: scale resources up or down with demand.</li><li><b>Accessibility</b>: pre-built models, friendly interfaces, no in-house experts needed.</li></ul>
+</div>
+<div>
+<h4>Challenges [S477]</h4>
+<ul><li><b>Data privacy</b> in the cloud (GDPR, HIPAA).</li><li><b>Interpretability</b> of black-box models.</li><li><b>Integration</b> with legacy systems.</li></ul>
+</div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>Case study [S479-S482]</th><th>Platform</th><th>Problem and solution</th></tr></thead>
+<tbody>
+<tr><td>Volkswagen of America</td><td>Google Vertex AI</td><td>Replace the paper manual: multimodal assistant in the myVW app (ask questions, point the camera at a warning light).</td></tr>
+<tr><td>UPS Capital</td><td>SageMaker / Google Cloud AI</td><td>DeliveryDefense Address Confidence: real-time confidence score on delivery addresses to cut theft, fraud and failed deliveries.</td></tr>
+<tr><td>Healthcare diagnostics</td><td>Private and open-source multi-tenant MLaaS</td><td>Vitals and EHR over REST, several diagnosis models run concurrently in a serverless layer; showed compliance is possible in multi-tenant MLaaS.</td></tr>
+<tr><td>Mobiauto</td><td>Google Cloud AI</td><td>"Shopping Consultant": reads sentiment, recommends cars, drafts ads, summarises leads; higher sales, faster dealer onboarding.</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="grid" id="cs7-qa">
+<div class="box remember">
+<h3>Remember</h3>
+<ul>
+<li>Batch = asynchronous, precomputed, stale, finite inputs. Online = synchronous, on demand, ms latency, costly. Streaming = continuous data.</li>
+<li>Batch features (historical, periodic) vs streaming features (live) vs online features (anything used at serve time).</li>
+<li>Latency budget example: 40 + 15 + 10 + 35 = 100 ms.</li>
+<li>MLaaS wins: cost, scalability, accessibility. Risks: privacy, interpretability, integration.</li>
+</ul>
+</div>
+<div class="box traps">
+<h3>Traps</h3>
+<ul>
+<li>"Online" is not the same as "streaming": online scores one request on demand; streaming scores a continuous flow.</li>
+<li>Batch cannot cover unpredictable input spaces such as free text.</li>
+<li>Batch predictions go stale when user behaviour changes.</li>
+</ul>
+</div>
+</div>
+<div class="box quiz">
+<h3>Self-test</h3>
+<details><summary>Q1 Differentiate batch and online prediction.</summary>Batch: asynchronous, periodic or triggered, results stored and fetched later. Online: synchronous, on demand, single observation, immediate response [S422, S443].</details>
+<details><summary>Q2 Give two advantages and two disadvantages of batch serving.</summary>Plus: cost-effective, code like training, fast reads, no live service. Minus: stale predictions, needs finite input space, big compute for large volumes [S435-S436].</details>
+<details><summary>Q4 What is a latency budget? Give the fraud example.</summary>Allocation of the response SLA across steps: 100 ms total = 40 feature fetch + 15 inference + 10 overhead + 35 buffer [S446].</details>
+<details><summary>Q5 List advantages and challenges of MLaaS.</summary>Cost efficiency, scalability, accessibility; data privacy, model interpretability, integration with legacy systems [S476-S477].</details>
+<details><summary>Q6 (scenario) A weekly-refreshed playlist for 500 million users: batch or online? Why?</summary>Batch: weekly cadence, finite precomputable output, cheaper than an always-on service (Spotify Discover Weekly runs as a weekend Spark batch job) [S248].</details>
+</div>
+</section>
+
+<section class="sec s1" id="cheat">
+<h2>Cheat-sheet &middot; all seven sessions</h2>
+<div class="banner">One-line recall per topic. Numbers worth memorising are in the second table.</div>
+<div class="card">
+<div class="tw"><table>
+<thead><tr><th>Session</th><th>Topic</th><th>Say this</th></tr></thead>
+<tbody>
+<tr><td>CS-1</td><td>MLOps definition</td><td>Tools + processes + mindset making the ML lifecycle reproducible, trackable, testable, maintainable.</td></tr>
+<tr><td>CS-1</td><td>Phases</td><td>Data, Model, Operations (looping).</td></tr>
+<tr><td>CS-1</td><td>Principles</td><td>Continuous X (CI, CD, CT, CM), version everything, automate, test, reuse, collaborate.</td></tr>
+<tr><td>CS-1</td><td>Tool choice</td><td>4 Cs: cost, coverage, complexity, community; radar Adopt, Trial, Assess, Hold.</td></tr>
+<tr><td>CS-2</td><td>Lifecycle</td><td>Business goal, framing, data, model, deployment, monitoring; feature store, registry, feedback loops, lineage.</td></tr>
+<tr><td>CS-2</td><td>Release strategies</td><td>Blue/green, canary, A/B, shadow.</td></tr>
+<tr><td>CS-2</td><td>System parts</td><td>Ground-truth collector, labeller, evaluator, performance monitor, featurizer, orchestrator, model builder, model server, front-end.</td></tr>
+<tr><td>CS-2</td><td>Maturity</td><td>Google 0/1/2; Azure 0 to 4; GigaOm 0 to 4 (CMMI-like).</td></tr>
+<tr><td>CS-3</td><td>Platforms</td><td>Kubeflow (K8s scale), MLflow (tracking, light), SageMaker (managed AWS, lock-in).</td></tr>
+<tr><td>CS-3</td><td>Case studies</td><td>Uber Michelangelo (6 steps, 3 deploy modes), Netflix Metaflow, Spotify migration and Discover Weekly.</td></tr>
+<tr><td>CS-4</td><td>Experiment tracking</td><td>Log code, environment, data, params, metrics; client library + database + dashboard.</td></tr>
+<tr><td>CS-4</td><td>Metadata and registry</td><td>Repository / registry / store; pipeline-first vs model-first; registry = versioning, staging, CI/CD hooks.</td></tr>
+<tr><td>CS-5</td><td>Formats</td><td>PMML (XML), PFA (JSON), ONNX, .pkl, .pb, .h5, .pt, MOJO, .mlmodel.</td></tr>
+<tr><td>CS-5</td><td>Packaging</td><td>Serialize, API, Dockerfile, image, container; types: training, inference, batch, hybrid, pipeline.</td></tr>
+<tr><td>CS-6</td><td>Patterns</td><td>Static, dynamic on device, dynamic on server (VM, container, serverless), streaming.</td></tr>
+<tr><td>CS-6</td><td>Orchestration</td><td>Beam processes data, Airflow orchestrates DAGs, Kubeflow is the Kubernetes ML platform.</td></tr>
+<tr><td>CS-7</td><td>Serving</td><td>Batch (async, stale, cheap) vs online (sync, ms, costly) vs streaming (continuous).</td></tr>
+<tr><td>CS-7</td><td>MLaaS</td><td>Cost, scalability, accessibility vs privacy, interpretability, integration.</td></tr>
+</tbody></table></div>
+</div>
+<footer>Built from the MLOps deck, slides S4-S482 (CS-1 to CS-7). Session boundaries are inferred from title slides: CS-1 S4-S101, CS-2 S102-S192, CS-3 S193-S248, CS-4 S250-S317, CS-5 S319-S369, CS-6 S371-S416, CS-7 S418-S482. Items tagged "beyond slides" or "numbers added" are study aids, not slide content.</footer>
+</section>
+
+</main>
+<script>
+(function(){
+ var root=document.documentElement,btn=document.getElementById('theme');
+ try{var t=localStorage.getItem('mlops-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+ btn.addEventListener('click',function(){
+  var cur=root.getAttribute('data-theme');
+  if(!cur)cur=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  var nx=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nx);
+  try{localStorage.setItem('mlops-theme',nx);}catch(e){}
+ });
+ var links=Array.prototype.slice.call(document.querySelectorAll('aside a.l'));
+ var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+ var ids=Object.keys(map).filter(function(i){return document.getElementById(i);});
+ function spy(){
+  var y=window.scrollY+120,cur=ids[0];
+  ids.forEach(function(i){if(document.getElementById(i).getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+  links.forEach(function(a){a.classList.remove('on');});
+  if(map[cur]){map[cur].classList.add('on');}
+ }
+ window.addEventListener('scroll',spy,{passive:true});spy();
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;});});
+})();
+</script>
+</body>
+</html>
