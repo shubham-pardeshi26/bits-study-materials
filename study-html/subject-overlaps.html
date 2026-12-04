@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subject overlaps: ConvAI vs LLM-GenAI (and MLOps, API)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#all">1. Overlap map across all four subjects</a><a class="n2" href="#cmp">2. ConvAI vs LLM-GenAI, topic by topic</a><a class="n2" href="#traps">3. Same topic, different formula or number: the exam traps</a><a class="n2" href="#only">4. What only one of them has</a><a class="n2" href="#plan">5. How to use the overlap when revising</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="convai.html">ConvAI</a> · <a href="llm-genai.html">LLM-GenAI</a> · <a href="mlops.html">MLOps</a> · <a href="api.html">API</a></p>
+<h1>Where the four subjects overlap (and ConvAI vs LLM-GenAI in detail)</h1>
+<p class="mut">Built by comparing the four end-sem decks and the study pages. ConvAI refs [S…] = ConvAI deck page; LLM refs [L…] = LLM-GenAI deck page (<code>Watermark-NSP1-s126-LLMforGenAI.pdf</code>). MLOps and API are referenced by session/lecture.</p>
+
+<div class="big">The big picture: ConvAI and LLM-GenAI share about two thirds of their syllabus (RAG, retrieval, alignment, PEFT, inference cost, agents, evaluation, safety). MLOps then covers the <b>operations</b> of the same things (LLMOps, RAG pipelines, guardrails, AgentOps), and API touches the <b>basics</b> (tokens, RAG demo, Docker/K8s, deployment strategies). Study a shared topic once, from the deeper deck, then learn each course's own numbers and formula variants. Those variants are where marks are lost.</div>
+
+<h2 id="all">1. Overlap map across all four subjects</h2>
+<table><tr><th>Theme</th><th>ConvAI</th><th>LLM-GenAI</th><th>MLOps</th><th>API</th><th>Deepest source</th></tr>
+<tr><td><b>RAG pipeline &amp; types</b></td><td>S9-S10: 12+ RAG types, CRAG, HyDE, GraphRAG, vectorless</td><td>CS11: chunking, retrieve-rerank, token budget</td><td>CS-12 RAG pipelines</td><td>L10-L11: LangChain + FAISS demo</td><td>ConvAI (types), LLM (pipeline)</td></tr>
+<tr><td><b>Embeddings, vector DBs, ANN</b></td><td>S2-S3: HNSW, IVF, PQ with numericals</td><td>CS11: exact vs ANN, index vs DB [L413]</td><td>CS-13 vector databases</td><td>L11: vector-store list</td><td>ConvAI</td></tr>
+<tr><td><b>BM25, hybrid search, RRF</b></td><td>S3 [S127-S146]</td><td>CS11 [L408-L415]</td><td>-</td><td>-</td><td>both (formulas differ, §3)</td></tr>
+<tr><td><b>Prompt engineering</b></td><td>S6: CoT, ToT, few-shot</td><td>CS9-10: chaining, routing, tables, constrained decoding</td><td>CS-11 PromptOps</td><td>L10 best practices</td><td>LLM-GenAI</td></tr>
+<tr><td><b>Context engineering &amp; memory</b></td><td>S9: memory types, context budget</td><td>CS9-10, CS13 [L392, L486, L499]</td><td>-</td><td>-</td><td>ConvAI</td></tr>
+<tr><td><b>Function calling, ReAct</b></td><td>S5 (with cost numerical)</td><td>CS9-10</td><td>-</td><td>-</td><td>ConvAI</td></tr>
+<tr><td><b>Agents &amp; multi-agent</b></td><td>S11, S14: topologies, call complexity</td><td>CS13: harness view, patterns</td><td>CS-16 AgentOps</td><td>-</td><td>both</td></tr>
+<tr><td><b>Agent protocols (MCP, A2A)</b></td><td>S15: full detail</td><td>one mention [L482, L492]</td><td>CS-16 (brief)</td><td>L1: REST / gRPC basics</td><td>ConvAI</td></tr>
+<tr><td><b>Alignment (RLHF, PPO, DPO, GRPO)</b></td><td>S7 (+S8 revision): DPO, GRPO numericals</td><td>CS12: RM, PPO clipping, KL, GRPO, DPO</td><td>-</td><td>-</td><td>LLM-GenAI</td></tr>
+<tr><td><b>Fine-tuning, LoRA, QLoRA</b></td><td>S4, S6-S7</td><td>CS4 (pre-mid)</td><td>CS-14 (brief)</td><td>L10: OpenAI fine-tuning, JSONL</td><td>both</td></tr>
+<tr><td><b>Quantization, KV cache, GPU memory</b></td><td>S4 [S165-S177]</td><td>CS5 (pre-mid)</td><td>CS-10 edge compression, CS-14 inference</td><td>-</td><td>both</td></tr>
+<tr><td><b>SLMs &amp; distillation</b></td><td>S11 (Minitron), S4</td><td>CS5 distillation</td><td>CS-10</td><td>L9: SLMs (Phi-3.5, DistilBERT)</td><td>ConvAI</td></tr>
+<tr><td><b>Tokens, cost, sampling</b></td><td>S1, S4: pricing, caching, routing</td><td>CS1: decoding, top-k / top-p</td><td>CS-14</td><td>L9: tokens, temperature, top_p</td><td>ConvAI (cost), LLM (decoding)</td></tr>
+<tr><td><b>LLM evaluation</b></td><td>S12: retrieval + ranking, RAG Triad, κ, agent metrics</td><td>CS14: BLEU, ROUGE, perplexity, RAG metrics, judge</td><td>CS-13 LLM evaluation, agentic eval</td><td>-</td><td>both (different metric sets, §3)</td></tr>
+<tr><td><b>Guardrails, injection, bias</b></td><td>S13: injection, jailbreaks, PII, fairness metrics, EU AI Act</td><td>CS15: security vs safety, RAG poisoning, red teaming</td><td>CS-13 guardrails</td><td>-</td><td>ConvAI (breadth), LLM (attacks)</td></tr>
+<tr><td><b>Monitoring, drift, observability</b></td><td>S12 drift, S15 observability / OTel</td><td>-</td><td>CS-8, CS-15 (core topic)</td><td>L5 DataOps</td><td>MLOps</td></tr>
+<tr><td><b>Deployment strategies</b></td><td>S15: canary → A/B → full</td><td>-</td><td>CS-6, CS-9: canary, shadow, blue/green, A/B</td><td>L12: basic, ramped, blue/green, canary</td><td>MLOps / API</td></tr>
+<tr><td><b>Containers, K8s, cloud ML</b></td><td>-</td><td>-</td><td>CS-6, CS-10.1 SageMaker / Vertex / Azure ML</td><td>L3, L12 Docker/K8s; L7 SageMaker, MLflow</td><td>API (K8s), MLOps (platforms)</td></tr>
+<tr><td><b>Experiment tracking (MLflow)</b></td><td>-</td><td>-</td><td>CS-4, CS-12</td><td>L7</td><td>MLOps</td></tr></table>
+<div class="box trap"><b>Same word, different meaning across subjects</b><ul>
+<li><b>Blue/green:</b> API L12 calls blue = staging (new) and green = production. Many sources use the opposite naming. Use each course's own naming.</li>
+<li><b>Canary</b> appears in API (L12), MLOps (CS-9) and ConvAI (S15), and it is the same idea in all three: release to a small group first.</li>
+<li><b>Drift:</b> MLOps uses it for data / concept drift in monitoring; ConvAI S12 uses it for the test → production accuracy drop. Same concept, different depth.</li></ul></div>
+
+<h2 id="cmp">2. ConvAI vs LLM-GenAI, topic by topic</h2>
+<p class="mut">ConvAI exam: 5 Qs × 8 marks (Q1 = S1-7, Q2 = S9-10a, Q3 = S10b-11, Q4 = S12-13, Q5 = S14-15). LLM-GenAI papers: 6 Qs, 35 marks (Q1 agents, Q2 security/bias, Q3 evaluation numerical, Q4 inference, Q5 prompting pipelines, Q6 RAG retrieval).</p>
+<table><tr><th>Topic</th><th>ConvAI focus</th><th>LLM-GenAI focus</th><th>Exam slot (ConvAI / LLM)</th></tr>
+<tr><td>Retrieval</td><td>ANN internals: HNSW memory, IVF by hand, PQ compression; TF-IDF → BM25 → RRF numericals</td><td>sparse vs dense, DPR bi-encoder, chunking strategies, BM25 by hand, RRF, re-ranking, hit rate@k</td><td>Q1 / Q6</td></tr>
+<tr><td>RAG design</td><td>vector RAG taxonomy (HyDE, Adaptive, Self-RAG, CRAG, RAPTOR, GraphRAG, Agentic, Speculative, ColPali, Search-R1), vectorless (PageIndex), lost in the middle, RAG vs FT table</td><td>offline index / online answer pipeline, 5 design choices, token-budget arithmetic, failure modes (confident but wrong, context ignored), classical vs agentic RAG</td><td>Q2-Q3 / Q6</td></tr>
+<tr><td>Prompting</td><td>techniques + measured gains (+30% combined) [S204], ToT Game of 24 [S221]</td><td>pipelines: chaining + gates, decomposition, routing, table serialisation, structured output + repair, constrained decoding</td><td>Q1 / Q5</td></tr>
+<tr><td>Agents</td><td>chatbot vs agent, ReAct, workflow vs agent, MAS topologies with LLM-call counts [S562-S563], MCP / A2A / ANP</td><td>agent = LLM + harness, patterns, when multi-agent hurts, memory types, router vs sub-agent token cost</td><td>Q3, Q5 / Q1</td></tr>
+<tr><td>Memory</td><td>short-term vs episodic / semantic / procedural, memory stream (recency + importance + relevance), model-native vs external</td><td>memory as part of the harness [L486, L499, L501]</td><td>Q2 / Q1</td></tr>
+<tr><td>Alignment</td><td>SFT vs RLHF, InstructGPT, PPO at a high level, DPO and GRPO numericals</td><td>reward model + Bradley-Terry loss, PPO ratio and clipping, KL penalty, reward hacking, GRPO, RLVR, DPO</td><td>Q1 / (Q4-ish)</td></tr>
+<tr><td>Efficiency</td><td>model landscape (dense, MoE, SLM, SSM), routing cost, quantization table, GPU / KV memory, prompt caching, self-host break-even</td><td>prefill vs decode, KV cache, FlashAttention, MQA / GQA / MLA, speculative decoding, PagedAttention, quantization (symmetric + asymmetric), distillation</td><td>Q1 / Q4</td></tr>
+<tr><td>Evaluation</td><td>hit rate, P/R/F1, mAP, MRR, NDCG, context relevance / recall / precision, faithfulness, answer relevancy, judge biases + Cohen's κ, agent metrics + pass^k, KPIs</td><td>model vs system eval, benchmarks (pass@k), perplexity, BLEU, ROUGE, BERTScore / METEOR, RAG metrics (precision, recall, faithfulness, answer correctness, FActScore), LLM judge</td><td>Q4 / Q3</td></tr>
+<tr><td>Safety</td><td>prompt injection (direct / indirect, EchoLeak), jailbreak taxonomy, guardrail architecture, PII redaction with thresholds, red-teaming tools, bias types, fairness metrics, mitigation, governance (EU AI Act, NIST)</td><td>security vs safety, misbehaviours, jailbreaking, RAG poisoning, guardrails, red teaming at 3 levels, hallucination, bias and toxicity</td><td>Q4 / Q2</td></tr></table>
+
+<h2 id="traps">3. Same topic, different formula or number: the exam traps</h2>
+<div class="box trap"><b>BM25 IDF is not the same formula</b><ul>
+<li><b>ConvAI</b> [S131, S133]: IDF = <b>ln</b>[(N − df + 0.5)/(df + 0.5) + 1]; k₁ = 1.5, b = 0.75. Example: IDF(machine) = ln 3.331 = 1.203.</li>
+<li><b>LLM-GenAI</b> [L409]: IDF = <b>log₁₀</b>(N / df); k = 1.5, b = 0.75. Example: log₁₀(3/2) = 0.176.</li>
+<li>Use the formula of the course you're writing. The TF part, f(k+1)/(f + k(1 − b + b|D|/avgdl)), is the same in both.</li></ul></div>
+<div class="box trap"><b>GRPO advantage</b><ul>
+<li><b>ConvAI</b> [S275]: Aᵢ = rᵢ − mean (rewards 10, 7, 3, 0 → +5, +2, −2, −5).</li>
+<li><b>LLM-GenAI</b> [L456]: Aᵢ = (rᵢ − mean) / <b>std</b>, with a 0/1 verifier reward (17 × 24 = 408 → A = ±1.0). It adds RLVR (verifiable rewards).</li></ul></div>
+<div class="box trap"><b>"Context precision" is computed differently</b><ul>
+<li><b>ConvAI</b> [S464]: <b>rank-aware</b>, the average of P@k at relevant ranks: ranks 1, 3, 4 → 0.806.</li>
+<li><b>LLM-GenAI</b> [L526]: plain <b>precision@k</b> = relevant ÷ k (2/4 = 0.50), noting that RAGAS "also rewards relevant chunks ranked near the top, so their value can differ".</li>
+<li>If a question doesn't define it, state which version you use.</li></ul></div>
+<div class="box trap"><b>Different evaluation metric families</b><ul>
+<li>Only <b>LLM-GenAI</b> asks for BLEU, ROUGE and perplexity numericals.</li>
+<li>Only <b>ConvAI</b> asks for MRR, NDCG, Cohen's κ, cost per success and fairness rates.</li>
+<li>Both have faithfulness = supported claims ÷ all claims, context recall, hit rate, the LLM-as-judge and pass^k for agents.</li></ul></div>
+<div class="box trap"><b>Smaller differences</b><ul>
+<li><b>DPO:</b> same formula. ConvAI's numerical uses β = 1 [S264]; LLM's sample uses β = 0.1.</li>
+<li><b>Quantization:</b> ConvAI gives absmax only (scale = 127/absmax [S293]); LLM adds the asymmetric zero-point version.</li>
+<li><b>KV cache:</b> both use 2 × layers × heads × d_head × tokens × bytes. LLM stresses KV heads (GQA / MLA); ConvAI's 128K example only matches with 8 KV heads (see the slip noted on the maths page).</li>
+<li><b>"Speculative":</b> LLM's <b>speculative decoding</b> (a draft model proposes tokens, the target verifies) is not ConvAI's <b>Speculative RAG</b> (a small drafter writes several answers from different retrieved subsets, a larger verifier picks one) [S368].</li>
+<li><b>RRF:</b> identical in both (k = 60). Both decks' examples make the same point: a chunk found by both retrievers beats one that tops only one list.</li>
+<li><b>pass@k vs pass^k:</b> LLM uses pass@k for code benchmarks [L508]; both use pass^k for agent reliability [S482, L530].</li></ul></div>
+
+<h2 id="only">4. What only one of them has</h2>
+<table><tr><th>Only in ConvAI</th><th>Only in LLM-GenAI</th></tr>
+<tr><td><ul><li>HNSW / IVF / PQ numericals, brute-force cost</li>
+<li>TF-IDF, normalisation (min-max, z-score)</li>
+<li>Encoder vs decoder, BERT pooling (CLS / mean / max), contrastive / MLM / RetroMAE training</li>
+<li>SSMs (Mamba) and the dense / MoE / SLM / SSM cost landscape, routing cost, self-host break-even, prompt-caching maths (LLM covers MoE as architecture only)</li>
+<li>Vectorless RAG, ColPali, GraphRAG / LazyGraphRAG, HyDE, CRAG, RAPTOR, Search-R1</li>
+<li>Memory stream, model-native vs external memory</li>
+<li>SLM landscape, Minitron pruning + distillation</li>
+<li>NDCG, MRR, Cohen's κ, agent failure taxonomy, customer-support KPIs</li>
+<li>Fairness metrics, PII thresholds, EU AI Act / NIST governance</li>
+<li>MAS formalism S = (A, E, C, Ω), LLM-call complexity, LangGraph vs CrewAI</li>
+<li>MCP, A2A, ANP in depth, production readiness (TTFT &lt; 300 ms, OTel, feedback loop)</li></ul></td>
+<td><ul><li>Transformer maths: embedding / LM-head shapes, multi-head shapes, attention by hand, softmax with temperature</li>
+<li>Pre-training objectives, data mixture, scaling laws (Kaplan vs Chinchilla), Llama 3 recipe</li>
+<li>Architecture advances: RMSNorm, pre-norm, RoPE / NoPE, gated FFN</li>
+<li>FlashAttention, MQA / GQA / MLA, PagedAttention, speculative decoding in depth (ConvAI only names FlashAttention-3 and PagedAttention [S177])</li>
+<li>Reward model + Bradley-Terry, PPO ratio / clipping / KL, reward hacking, RLVR</li>
+<li>Prompt pipelines: chaining with gates, table serialisation, constrained decoding, automated prompt optimisation, test-time compute</li>
+<li>Perplexity, BLEU, ROUGE-1/2/L, METEOR, FActScore (ConvAI only names BERTScore [S450])</li>
+<li>Security vs safety distinction, RAG poisoning, 3-level red teaming</li></ul></td></tr></table>
+
+<h2 id="plan">5. How to use the overlap when revising</h2>
+<div class="box rem"><b>Study once, then specialise</b>
+<ol><li><b>Retrieval + RAG:</b> learn the concepts from ConvAI S2-S3 and S9-S10 (deeper), then do LLM CS11's BM25 example with <b>log₁₀</b> and its chunking / token-budget slides.</li>
+<li><b>Alignment:</b> learn from LLM CS12 (deeper: reward model, PPO, KL), then do ConvAI's DPO (β = 1) and raw-advantage GRPO numericals.</li>
+<li><b>Efficiency:</b> concepts from LLM CS5 (KV cache, GQA, FlashAttention), cost numericals from ConvAI S4 (routing, caching, GPU memory).</li>
+<li><b>Evaluation:</b> the two courses split the metrics. ConvAI = ranking, κ, agents; LLM = BLEU, ROUGE, perplexity. Shared: faithfulness, recall, judge.</li>
+<li><b>Agents + safety:</b> mostly the same ideas with different examples. Revise once, then skim the other deck's examples (e.g. EchoLeak vs RAG poisoning).</li></ol>
+Numericals: <a href="convai-maths.html">ConvAI every numerical</a> · <a href="llm-genai-maths.html">LLM-GenAI every numerical</a> · papers: <a href="convai-question-papers.html">ConvAI Sets A-B</a>, <a href="llm-genai-practice-sets.html">LLM-GenAI Sets 3-4</a>.</div>
+
+</main></div><script src="mobile.js" defer></script>
+</body></html>

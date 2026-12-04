@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConvAI: practice question papers (Sets A and B)</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="convai-maths.html">ConvAI numericals explained &#8599;</a><a class="n2" href="#h1">1. What the real paper looks like</a><a class="n2" href="#h2">2. Practice Set A</a><a class="n3" href="#a1">Q.1 Hybrid search for an IT helpdesk [4 + 2 + 2 = 8 Marks]</a><a class="n3" href="#a2">Q.2 Context engineering for a policy assistant [3 + 2 + 3 = 8 Marks]</a><a class="n3" href="#a3">Q.3 Visual PDF retrieval on a phone-sized model [3 + 3 + 2 = 8 Marks]</a><a class="n3" href="#a4">Q.4 Evaluating a clinical-guideline RAG bot [3 + 2 + 3 = 8 Marks]</a><a class="n3" href="#a5">Q.5 Choosing an agent topology for a travel planner [4 + 2 + 2 = 8 Marks]</a><a class="n2" href="#h3">3. Practice Set B</a><a class="n3" href="#b1">Q.1 Serving and aligning a support model on one GPU [3 + 2 + 3 = 8 Marks]</a><a class="n3" href="#b2">Q.2 Memory and routing for a project-management agent [3 + 3 + 2 = 8 Marks]</a><a class="n3" href="#b3">Q.3 RL-trained search agent and a distilled SLM [3 + 3 + 2 = 8 Marks]</a><a class="n3" href="#b4">Q.4 Auditing a hiring-assistant RAG system [3 + 3 + 2 = 8 Marks]</a><a class="n3" href="#b5">Q.5 Production readiness of a customer-service agent [4 + 2 + 2 = 8 Marks]</a><a class="n2" href="#h4">4. Answer-writing pattern</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="convai.html">ConvAI main page</a> · <a href="convai-maths.html">ConvAI numericals explained</a></p>
+<h1>Conversational AI (AIMLZG521): practice question papers, Sets A and B</h1>
+<p class="mut">Two full mock papers built to the official EC3 structure (<code>ConvAI-EC3-QP-structure-Taxila.pdf</code>): 5 questions × 8 marks = 40, open book, every question mixing a <b>numerical</b>, a <b>scenario</b> and a <b>concept</b> part. These are practice papers written from the deck, not real past papers. [S123] = PDF page of the end-sem deck. Each method is taught step by step in <a href="convai-maths.html">the numericals page</a>; section numbers like "§11" point there. Attempt first, then open the answer.</p>
+
+<h2 id="h1">1. What the real paper looks like</h2>
+<table><tr><th>Q</th><th>Sessions</th><th>Marks</th><th>Numericals most likely here</th></tr>
+<tr><td>1</td><td>S1-S7 (pre-mid)</td><td>8</td><td>BM25 / TF-IDF / RRF, cosine, IVF / PQ / HNSW, token & API cost, GPU / KV memory, LoRA, caching, DPO, GRPO</td></tr>
+<tr><td>2</td><td>S9 + S10 to Speculative RAG</td><td>8</td><td>context budget, chunks & overlap, memory retrieval score, Adaptive RAG / CRAG</td></tr>
+<tr><td>3</td><td>S10 multimodal, RL-trained, vectorless + S11 SLMs & agents</td><td>8</td><td>ColPali MaxSim, GRPO for Search-R1, SLM memory, Minitron</td></tr>
+<tr><td>4</td><td>S12 evaluation + S13 bias → guardrails</td><td>8</td><td>P/R/F1, mAP, MRR, NDCG, context precision/recall, faithfulness, κ, agent metrics, fairness rates</td></tr>
+<tr><td>5</td><td>S14 agentic AI + S15 protocols</td><td>8</td><td>LLM calls per topology, cost, pass^k / chain success, MCP / A2A integration counts, latency budget</td></tr></table>
+<div class="box rem"><b>What the marking rubric rewards (from the instructions)</b>
+<ul><li><b>Numericals:</b> formula → steps → calculation → final answer. Method marks survive an arithmetic slip.</li>
+<li><b>Scenarios:</b> identify the problem → pick the concept/technique → justify. One sentence each is enough.</li>
+<li><b>Concepts:</b> precise definition + a concrete example; a small diagram/workflow where it helps.</li></ul></div>
+
+<!-- ======================= SET A ======================= -->
+<h2 id="h2">2. Practice Set A</h2>
+
+<h3 id="a1">Q.1 Hybrid search for an IT helpdesk [4 + 2 + 2 = 8 Marks]</h3>
+<div class="box"><p>An IT helpdesk bot searches 2,000 knowledge-base articles (average length 40 tokens). A user types <b>"error 504"</b>. Two candidate articles:</p>
+<ul><li>D1 (20 tokens): "Gateway error 504 on checkout: restart the proxy …" (contains "error" once, "504" once)</li>
+<li>D2 (80 tokens): a long troubleshooting guide containing "error" 3 times and no "504".</li></ul>
+<p>Document frequencies: "error" appears in 400 articles, "504" in 5. Use BM25 with k₁ = 1.5, b = 0.75 and natural log.</p>
+<p>(a) Compute the BM25 score of D1 and D2 for the query. Which ranks first? <b>[4M]</b><br>
+(b) The dense retriever returns D2, D3, D1, D4 and BM25 returns D1, D4, D2, D5. Fuse them with RRF (k = 60) and give the final order. <b>[2M]</b><br>
+(c) Explain why the dense retriever ranked D2 above D1, and why hybrid search fixes it. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) IDF(error) = ln[(2000 − 400 + 0.5)/(400 + 0.5) + 1] = ln[3.996 + 1] = ln 4.996 = 1.609
+    IDF(504)   = ln[(2000 − 5 + 0.5)/(5 + 0.5) + 1]   = ln[362.8 + 1]  = ln 363.8 = 5.897      [1M]
+    D1: norm = 1 − 0.75 + 0.75 × (20/40) = 0.625 → k₁·norm = 0.9375
+        TF (f = 1) = 1 × 2.5 / (1 + 0.9375) = 2.5 / 1.9375 = 1.290
+        BM25(D1) = 1.609 × 1.290 + 5.897 × 1.290 = 2.076 + 7.609 = 9.684                       [1.5M]
+    D2: norm = 0.25 + 0.75 × (80/40) = 1.75 → k₁·norm = 2.625
+        TF(error, f = 3) = 3 × 2.5 / (3 + 2.625) = 7.5 / 5.625 = 1.333;  "504" absent → 0
+        BM25(D2) = 1.609 × 1.333 = 2.145                                                       [1M]
+    D1 ranks first: the rare term "504" carries a huge IDF, and D1 is short.                  [0.5M]
+(b) D1 = 1/63 + 1/61 = 0.01587 + 0.01639 = 0.03227      D2 = 1/61 + 1/63 = 0.03227
+    D4 = 1/64 + 1/62 = 0.01563 + 0.01613 = 0.03175      D3 = 1/62 = 0.01613    D5 = 1/64 = 0.01563
+    Order: D1 = D2 (tie), D4, D3, D5. Ties are broken by a rule, e.g. the better BM25 rank → D1.   [2M]
+(c) Dense embeddings capture meaning and "smooth out numbers, IDs, codes" [S123]: D2 is
+    semantically about errors. BM25 matches the exact rare token "504" (high IDF) [S123-S125].
+    RRF fuses by rank, so no score-scale problem; consensus documents rise [S140-S142].         [2M]</div></details>
+
+<h3 id="a2">Q.2 Context engineering for a policy assistant [3 + 2 + 3 = 8 Marks]</h3>
+<div class="box"><p>A policy assistant runs on a 16,384-token model. Per call it sends: system prompt 1,200, tool schemas 800, long-term memory 400, conversation history 6,000, 8 retrieved chunks of 600 tokens, and the user question 200. It reserves 2,000 tokens for the answer.</p>
+<p>(a) Does the call fit? Product now wants 3 more chunks for "better recall". Does it still fit? Suggest two fixes that follow context-engineering practice. <b>[3M]</b><br>
+(b) The 24,000-token policy manual is chunked at 800 tokens with 15% overlap. Compute the overlap, stride and number of chunks. <b>[2M]</b><br>
+(c) Users report that answers ignore a clause that <i>was</i> retrieved, at position 5 of 11. Name the phenomenon, explain it, and give a mitigation. Then say which CRAG action applies if the evaluator scores the 11 chunks between 0.32 and 0.61 with thresholds 0.3 / 0.7. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) input = 1,200 + 800 + 400 + 6,000 + 8 × 600 + 200 = 13,400;  + 2,000 output = 15,400 ≤ 16,384 ✓ (984 spare)  [1M]
+    +3 chunks = +1,800 → 17,200 &gt; 16,384 ✗ (over by 816)                                         [1M]
+    Fixes: summarise older history (a rolling summary, e.g. 6,000 → 2,000), or rerank and keep
+    fewer, better chunks ("retrieve less" [S335]); trim tool schemas to the tools needed.            [1M]
+(b) overlap = 800 × 0.15 = 120      stride = 800 − 120 = 680
+    chunks = ⌈(24,000 − 800)/680⌉ + 1 = ⌈34.1⌉ + 1 = 35 + 1 = 36                                   [2M]
+(c) "Lost in the middle" (Liu et al., 2023): U-shaped attention; the start and end of a long context are
+    used well, the middle poorly (20%+ drop) [S335-S336]. Mitigate: put the most relevant chunks
+    first AND last, retrieve fewer, or summarise first.                                               [2M]
+    CRAG: no chunk above 0.7 and not all below 0.3 → AMBIGUOUS → refine the internal docs AND do a
+    web search on a rewritten query, then combine [S364].                                             [1M]</div></details>
+
+<h3 id="a3">Q.3 Visual PDF retrieval on a phone-sized model [3 + 3 + 2 = 8 Marks]</h3>
+<div class="box"><p>An insurer wants answers from 2,000 scanned claim PDFs full of tables and stamps, running a small model on field agents' phones (6 GB RAM free).</p>
+<p>(a) With ColPali, a 3-token query has unit vectors q₁ = (1,0,0), q₂ = (0,1,0), q₃ = (0,0,1). Page A patches: (0.8, 0.1, 0.1), (0.1, 0.7, 0.2), (0.2, 0.2, 0.3). Page B patches: (0.5, 0.4, 0.5), (0.3, 0.3, 0.6), (0.4, 0.5, 0.1). Compute the MaxSim score of each page. Which is retrieved? <b>[3M]</b><br>
+(b) Each page stores 1,024 patch vectors of 128 dims in 2 bytes. Compute the index size for 2,000 pages. The generator is Phi-4-mini (3.8B). Which precision fits in 6 GB: BF16 or 4-bit? Show the numbers. <b>[3M]</b><br>
+(c) Why might vectorless (PageIndex-style) RAG suit the 300-page policy handbook better than chunk embeddings? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) With unit query vectors, each dot product = one coordinate of the patch.
+    Page A: q₁ max(0.8, 0.1, 0.2) = 0.8;  q₂ max(0.1, 0.7, 0.2) = 0.7;  q₃ max(0.1, 0.2, 0.3) = 0.3 → 1.8
+    Page B: q₁ max(0.5, 0.3, 0.4) = 0.5;  q₂ max(0.4, 0.3, 0.5) = 0.5;  q₃ max(0.5, 0.6, 0.1) = 0.6 → 1.6
+    Page A retrieved (1.8 &gt; 1.6): each query token found a strong matching patch.                [3M]
+(b) index = 2,000 × 1,024 × 128 × 2 B = 524,288,000 B ≈ 0.52 GB                                      [1M]
+    Phi-4-mini BF16: 3.8 × 2 = 7.6 GB ✗ (&gt; 6 GB)     4-bit: 3.8 × 0.5 = 1.9 GB ✓                   [1.5M]
+    → 4-bit (NF4/AWQ, ~98% quality [S165]), leaving room for the KV cache.                            [0.5M]
+(c) The handbook has a clear section structure. Vectorless RAG builds a tree of titles + summaries and
+    lets the LLM reason down to the right section, so answers carry exact page references, use no fixed
+    chunk size, and avoid similarity noise (98.7% on FinanceBench [S381]). It costs LLM calls at indexing
+    and query time.                                                                                    [2M]</div></details>
+
+<h3 id="a4">Q.4 Evaluating a clinical-guideline RAG bot [3 + 2 + 3 = 8 Marks]</h3>
+<div class="box"><p>For one query, 4 relevant guideline chunks exist. The retriever returns 6 chunks; annotators grade them (3 = answers directly … 0 = irrelevant) as <b>3, 2, 0, 0, 1, 0</b> (rank 1 to 6). Binary relevant = grade ≥ 1.</p>
+<p>(a) Compute Precision@6, Recall@6, F1 and Context Precision@6. <b>[3M]</b><br>
+(b) Compute NDCG@6 with log₂. <b>[2M]</b><br>
+(c) An LLM judge is checked against a clinician on 100 answers: both pass 52, clinician pass / judge fail 8, clinician fail / judge pass 12, both fail 28. Compute Cohen's κ. Can this judge gate releases for a medical product? Name two bias controls you would add. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) relevant at ranks 1, 2, 5 → 3 of 6
+    P@6 = 3/6 = 0.50      R@6 = 3/4 = 0.75      F1 = 2 × 0.5 × 0.75 / 1.25 = 0.60                 [1.5M]
+    Context precision = (P@1 + P@2 + P@5)/3 = (1/1 + 2/2 + 3/5)/3 = (1 + 1 + 0.6)/3 = 0.867            [1.5M]
+(b) DCG = 3/1 + 2/1.585 + 0 + 0 + 1/2.585 + 0 = 3 + 1.262 + 0.387 = 4.649
+    IDCG (3, 2, 1, 0, 0, 0) = 3 + 1.262 + 1/2 = 4.762      NDCG@6 = 4.649/4.762 = 0.976                [2M]
+(c) Pₒ = (52 + 28)/100 = 0.80   clinician pass 60%, judge pass (52 + 12) = 64%
+    Pₑ = 0.60 × 0.64 + 0.40 × 0.36 = 0.384 + 0.144 = 0.528
+    κ = (0.80 − 0.528)/(1 − 0.528) = 0.272/0.472 = 0.576                                               [1.5M]
+    0.40-0.60 = moderate → exploratory only; medical needs &gt; 0.85 [S475]. Not fit to gate releases.  [0.5M]
+    Controls [S474]: run A-B and B-A orders (position bias); length instructions (verbosity);
+    a cross-family judge (self-preference); anchored 1-5 rubric (κ 0.40 → 0.78 [S473]); a judge panel.  [1M]</div></details>
+
+<h3 id="a5">Q.5 Choosing an agent topology for a travel planner [4 + 2 + 2 = 8 Marks]</h3>
+<div class="box"><p>A travel planner can be a single agent or 4 specialist agents (flights, hotels, visas, budget). Each agent needs k = 6 reasoning steps. Options: independent (aggregator), decentralised debate with d = 3 rounds, centralised orchestrator with r = 2 rounds, hybrid (r = 2, p = 5 peer messages). Each LLM call uses about 2,500 input and 400 output tokens at $3 / $15 per 1M.</p>
+<p>(a) Compute the LLM calls and cost per request for SAS and each MAS topology. <b>[4M]</b><br>
+(b) Each specialist succeeds 90% of the time and all 4 must succeed. What is the end-to-end success rate? If the hand-offs orchestrator → flights → hotels → budget succeed 90%, 95%, 97%, what is the chain success? <b>[2M]</b><br>
+(c) The 4 agents must call 9 company tools from 6 AI apps. How many integrations are needed without and with MCP? What does A2A add? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) cost per call = 2,500 × 3/1M + 400 × 15/1M = 0.0075 + 0.0060 = $0.0135                       [0.5M]
+    SAS          6 calls                     → 6 × 0.0135  = $0.081
+    Independent  4 × 6 + 1 = 25              → $0.3375
+    Decentral.   3 × 4 × 6 + 1 = 73          → $0.9855
+    Central.     2 × 4 × 6 + 2 = 50          → $0.675
+    Hybrid       48 + 2 + 5 = 55             → $0.7425                                               [3M]
+    Decentralised is the priciest (all-to-all scales with d × n) [S563].                              [0.5M]
+(b) all four succeed: 0.9⁴ = 0.656 (pass^k logic [S482])
+    chain: 0.90 × 0.95 × 0.97 = 0.829                                                                 [2M]
+(c) without a protocol: 6 × 9 = 54 custom connectors; with MCP: 6 + 9 = 15 (each side speaks MCP once) [1M]
+    A2A standardises agent-to-agent discovery (Agent Cards), task delegation and artifacts across
+    vendors, removing the N² pairwise integrations between agents [S596].                             [1M]</div></details>
+
+<!-- ======================= SET B ======================= -->
+<h2 id="h3">3. Practice Set B</h2>
+
+<h3 id="b1">Q.1 Serving and aligning a support model on one GPU [3 + 2 + 3 = 8 Marks]</h3>
+<div class="box"><p>A team serves an 8B model with 32 layers, 8 KV heads (GQA), d_head = 128, on a 24 GB GPU, with 8,192-token contexts and batch 4.</p>
+<p>(a) Compute the weight memory in BF16 and 4-bit, and the KV cache in BF16. Which precision fits in 24 GB? How big would the KV cache be without GQA (32 KV heads)? <b>[3M]</b><br>
+(b) They add LoRA with r = 16 on Wq and Wv (d = k = 4,096) in all 32 layers. How many trainable parameters? What is the reduction per matrix? <b>[2M]</b><br>
+(c) For DPO with β = 0.1: π_ref(y_w) = 0.25, π_ref(y_l) = 0.40, πθ(y_w) = 0.50, πθ(y_l) = 0.20. Compute the loss and interpret it. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) weights: BF16 8 × 2 = 16 GB;   4-bit 8 × 0.5 = 4 GB                                       [0.5M]
+    KV = 2 × 32 × 8 × 128 × 8,192 × 4 × 2 B = 4,294,967,296 B ≈ 4.3 GB                              [1M]
+    BF16 total ≈ 16 + 4.3 = 20.3 GB + activations (10-20% of weights ≈ 1.6-3.2 GB) → 22-23.5 GB:
+    borderline on 24 GB. 4-bit ≈ 4 + 4.3 = 8.3 GB → fits comfortably.                              [1M]
+    Without GQA: 4 × larger = 17.2 GB of KV → 33 GB in BF16 → does not fit.                        [0.5M]
+(b) per matrix: r(d + k) = 16 × 8,192 = 131,072;   full 4,096² = 16,777,216 → 128× fewer
+    total = 131,072 × 2 matrices × 32 layers = 8,388,608 ≈ 8.4M                                    [2M]
+(c) ln(0.50/0.25) = ln 2 = 0.693      ln(0.20/0.40) = ln 0.5 = −0.693                              [1M]
+    z = 0.1 × (0.693 − (−0.693)) = 0.1 × 1.386 = 0.139      σ(0.139) = 0.535                       [1M]
+    loss = −ln 0.535 = 0.626: below 0.693, so the model already prefers y_w relative to the
+    reference; the small β keeps the update close to the reference model.                          [1M]</div></details>
+
+<h3 id="b2">Q.2 Memory and routing for a project-management agent [3 + 3 + 2 = 8 Marks]</h3>
+<div class="box"><p>An agent stores episodic memories and retrieves them by recency + importance + relevance (recency = 0.995^hours, importance = rating/10, relevance = cosine). For the query "What is blocking the launch?":</p>
+<ul><li>m1: "User said the deadline moved to Friday": 2 h ago, importance 3, relevance 0.9</li>
+<li>m2: "Manager approved the extra budget": 30 h ago, importance 9, relevance 0.6</li>
+<li>m3: "User said good morning": 0.5 h ago, importance 2, relevance 0.4</li></ul>
+<p>(a) Compute each score and give the top-2. What does this show about recency? <b>[3M]</b><br>
+(b) 5,000 queries/day: 50% need no retrieval (cost 1 unit), 35% single-hop (4 units), 15% multi-hop (10 units). Compute the Adaptive RAG cost, and the saving compared with "always multi-hop" and with "always single-hop". <b>[3M]</b><br>
+(c) Queries are short ("launch blocker?") while documents are long reports. Which query-enhanced RAG type helps, and what does it cost? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) m1: 0.995² = 0.990 + 0.3 + 0.9 = 2.190
+    m2: 0.995³⁰ = 0.860 + 0.9 + 0.6 = 2.360
+    m3: 0.995^0.5 = 0.997 + 0.2 + 0.4 = 1.597                                                     [2M]
+    Top-2: m2, then m1. Recency hardly separates memories within a day or two (0.86-1.0), so
+    importance and relevance decide; the fresh greeting loses.                                     [1M]
+(b) adaptive = 2,500 × 1 + 1,750 × 4 + 750 × 10 = 2,500 + 7,000 + 7,500 = 17,000 units          [1.5M]
+    always multi-hop = 5,000 × 10 = 50,000 → saving 1 − 17,000/50,000 = 66%
+    always single-hop = 5,000 × 4 = 20,000 → saving 15% (and better answers on multi-hop queries) [1.5M]
+(c) HyDE: the LLM writes a hypothetical answer document; that is embedded and used for retrieval,
+    bridging short queries and verbose docs. Zero-shot ≈ fine-tuned retrievers, but 25-60% more
+    latency because of the extra generation call [S351].                                          [2M]</div></details>
+
+<h3 id="b3">Q.3 RL-trained search agent and a distilled SLM [3 + 3 + 2 = 8 Marks]</h3>
+<div class="box"><p>(a) A Search-R1-style model is trained with GRPO. For one question it samples 5 trajectories with rewards 9, 7, 4, 4, 1. Compute the group baseline, the raw advantages and the std-normalised advantages. Which trajectories are reinforced? <b>[3M]</b><br>
+(b) MN-Minitron-8B is pruned from Mistral NeMo 12B: hidden 5,120 → 4,096, MLP 14,336 → 11,520. Compute the fraction of hidden width kept and the approximate MLP-size ratio. Llama-3.1-Minitron-4B needed 94B tokens instead of 15T: how many times less data? <b>[3M]</b><br>
+(c) Give two reasons SLMs are preferred as agent engines, with one risk of pruning. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) baseline = (9 + 7 + 4 + 4 + 1)/5 = 25/5 = 5.0                                                  [0.5M]
+    raw A = +4, +2, −1, −1, −4                                                                        [1M]
+    σ = √[(16 + 4 + 1 + 1 + 16)/5] = √7.6 = 2.757 → +1.45, +0.73, −0.36, −0.36, −1.45                  [1M]
+    Trajectories 1 and 2 are reinforced; 3-5 discouraged. No value model is needed [S275].            [0.5M]
+(b) hidden kept = 4,096/5,120 = 0.80 (80%)                                                            [1M]
+    MLP ratio ≈ (4,096 × 11,520)/(5,120 × 14,336) = 0.64 → MLP blocks keep about 64%                   [1M]
+    data: 15,000B / 94B ≈ 160× less [S394]                                                            [1M]
+(c) Agents loop Thought → Action → Observation many times, so latency and cost compound; SLMs
+    are fast, cheap, and can run on-device / on-prem for privacy [S434]. Risk: aggressive pruning
+    can degrade reasoning (incomplete or nonsensical outputs) unless it is followed by distillation [S402]. [2M]</div></details>
+
+<h3 id="b4">Q.4 Auditing a hiring-assistant RAG system [3 + 3 + 2 = 8 Marks]</h3>
+<div class="box"><p>(a) Two evaluation queries. Query 1: relevant chunks at ranks 1 and 3 (of 5). Query 2: relevant at ranks 3 and 4. Compute AP for each, mAP and MRR. Which metric would you report for this "find every relevant policy clause" task? <b>[3M]</b><br>
+(b) An answer has 9 claims, 7 supported by the retrieved context. Reverse-engineered questions have cosine 0.92, 0.88, 0.55 with the original question. Compute faithfulness and answer relevancy, and give one fix for each. <b>[3M]</b><br>
+(c) Shortlisting results: group X has 200 applicants (150 qualified), 120 shortlisted of whom 108 are qualified; group Y has 150 applicants (90 qualified), 60 shortlisted of whom 54 are qualified. Check demographic parity and equal opportunity. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) AP₁ = (P@1 + P@3)/2 = (1 + 2/3)/2 = 0.833       AP₂ = (P@3 + P@4)/2 = (1/3 + 2/4)/2 = 0.417
+    mAP = (0.833 + 0.417)/2 = 0.625      MRR = (1/1 + 1/3)/2 = 0.667                               [2M]
+    Report mAP (binary relevance, must find ALL clauses, like the legal row of [S458]); MRR only
+    looks at the first hit.                                                                        [1M]
+(b) faithfulness = 7/9 = 0.778 → below 0.85 (warning), above 0.70
+    answer relevancy = (0.92 + 0.88 + 0.55)/3 = 0.783                                              [1.5M]
+    Fixes [S469]: faithfulness → prompt to forbid outside knowledge and require a citation per
+    claim, lower temperature; relevancy → tighten instructions so the answer addresses only the
+    question (the 0.55 question shows drift).                                                      [1.5M]
+(c) parity: X 120/200 = 0.60, Y 60/150 = 0.40 → gap 0.20 ✗
+    equal opportunity (TPR): X 108/150 = 0.72, Y 54/90 = 0.60 → gap 0.12 ✗
+    Both fail; report disaggregated, and since base rates differ (75% vs 60% qualified) document
+    which fairness metric is chosen [S522].                                                        [2M]</div></details>
+
+<h3 id="b5">Q.5 Production readiness of a customer-service agent [4 + 2 + 2 = 8 Marks]</h3>
+<div class="box"><p>(a) In an evaluation run, 168 of 240 tasks succeed. Token use: 8.4M input at $3/M and 1.6M output at $15/M. Compute task success rate, total spend, cost per task, cost per successful task, and pass^3. What does pass^3 tell the business? <b>[4M]</b><br>
+(b) The TTFT target is &lt; 300 ms. Current path: input guardrail 60 ms → retrieval 180 ms → reranker 90 ms → model first token 140 ms. Compute TTFT and propose changes that meet the target, with numbers. <b>[2M]</b><br>
+(c) The company will run 12 agents from different vendors. How many pairwise integrations would exist without A2A, and what does an Agent Card contain? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) TSR = 168/240 = 0.70                                                                           [0.5M]
+    spend = 8.4 × 3 + 1.6 × 15 = 25.20 + 24.00 = $49.20                                             [1M]
+    per task = 49.20/240 = $0.205      per success = 49.20/168 = $0.293 (43% higher)                [1M]
+    pass^3 = 0.7³ = 0.343: a customer needing 3 tasks in a row gets all 3 right only about a third
+    of the time, so the agent is not dependable for chained workflows [S482].                       [1.5M]
+(b) TTFT = 60 + 180 + 90 + 140 = 470 ms ✗                                                          [0.5M]
+    run the guardrail in parallel with retrieval (−60) → 410; cache hot queries / a smaller index
+    (retrieval 180 → 60) → 290 ms ✓; or a lighter reranker plus a quantized model. Re-measure p95.   [1.5M]
+(c) 12 × 11/2 = 66 pairwise integrations                                                          [1M]
+    Agent Card = JSON descriptor of identity, authentication and capabilities, used for discovery
+    and task delegation [S596].                                                                     [1M]</div></details>
+
+<h2 id="h4">4. Answer-writing pattern</h2>
+<div class="box rem"><b>For every sub-part</b>
+<ol><li><b>Numerical:</b> Given → formula → substitution → one step per line → answer with units → one-line meaning.</li>
+<li><b>Scenario:</b> name the problem ("lost in the middle", "position bias", "N² integrations") → the technique → why it fits these numbers.</li>
+<li><b>Concept:</b> definition in one line + example from the deck (cite the session).</li>
+<li>If your number differs from a slide, show your working and write "slide value differs"; method marks are awarded.</li></ol></div>
+
+</main></div><script src="mobile.js" defer></script>
+</body></html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLOps: glance sheet</title>
+<link rel="stylesheet" href="glance.css">
+<link rel="stylesheet" href="mobile.css">
+</head><body><main>
+<header>
+<h1>MLOps · glance sheet</h1>
+<p class="meta">All 16 sessions: CS-1 to CS-7 (foundations, lifecycle, platforms, tracking, packaging, deployment, serving) and CS-8 to CS-16 (monitoring, continual learning, compression, cloud MLOps, LLMOps, RAG pipelines, vector DBs and eval, LLM serving, observability and CI/CD, AgentOps). No question-paper structure seen yet, so revise every session.</p>
+<p class="links"><a href="index.html">⌂ Home</a><a href="pre-mid/mlops.html">CS-1 to 7 full</a><a href="mlops.html">CS-8 to 16 full</a><a href="mlops-question-papers.html">Mock papers</a><a href="mlops-maths.html">Every numerical</a></p>
+</header>
+<nav class="jump" aria-label="Jump to">
+<a href="#top12" style="--c:#2f80ed">Top 12</a><a href="#fx" style="--c:#2f80ed">Numbers</a>
+<a href="#cs1" style="--c:#2563eb">CS 1-3</a><a href="#cs4" style="--c:#0d9488">CS 4-7</a><a href="#cs8" style="--c:#dc2626">CS 8 monitoring</a><a href="#cs9" style="--c:#b45309">CS 9 CL / testing</a><a href="#cs10" style="--c:#7c3aed">CS 10 compression / cloud</a><a href="#cs11" style="--c:#be185d">CS 11 LLMOps</a><a href="#cs12" style="--c:#0891b2">CS 12-13 RAG / eval</a><a href="#cs14" style="--c:#4d7c0f">CS 14-16 serving / agents</a><a href="#vs" style="--c:#555">Compare</a>
+</nav>
+
+<h2 id="top12">If you remember only 12 things</h2>
+<div class="top"><ol>
+<li><b>MLOps</b> = tools + processes + mindset for a reproducible, trackable, testable ML lifecycle; continuous X = CI, CD, <b>CT</b> (training), <b>CM</b> (monitoring).</li>
+<li><b>Lifecycle</b>: business goal → framing → data → model → deploy → monitor, with feature store, registry, lineage, feedback loops.</li>
+<li><b>Maturity</b>: Google level 0 / 1 / 2 (manual → pipeline automation → CI/CD automation); Azure 0-4.</li>
+<li><b>Serving</b>: batch (async, cheap, stale) vs online (sync, ms) vs streaming (continuous flow).</li>
+<li><b>Drift</b>: data drift (inputs change) vs concept drift (X → Y mapping changes); detect with KS (p &lt; 0.05), PSI (&gt; 0.25), KL.</li>
+<li><b>Observability</b> = logs + metrics + traces; Prometheus metrics, Grafana dashboards, Loki / ELK logs, Jaeger traces.</li>
+<li><b>Testing in production</b>: A/B (random split), interleaving (rankers), canary (ramp 0 → 100%), <b>shadow</b> (safest, users never see it).</li>
+<li><b>Continual learning</b>: stateless (retrain from scratch) vs stateful (fine-tune, ~45% saving); 4 stages up to trigger-based.</li>
+<li><b>Compression</b>: pruning, quantization (PTQ vs QAT), distillation, low-rank, depthwise-separable conv (~8-9× less for K = 3).</li>
+<li><b>LLMOps</b>: adaptation ladder prompt → RAG → fine-tune → pre-train; prompt registry + aliases; golden set + LLM judge gate.</li>
+<li><b>LLM serving</b> is memory-bound: KV cache, continuous batching + PagedAttention (2-4× throughput), vLLM / TGI / Ollama.</li>
+<li><b>AgentOps</b>: ReAct / plan-and-execute / reflexion; trace multi-turn tool use; limits enforced by the runtime; pass rate over N runs.</li>
+</ol></div>
+
+<h2 id="fx">Numbers and formulas</h2>
+<div class="fx">
+<div><b>KS test</b>statistic = max CDF gap; p &lt; 0.05 → drift (no labels needed)</div>
+<div><b>PSI</b>&gt; 0.25 = concerning drift → alert</div>
+<div><b>Tiered response</b>minor: monitor more · moderate: investigate · severe: pause the model</div>
+<div><b>Depthwise separable</b>cost × (1/N + 1/K²) → ~8-9× cheaper for K = 3 (MobileNet)</div>
+<div><b>Quantization</b>FP32 → INT8 = 4× smaller; INT4 = 8×</div>
+<div><b>Token cost</b>in_tok × in_price + out_tok × out_price (per 1M); output 3-5× pricier</div>
+<div><b>Latency</b>TTFT + out_tokens × TPOT</div>
+<div><b>Capacity</b>replicas = peak concurrency ÷ per-replica capacity, +20-30% → 500/80 = 7 → 9</div>
+<div><b>Trace sampling</b>keep 100% of errors, 1-10% of the rest; aggregates from 100%</div>
+<div><b>Semantic cache</b>cosine threshold ~0.95 (hit rate vs wrong answers)</div>
+<div><b>Golden set</b>50-500 curated cases; production failures added (data flywheel)</div>
+<div><b>Prompt SemVer</b>MAJOR schema break · MINOR new behaviour · PATCH wording</div>
+<div><b>Rollback speed</b>prompt instant (repoint label) · model minutes · data / index minutes-hours</div>
+<div><b>PagedAttention</b>cuts 60-80% KV memory waste</div>
+</div>
+
+<h2>Session cards</h2>
+<div class="cards">
+<div class="card" id="cs1" style="--c:#2563eb"><h3><span>CS 1-3</span>Foundations, lifecycle, platforms</h3><ul>
+<li>Phases: data, model, operations (looping). Principles: continuous X, version everything, automate, test, reuse, collaborate.</li>
+<li>Tool choice: 4 Cs (cost, coverage, complexity, community); radar Adopt / Trial / Assess / Hold.</li>
+<li>System parts: ground-truth collector, labeller, evaluator, monitor, featurizer, orchestrator, model builder, model server, front-end.</li>
+<li>Platforms: Kubeflow (K8s scale), MLflow (tracking, light), SageMaker (managed, lock-in).</li>
+<li>Cases: Uber Michelangelo (6 steps, 3 deploy modes), Netflix Metaflow, Spotify Discover Weekly.</li></ul>
+<p class="t">CT = continuous training, CM = continuous monitoring. "Version everything" includes data and environments. Metaflow = Netflix.</p></div>
+
+<div class="card" id="cs4" style="--c:#0d9488"><h3><span>CS 4-7</span>Tracking, packaging, deployment, serving</h3><ul>
+<li>Experiment tracking logs code, environment, data, params, metrics (client + DB + dashboard). Registry = versions, stages, approvals, CI/CD hooks.</li>
+<li>Formats: PMML (XML), PFA (JSON), ONNX, .pkl, .pb, .h5, .pt, MOJO, .mlmodel.</li>
+<li>Packaging: serialise → API → Dockerfile → image → container (training / inference / batch / pipeline images).</li>
+<li>Patterns: static, dynamic on device, dynamic on server (VM, container, serverless), streaming.</li>
+<li>Beam processes data, Airflow orchestrates DAGs, Kubeflow = K8s ML platform. MLaaS: cost, scale vs privacy, interpretability.</li></ul>
+<p class="t">Online ≠ streaming. Don't bake multi-GB weights into the image. Serverless has no GPU and size limits.</p></div>
+
+<div class="card" id="cs8" style="--c:#dc2626"><h3><span>CS 8</span>Monitoring and observability</h3><ul>
+<li>Why models fail: data / concept drift, seasonality, new device mix, delayed labels.</li>
+<li>Proxy metrics (confidence distribution) when labels are late. Degenerate feedback loops: recommenders → randomise.</li>
+<li>Batch monitoring (simple, delayed) vs real-time streaming (near-live, costlier).</li>
+<li>Tools: Grafana (viz), Prometheus (metrics), Loki / ELK (logs), Jaeger / Honeycomb (traces), Datadog / New Relic (full stack).</li></ul>
+<p class="t">Grafana stores nothing. Feature drift doesn't always hurt accuracy. Use F1, not accuracy, on imbalanced data.</p></div>
+
+<div class="card" id="cs9" style="--c:#b45309"><h3><span>CS 9</span>Continual learning and testing in production</h3><ul>
+<li>CL = update on new data in micro-batches, then test. Needed for rapid shifts, Black Friday, cold start.</li>
+<li>4 stages: manual stateless → scheduled stateless → scheduled stateful → trigger-based (time, performance, volume, drift).</li>
+<li>Backtest on the freshest labelled data, then test in production.</li>
+<li>A/B (randomised), interleaving (mixed list, click preference), canary (ramp with feature flags), shadow (2× compute, no user metrics).</li></ul>
+<p class="t">Stateful can't change architecture. A/B by device type = selection bias. Shadow can't measure clicks.</p></div>
+
+<div class="card" id="cs10" style="--c:#7c3aed"><h3><span>CS 10</span>Compression and cloud MLOps</h3><ul>
+<li>Pruning (iterate with fine-tuning; structured is hardware-friendly), quantization (PTQ quick, QAT accurate), distillation (DistilBERT), low-rank W ≈ U·V.</li>
+<li><b>SageMaker</b>: S3 data → Processing → Training (ml.* instances) → model + endpoint → monitoring to S3.</li>
+<li><b>Vertex AI</b>: datasets, AutoML, Pipelines (KFP), Cloud Functions trigger retraining.</li>
+<li><b>Azure ML</b>: Designer pipelines (draft, job, clone, lineage); 11-step lifecycle.</li></ul>
+<p class="t">Unstructured pruning isn't automatically faster. Cloud Functions only triggers training. Keep SageMaker outputs in S3.</p></div>
+
+<div class="card" id="cs11" style="--c:#be185d"><h3><span>CS 11</span>LLMOps and PromptOps</h3><ul>
+<li>LLMOps treats prompts, tokens, evals and guardrails as artifacts.</li>
+<li>You pay for the whole input every call (system + few-shot + context + history).</li>
+<li>LLM gateway: keys, routing, fallbacks, quotas, caching, cost logging.</li>
+<li>Prompt registry + movable alias (staging / production) → instant rollback without a redeploy.</li>
+<li>Pick the smallest model that passes YOUR eval set, not the leaderboard.</li></ul>
+<p class="t">Tune temperature OR top_p, not both. Streaming cuts perceived latency, not total time. Don't fine-tune first.</p></div>
+
+<div class="card" id="cs12" style="--c:#0891b2"><h3><span>CS 12-13</span>Tracing, RAG pipelines, vector DBs, eval</h3><ul>
+<li>Trace = one request; spans = nested steps with inputs, outputs, time, tokens, cost. Head vs tail sampling.</li>
+<li>RAG pipeline: ingest + chunk → embed → store / index → retrieve (+ rerank) → generate; same embedder for queries.</li>
+<li>Hybrid BM25 + vectors (RRF), two-stage retrieval; metadata filters are mandatory and server-enforced.</li>
+<li>Indexes: HNSW (default), IVF, PQ, Flat (&lt; ~100K). FAISS (library) vs Qdrant (vector DB) vs OpenSearch (search cluster).</li>
+<li>Faithfulness = claims supported by the context; guardrails (inline, per request) vs eval (offline trends).</li>
+<li>Agent eval: tool correctness; strict / subset / superset trajectory match; pass rate over N runs.</li></ul>
+<p class="t">Faithfulness ≠ truth. FAISS has no filtering, server or access control. The judge should be from a different model family.</p></div>
+
+<div class="card" id="cs14" style="--c:#4d7c0f"><h3><span>CS 14-16</span>LLM serving, observability, AgentOps</h3><ul>
+<li>Serving triangle: cost, latency (TTFT, TPOT), throughput. Goodput = throughput within the SLO.</li>
+<li>vLLM (throughput), TGI (HF, grammar output), Ollama (local GGUF). Formats: GGUF (CPU), AWQ (vLLM GPU), GPTQ, bitsandbytes (QLoRA).</li>
+<li>Tensor parallelism splits each layer (NVLink); pipeline splits layers (bubbles).</li>
+<li>Drift types: prompt, model, data; output drift is only a symptom. Langfuse (prompts, replay) vs Phoenix (OTel, drift).</li>
+<li>Prompt CI/CD: version → validate → eval gate → gradual rollout → observe → rollback by label.</li>
+<li>AgentOps: planning patterns, memory (Mem0, Letta, Zep), multi-turn tracing, guardrails (limits, approval, least privilege).</li></ul>
+<p class="t">CPU utilisation is the wrong autoscale signal for GPUs. HTTP 200 from a tool ≠ correct result. Limits go in the runtime, not the prompt.</p></div>
+</div>
+
+<h2 id="vs">Compare at a glance</h2>
+<div class="vs">
+<div><h3>Testing in production</h3><table><tr><th></th><th>Users see new?</th><th>Best for</th><th>Cost</th></tr>
+<tr><td>A/B</td><td>a random half</td><td>significance tests</td><td>cheap</td></tr>
+<tr><td>Interleaving</td><td>mixed list</td><td>rankers, small samples</td><td>2× compute</td></tr>
+<tr><td>Canary</td><td>a growing slice</td><td>easy rollback</td><td>low</td></tr>
+<tr><td>Shadow</td><td>no</td><td>safest validation</td><td>2× compute</td></tr></table></div>
+<div><h3>Batch vs online vs streaming</h3><table><tr><th></th><th>Batch</th><th>Online</th><th>Streaming</th></tr>
+<tr><td>Timing</td><td>scheduled, async</td><td>per request, ms</td><td>continuous flow</td></tr>
+<tr><td>Pros</td><td>cheap, simple</td><td>fresh</td><td>event-driven</td></tr>
+<tr><td>Cons</td><td>stale, no free text</td><td>costly</td><td>complex</td></tr></table></div>
+<div><h3>Stateless vs stateful retraining</h3><table><tr><th></th><th>Stateless</th><th>Stateful</th></tr>
+<tr><td>How</td><td>retrain from scratch</td><td>fine-tune previous weights</td></tr>
+<tr><td>Data / compute</td><td>all data, high</td><td>new data only (~45% saving)</td></tr>
+<tr><td>Architecture change</td><td>yes</td><td>no</td></tr></table></div>
+<div><h3>Serving engines</h3><table><tr><th>Engine</th><th>Strength</th><th>Use</th></tr>
+<tr><td>vLLM</td><td>PagedAttention, throughput</td><td>production GPU</td></tr>
+<tr><td>TGI</td><td>HF ecosystem, grammar output</td><td>HF models, structured output</td></tr>
+<tr><td>Ollama</td><td>local GGUF, no batching</td><td>laptop / dev</td></tr></table></div>
+</div>
+
+<h2>Exam reflexes</h2>
+<div class="exam"><ul>
+<li>Scenario → name the failure (data vs concept drift, selection bias, degenerate loop) → detection test → fix.</li>
+<li>Deployment questions: choose by reversibility and user impact (shadow first if risky, canary to ramp).</li>
+<li>LLMOps: climb the adaptation ladder only when evals fail; give the gate (golden set + judge) and the rollback path.</li></ul></div>
+
+</main><script src="mobile.js" defer></script>
+</body></html>

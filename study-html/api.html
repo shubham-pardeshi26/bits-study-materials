@@ -31,13 +31,15 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex}
 a{color:inherit}
 nav#side{position:sticky;top:0;align-self:flex-start;height:100vh;width:260px;flex:0 0 260px;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 14px}
-nav#side .home{display:block;font-weight:700;text-decoration:none;padding:6px 8px;border-radius:8px;background:var(--card2);margin-bottom:10px}
-nav#side .grp{margin:12px 0 2px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-nav#side a.l{display:block;text-decoration:none;color:var(--mut);padding:3px 8px;border-left:3px solid transparent;font-size:13.5px;border-radius:0 6px 6px 0}
-nav#side a.l:hover{background:var(--card2)}
-nav#side a.l.on{color:var(--tx);font-weight:600;border-left-color:var(--tx);background:var(--card2)}
+nav#side a{display:block;text-decoration:none;color:var(--tx);padding:3px 8px;border-radius:6px;border-left:3px solid transparent;font-size:13.5px}
+nav#side a:hover{background:var(--card2)}
+nav#side a.home{font-weight:700;color:var(--blue);margin-bottom:6px}
+nav#side a.n1{font-weight:700;margin-top:10px;line-height:1.35}
+nav#side a.n2{padding-left:20px;color:var(--mut);font-size:12.5px}
+nav#side a.on{background:var(--card2);color:var(--tx);font-weight:700}
+.tagc{border-left-color:var(--ac3)!important}
 nav#side .g8{color:var(--a8)}nav#side .g9{color:var(--a9)}nav#side .g10{color:var(--a10)}nav#side .gc{color:var(--ac3)}
-#theme{margin-top:14px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font:inherit}
+#theme,#quick{margin:0 6px 4px 4px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font-size:12px}
 main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:24px 28px 80px}
 h1{font-size:30px;line-height:1.2;margin:0 0 6px}
 h2{font-size:24px;margin:0 0 4px}
@@ -120,100 +122,101 @@ details[open] summary{margin-bottom:6px}
 .tag8{border-left-color:var(--a8)!important}.tag9{border-left-color:var(--a9)!important}.tag10{border-left-color:var(--a10)!important}
 .legend{font-size:12.5px;color:var(--mut)}
 ol.top{padding-left:22px}ol.top li{margin:6px 0}
+.mut{color:var(--mut);font-weight:400;font-size:13px}
+.scope{background:var(--amber-s);border:1px solid var(--amber);border-radius:12px;padding:10px 16px;margin:12px 0}
+body.quick #quick{background:var(--tx);color:var(--bg)}
+body.quick p.legend,body.quick .box.example:not(.slide),body.quick .prereq,body.quick details{display:none}
 @media (max-width:860px){
   body{display:block}
-  nav#side{position:sticky;z-index:10;width:auto;height:auto;max-height:46vh;flex:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
-  nav#side .grp{margin:0;font-size:12px}
-  nav#side a.l{display:inline-block;padding:2px 6px;border-left:0;border-bottom:3px solid transparent;border-radius:0}
-  nav#side a.l.on{border-bottom-color:var(--tx)}
-  #theme{width:auto;margin:0 0 0 auto;padding:3px 10px}
+  nav#side{position:sticky;top:0;z-index:20;width:auto;height:auto;flex:none;display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:4px;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  nav#side a.n2{display:none}
+  nav#side a.n1,nav#side a.home{margin:0}
+  #theme,#quick{margin:0}
   main{padding:14px 14px 60px}
 }
 @media print{
   nav#side{display:none}body{display:block;background:#fff}
+  body.quick p.legend,body.quick .box.example,body.quick .prereq,body.quick details{display:revert}
   :root{--bg:#fff}
   details{break-inside:avoid}details>*{display:block}
   .card,.box,table{break-inside:avoid}
   section.lec{break-before:page}
 }
 </style>
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;color:#7a8199" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a8199"/></marker></defs></svg>
 
-<nav id="side" aria-label="Page navigation">
-  <a class="home" href="index.html">&#8962; Home (index.html)</a>
-  <a class="l" href="#top">Exam radar</a>
-  <div class="grp g8">Lecture 8</div>
-  <a class="l" href="#l8">Overview &amp; map</a>
-  <a class="l" href="#l8-gens">3 gens of ML</a>
-  <a class="l" href="#l8-cog">Cognitive services</a>
-  <a class="l" href="#l8-hf">Hugging Face</a>
-  <a class="l" href="#l8-nlp">NLP &amp; Transformers</a>
-  <a class="l" href="#l8-cv">Computer Vision</a>
-  <a class="l" href="#l8-asr">Speech (ASR)</a>
-  <a class="l" href="#l8-rev">Compare / Traps / Quiz</a>
-  <div class="grp g9">Lecture 9</div>
-  <a class="l" href="#l9">Overview &amp; map</a>
-  <a class="l" href="#l9-lm">LMs &amp; LLMs</a>
-  <a class="l" href="#l9-tok">Parameters &amp; tokens</a>
-  <a class="l" href="#l9-slm">Small LMs</a>
-  <a class="l" href="#l9-hyp">Hyperparameters</a>
-  <a class="l" href="#l9-ops">LLMOps</a>
-  <a class="l" href="#l9-rev">Compare / Traps / Quiz</a>
-  <div class="grp g10">Lecture 10</div>
-  <a class="l" href="#l10">Overview &amp; map</a>
-  <a class="l" href="#l10-api">OpenAI 5 APIs</a>
-  <a class="l" href="#l10-arch">Architecture &amp; security</a>
-  <a class="l" href="#l10-chat">Chat &amp; prompting</a>
-  <a class="l" href="#l10-rag">Embeddings &amp; RAG</a>
-  <a class="l" href="#l10-ft">Fine-tuning</a>
-  <a class="l" href="#l10-vs">FT vs RAG</a>
-  <a class="l" href="#l10-rivet">Rivet</a>
-  <a class="l" href="#l10-rev">Compare / Traps / Quiz</a>
-  <div class="grp g11">Lecture 11</div>
-  <a class="l" href="#l11">Overview</a>
-  <a class="l" href="#l11-why">What RAG is and why we need it</a>
-  <a class="l" href="#l11-flow">The six stages of a RAG app (the demo)</a>
-  <a class="l" href="#l11-opt">Choices: embeddings and vector stores; Amazon Bedrock</a>
-  <a class="l" href="#l11-rev">Quiz</a>
-  <div class="grp g12">Lecture 12</div>
-  <a class="l" href="#l12">Overview</a>
-  <a class="l" href="#l12-cont">Containers and Docker</a>
-  <a class="l" href="#l12-yaml">YAML: Pod, Deployment and self-healing</a>
-  <a class="l" href="#l12-deploy">Zero-downtime deployment strategies</a>
-  <a class="l" href="#l12-rag">Dockerizing a RAG model [S613]</a>
-  <a class="l" href="#l12-rev">Quiz</a>
-  <div class="grp g13">Lecture 13</div>
-  <a class="l" href="#l13">Overview</a>
-  <a class="l" href="#l13-what">What is data analytics and what is it for?</a>
-  <a class="l" href="#l13-four">The four types of analytics</a>
-  <a class="l" href="#l13-cog">Cognitive analytics ("what I don't know?")</a>
-  <a class="l" href="#l13-rev">Quiz</a>
-  <div class="grp g14">Lecture 14</div>
-  <a class="l" href="#l14">Overview</a>
-  <a class="l" href="#l14-arch">IoT and its four-layer architecture</a>
-  <a class="l" href="#l14-edge">Edge computing and IoT gateway</a>
-  <a class="l" href="#l14-platform">IoT platforms and OpenRemote</a>
-  <a class="l" href="#l14-rev">Quiz</a>
-  <div class="grp g15">Lectures 15-16</div>
-  <a class="l" href="#l15">Overview</a>
-  <a class="l" href="#l15-life">The IoT analytics life cycle</a>
-  <a class="l" href="#l15-prep">Pre-processing: five data-quality problems</a>
-  <a class="l" href="#l15-imp">Imputation: mean, median, mode</a>
-  <a class="l" href="#l15-eda">Exploratory Data Analysis (EDA)</a>
-  <a class="l" href="#l15-plat">ThingsBoard and AWS IoT</a>
-  <a class="l" href="#l15-rev">Quiz</a>
-  <div class="grp gc">Wrap-up</div>
-  <a class="l" href="#cheat">Cheat-sheet</a>
-  <a class="l" href="#top20">Top-20 questions</a>
-  <button id="theme" type="button" aria-label="Toggle dark or light theme">Toggle theme</button>
+<nav id="side" aria-label="Contents">
+  <a class="home" href="index.html">&larr; Home (index.html)</a>
+  <button id="theme" type="button" aria-label="Toggle dark or light theme">Theme</button><button id="quick" type="button" title="Hide own examples, prerequisite recaps and self-tests">Quick read</button>
+  <a class="n1 tagc" href="#top">Exam scope &amp; radar</a>
+  <a class="n2" href="pre-mid/api.html">Lectures 1-7 (pre-mid page) &#8599;</a>
+  <a class="n2" href="api-question-papers.html">Real paper + mock papers &#8599;</a>
+  <a class="n1 tag8" href="#l8">Lecture 8: AI &amp; cognitive services (HF, NLP, CV, ASR)</a>
+  <a class="n2" href="#l8-gens">3 gens of ML</a>
+  <a class="n2" href="#l8-cog">Cognitive services</a>
+  <a class="n2" href="#l8-hf">Hugging Face</a>
+  <a class="n2" href="#l8-nlp">NLP &amp; Transformers</a>
+  <a class="n2" href="#l8-cv">Computer Vision</a>
+  <a class="n2" href="#l8-asr">Speech (ASR)</a>
+  <a class="n2" href="#l8-rev">Compare / Traps / Quiz</a>
+  <a class="n1 tag9" href="#l9">Lecture 9: Language models (LLM, SLM, LLMOps)</a>
+  <a class="n2" href="#l9-lm">LMs &amp; LLMs</a>
+  <a class="n2" href="#l9-tok">Parameters &amp; tokens</a>
+  <a class="n2" href="#l9-slm">Small LMs</a>
+  <a class="n2" href="#l9-hyp">Hyperparameters</a>
+  <a class="n2" href="#l9-ops">LLMOps</a>
+  <a class="n2" href="#l9-rev">Compare / Traps / Quiz</a>
+  <a class="n1 tag10" href="#l10">Lecture 10: OpenAI API, fine-tuning, RAG, Rivet</a>
+  <a class="n2" href="#l10-api">OpenAI 5 APIs</a>
+  <a class="n2" href="#l10-arch">Architecture &amp; security</a>
+  <a class="n2" href="#l10-chat">Chat &amp; prompting</a>
+  <a class="n2" href="#l10-rag">Embeddings &amp; RAG</a>
+  <a class="n2" href="#l10-ft">Fine-tuning</a>
+  <a class="n2" href="#l10-vs">FT vs RAG</a>
+  <a class="n2" href="#l10-rivet">Rivet</a>
+  <a class="n2" href="#l10-rev">Compare / Traps / Quiz</a>
+  <a class="n1 tag11" href="#l11">Lecture 11: RAG with LangChain</a>
+  <a class="n2" href="#l11-why">What &amp; why RAG</a>
+  <a class="n2" href="#l11-flow">6 stages (demo)</a>
+  <a class="n2" href="#l11-opt">Embeddings &amp; vector stores</a>
+  <a class="n2" href="#l11-rev">Self-test</a>
+  <a class="n1 tag12" href="#l12">Lecture 12: Docker, Kubernetes, deployment</a>
+  <a class="n2" href="#l12-cont">Containers &amp; Docker</a>
+  <a class="n2" href="#l12-k8s">Kubernetes</a>
+  <a class="n2" href="#l12-yaml">YAML &amp; self-healing</a>
+  <a class="n2" href="#l12-deploy">Deployment strategies</a>
+  <a class="n2" href="#l12-rag">Dockerizing RAG</a>
+  <a class="n2" href="#l12-rev">Self-test</a>
+  <a class="n1 tag13" href="#l13">Lecture 13: Data analytics</a>
+  <a class="n2" href="#l13-what">Data analytics goals</a>
+  <a class="n2" href="#l13-four">4 types</a>
+  <a class="n2" href="#l13-cog">Cognitive analytics</a>
+  <a class="n2" href="#l13-rev">Self-test</a>
+  <a class="n1 tag14" href="#l14">Lecture 14: IoT, edge, gateway, platforms</a>
+  <a class="n2" href="#l14-arch">4-layer architecture</a>
+  <a class="n2" href="#l14-edge">Edge &amp; gateway</a>
+  <a class="n2" href="#l14-platform">Platforms &amp; OpenRemote</a>
+  <a class="n2" href="#l14-rev">Self-test</a>
+  <a class="n1 tag15" href="#l15">Lectures 15-16: IoT analytics, pre-processing, EDA</a>
+  <a class="n2" href="#l15-life">Analytics life cycle</a>
+  <a class="n2" href="#l15-prep">5 data-quality problems</a>
+  <a class="n2" href="#l15-imp">Imputation</a>
+  <a class="n2" href="#l15-eda">EDA &amp; boxplot</a>
+  <a class="n2" href="#l15-plat">ThingsBoard &amp; AWS IoT</a>
+  <a class="n2" href="#l15-rev">Self-test</a>
+  <a class="n1 tagc" href="#cheat">Wrap-up: cheat-sheet</a>
+  <a class="n2" href="#top20">Top exam questions</a>
 </nav>
 
 <main id="top">
 <h1>API-driven Cloud Native Solutions — End-Sem Visual Revision</h1>
 <p class="sub">AIMLCZG549 / AIMLZG549 &middot; Covers Lectures 8-16: AI &amp; cognitive-service APIs (Hugging Face, NLP, CV, speech), language models (LLM, SLM, LLMOps), the OpenAI API (chat, embeddings, fine-tuning, RAG, Rivet), then RAG with LangChain, Docker / Kubernetes and deployment strategies, data analytics, IoT (architecture, edge, platforms) and IoT analytics (pre-processing, EDA). Course = consume ML/AI through APIs in cloud-native apps.</p>
-<p class="legend"><span class="chip pre">Prerequisite recap</span> = outside the three decks (earlier lectures / general knowledge). <span class="chip ex">Example</span> and <span class="chip an">Analogy</span> = added by me, not from the slides. Slides that were pure images (diagrams) could not be read from the extracted text; those diagrams here are reconstructed from the surrounding text.</p>
+<p class="legend"><span class="chip pre">Prerequisite recap</span> = not in these lectures' slides (earlier lectures / general knowledge). <span class="chip ex">Example</span> and <span class="chip an">Analogy</span> = added by me, unless marked "Slide example". <b>[S123]</b> = page 123 of the end-sem deck <code>API-watermark-slides.pdf</code>. Slides that are pure images could not be read; diagrams for them are reconstructed from the surrounding text. <b>Quick read</b> (sidebar) hides my own examples, prerequisite recaps and self-tests; slide content stays.</p>
+
+<div class="scope"><b>Exam scope (course-review slide [S59-62]):</b> the comprehensive exam is <b>2.5 hours on Modules 1-5</b>, so the pre-mid lectures count too. Lectures 1-7 (API basics, cloud native, data science / MLOps pipelines) are on the <a href="pre-mid/api.html">pre-mid page</a>; this page covers Lectures 8-16 (Module 4 AI &amp; cognitive services + Module 5 IoT &amp; data analytics).<br><span class="mut">Lab tools named on the slide: FastAPI (REST), Strawberry (GraphQL), Prefect, MLflow, AWS SageMaker, Hugging Face, OpenAI APIs, LangChain, OpenRemote, ThingsBoard.</span></div>
 
 <div class="card plain">
 <h3>Exam radar — most likely to be asked</h3>
@@ -668,7 +671,7 @@ result = image_classifier(url)   # url of an image, e.g. a pug photo</code></pre
 <path class="ar dash" d="M730 94V160H75V96"/>
 <text class="ts" x="260" y="154">feedback loop: monitoring results trigger new data, tuning and redeploys</text>
 </svg>
-<div class="prereq box"><span class="chip pre">Prerequisite recap</span> The deck's LLMOps slides are figures only (Databricks diagram, not in the text), so this loop is reconstructed. LLMOps extends <b>MLOps / DataOps</b> (CS04): CI/CD, versioning, monitoring and governance, applied to prompts, big models and token costs. Lecture 10 slide 20 lists the runtime signals to log: latency, errors, token usage, cost.</div>
+<div class="prereq box"><span class="chip pre">Prerequisite recap</span> The deck's LLMOps slides are figures only (Databricks diagram, not in the text), so this loop is reconstructed. LLMOps extends <b>MLOps / DataOps</b> (CS04): CI/CD, versioning, monitoring and governance, applied to prompts, big models and token costs. The L10 architecture slide [S363] lists the runtime signals to log: latency, errors, token usage, cost.</div>
 </div>
 
 <div id="l9-rev">
@@ -957,7 +960,7 @@ openai.api_key = "your_api_key"   # slide base code; see security slide: do NOT 
 <li>The training file must be <b>JSONL</b>, one example per line, with consistent roles; not CSV.</li>
 <li>Fine-tuning creates a <b>new model</b>; it is not a retrieval store. The newer slides say it does not reliably replace a searchable knowledge base, although the older comparison table says it "learns company-specific knowledge".</li>
 <li>API keys must never be in browser code or source; the call goes through the backend.</li>
-<li>Slide 8 says the Chat API "remembers context within sessions"; slide 25 says your app should persist relevant history. Safe answer: the app stores and resends history for multi-turn use.</li>
+<li>The Chat API slide [S351] says it "can remember context within sessions"; the request/response slide [S365] says your app should persist relevant history. Safe answer: the app stores and resends history for multi-turn use.</li>
 <li>Embedding API returns vectors (for search / clustering), not text; Whisper is speech-to-text; DALL-E is text-to-image.</li>
 <li>Baseline with prompts and retrieval <b>before</b> fine-tuning; evaluate tuned vs baseline on unseen data for quality and cost.</li>
 <li>Keep instructions separate from untrusted retrieved text (prompt-injection risk).</li>
@@ -973,7 +976,7 @@ openai.api_key = "your_api_key"   # slide base code; see security slide: do NOT 
 </div>
 </section>
 
-<!-- ============================== CHEAT SHEET ============================== -->
+<!-- ============================== LECTURE 11 ============================== -->
 <section class="lec s11" id="l11">
 <h2><span class="badge">Lecture 11</span>RAG: Retrieval-Augmented Generation</h2>
 <div class="banner">Big idea: instead of feeding an LLM all your documents, <b>retrieve only the relevant pieces</b> and give them to the model with the question. Six stages: load, split, embed + store, retrieve, answer, chat. <span class="mut">[S540-561]</span></div>
@@ -1035,11 +1038,11 @@ openai.api_key = "your_api_key"   # slide base code; see security slide: do NOT 
 <li>The LLM sees only the <b>retrieved chunks</b>, not the whole document.</li></ul></div>
 
 <div id="l11-rev"><h3>Self-test (L11)</h3>
-<details><summary>Q1 (2 marks). Why RAG instead of fine-tuning or a long prompt for company documents?</summary>Company data can be GBs / TBs: too large for a prompt and fine-tuning is costly and not a reliable knowledge store. RAG retrieves only the relevant chunks at question time, so answers stay relevant and up to date.</details>
-<details><summary>Q2 (2 marks). Name the six stages of the RAG demo.</summary>Document loading, document splitting, embedding and vector store, retrieval, question answering, chat.</details>
-<details><summary>Q3 (calc). A 10,500-character document is split with chunk size 1000 and overlap 100. About how many chunks?</summary>Each new chunk advances 900 characters. Chunks &#8776; &lceil;(10,500 &minus; 100) / 900&rceil; = &lceil;11.6&rceil; = 12 (own numbers, approximate).</details>
-<details><summary>Q4 (2 marks). Embedding vs vector store.</summary>Embedding: the numeric vector for a piece of text capturing its meaning. Vector store: database holding those vectors with fast similarity search (FAISS, Pinecone, Weaviate, Milvus).</details>
-<details><summary>Q5 (scenario). Which embedding and store would you use for a quick prototype and why?</summary>OpenAI embeddings + FAISS, as in the demo: no server to run, simple LangChain integration. Move to Pinecone / Weaviate / Milvus for managed, large-scale use.</details>
+<details><summary>Q1 (2 marks). Why RAG instead of fine-tuning or a long prompt for company documents?</summary><div class="qa">Company data can be GBs / TBs: too large for a prompt and fine-tuning is costly and not a reliable knowledge store. RAG retrieves only the relevant chunks at question time, so answers stay relevant and up to date.</div></details>
+<details><summary>Q2 (2 marks). Name the six stages of the RAG demo.</summary><div class="qa">Document loading, document splitting, embedding and vector store, retrieval, question answering, chat.</div></details>
+<details><summary>Q3 (calc). A 10,500-character document is split with chunk size 1000 and overlap 100. About how many chunks?</summary><div class="qa">Each new chunk advances 900 characters. Chunks &#8776; &lceil;(10,500 &minus; 100) / 900&rceil; = &lceil;11.6&rceil; = 12 (own numbers, approximate).</div></details>
+<details><summary>Q4 (2 marks). Embedding vs vector store.</summary><div class="qa">Embedding: the numeric vector for a piece of text capturing its meaning. Vector store: database holding those vectors with fast similarity search (FAISS, Pinecone, Weaviate, Milvus).</div></details>
+<details><summary>Q5 (scenario). Which embedding and store would you use for a quick prototype and why?</summary><div class="qa">OpenAI embeddings + FAISS, as in the demo: no server to run, simple LangChain integration. Move to Pinecone / Weaviate / Milvus for managed, large-scale use.</div></details>
 </div>
 </section>
 
@@ -1075,6 +1078,7 @@ ENTRYPOINT ["/bin/bash"]    # slide S582 example</code></pre>
 <li><b>Purpose [S576]:</b> reproduce the same environment in development, staging and production. Upload images to a registry with <code>docker push</code>, fetch with <code>docker pull</code>.</li>
 <li><b>Docker Desktop [S578]:</b> one-click app (Mac / Linux / Windows) with a GUI to manage containers, apps and images. <b>Docker Hub [S579]:</b> largest library of container images (MongoDB, NodeJS, Redis, Ubuntu, Python, MySQL).</li>
 </ul>
+<div class="prereq box"><span class="chip pre">Prerequisite recap</span> <b>Containers vs virtual machines</b> (slides S573, S586 are images). A VM virtualises the hardware: each VM has a full guest OS on a hypervisor, so it is GBs in size and boots in minutes. Containers share the host OS kernel and isolate only the app + its libraries, so they are MBs and start in seconds. Deployment evolved: traditional (apps on one physical server) &rarr; virtualised (VMs) &rarr; containers.</div>
 </div>
 
 <div class="card" id="l12-k8s">
@@ -1142,7 +1146,7 @@ spec:
 <tr><td><b>Basic</b> [S606]</td><td>All nodes updated at the same time with the new version</td><td>Simple; fine for very small services</td><td>Not outage-proof; slow rollback</td></tr>
 <tr><td><b>Ramped</b> (rolling / incremental) [S607-608]</td><td>Replace one node (batch) at a time; v2 slowly replaces v1. <b>Default in Kubernetes</b></td><td>Simple rollback; less risky than basic</td><td>Services must support old and new versions together; slow verification at each step</td></tr>
 <tr><td><b>Blue / Green</b> [S609-611]</td><td>Two identical environments: blue (staging, new version, tested by QA / UAT) and green (production). v2 runs alongside v1, then traffic is switched</td><td>Simple, fast; rollback = flip traffic back</td><td>Costly (duplicate environment, hard for microservices); all users switch at once so missed bugs hit everyone</td></tr>
-<tr><td><b>Canary</b> [S612]</td><td>Release v2 to a <b>small group</b> of users, then proceed to full rollout. E.g. a new feature to Asia Pacific first</td><td>Real users test it with limited risk</td><td>Needs routing and monitoring of the small group</td></tr></tbody></table></div>
+<tr><td><b>Canary</b> [S612]</td><td>Release v2 to a <b>small group</b> of users, then proceed to full rollout. Slide example: Facebook releases a new feature only in Asia Pacific; if it works, rolls it out to other regions</td><td>Real users test it with limited risk</td><td><span class="mut">(not on slide)</span> needs routing and monitoring of the small group; slower full rollout</td></tr></tbody></table></div>
 <div class="box remember"><b>One-liners:</b> Basic = everyone at once. Ramped = one node at a time. Blue/Green = two environments, flip the switch. Canary = a small slice first.</div>
 </div>
 
@@ -1166,13 +1170,13 @@ spec:
 <li>Minikube is single-node, for development only.</li></ul></div>
 
 <div id="l12-rev"><h3>Self-test (L12)</h3>
-<details><summary>Q1 (2 marks). Dockerfile vs image vs container.</summary>Dockerfile: instruction set / blueprint. Image: built template with code, runtime, libraries. Container: running process of an image; one image can start many containers.</details>
-<details><summary>Q2 (2 marks). Why use containers (singer analogy)?</summary>Like the singer carrying their own mike and speakers, a container carries its own runtime and libraries, so the app behaves the same in dev, staging and production regardless of the host environment.</details>
-<details><summary>Q3 (2 marks). Name the master node components and one job each.</summary>API server (central entry point), etcd (cluster state store), controller manager (keeps desired replicas, rolling updates), scheduler (places pods on nodes).</details>
-<details><summary>Q4 (scenario). Your Deployment says 3 replicas but only 2 pods run. What happens and why?</summary>The controller notices desired (3, from the config) differs from actual (2, status from etcd) and creates a new pod: Kubernetes self-healing.</details>
-<details><summary>Q5 (scenario). Choose a strategy: (a) tiny internal tool, (b) bank app needing instant rollback, (c) new feature for a small region first.</summary>(a) Basic. (b) Blue/Green: flip traffic back instantly (accept the cost of two environments). (c) Canary.</details>
-<details><summary>Q6 (2 marks). Compare ramped and blue/green deployment.</summary>Ramped replaces nodes gradually in one environment (K8s default, simple rollback, needs old + new versions to coexist, slow). Blue/green runs two full environments and switches traffic at once (fast rollback, higher cost, all users switch together).</details>
-<details><summary>Q7 (design). How would you containerise a RAG app?</summary>Split into retriever, generator and a FastAPI app; write a Dockerfile installing requirements.txt, pass keys through .env / environment variables, build the image, run it as a container, then deploy on Kubernetes with a Deployment (replicas) and a Service.</details>
+<details><summary>Q1 (2 marks). Dockerfile vs image vs container.</summary><div class="qa">Dockerfile: instruction set / blueprint. Image: built template with code, runtime, libraries. Container: running process of an image; one image can start many containers.</div></details>
+<details><summary>Q2 (2 marks). Why use containers (singer analogy)?</summary><div class="qa">Like the singer carrying their own mike and speakers, a container carries its own runtime and libraries, so the app behaves the same in dev, staging and production regardless of the host environment.</div></details>
+<details><summary>Q3 (2 marks). Name the master node components and one job each.</summary><div class="qa">API server (central entry point), etcd (cluster state store), controller manager (keeps desired replicas, rolling updates), scheduler (places pods on nodes).</div></details>
+<details><summary>Q4 (scenario). Your Deployment says 3 replicas but only 2 pods run. What happens and why?</summary><div class="qa">The controller notices desired (3, from the config) differs from actual (2, status from etcd) and creates a new pod: Kubernetes self-healing.</div></details>
+<details><summary>Q5 (scenario). Choose a strategy: (a) tiny internal tool, (b) bank app needing instant rollback, (c) new feature for a small region first.</summary><div class="qa">(a) Basic. (b) Blue/Green: flip traffic back instantly (accept the cost of two environments). (c) Canary.</div></details>
+<details><summary>Q6 (2 marks). Compare ramped and blue/green deployment.</summary><div class="qa">Ramped replaces nodes gradually in one environment (K8s default, simple rollback, needs old + new versions to coexist, slow). Blue/green runs two full environments and switches traffic at once (fast rollback, higher cost, all users switch together).</div></details>
+<details><summary>Q7 (design). How would you containerise a RAG app?</summary><div class="qa">Split into retriever, generator and a FastAPI app; write a Dockerfile installing requirements.txt, pass keys through .env / environment variables, build the image, run it as a container, then deploy on Kubernetes with a Deployment (replicas) and a Service.</div></details>
 </div>
 </section>
 
@@ -1201,11 +1205,11 @@ spec:
 <div class="tw"><table><tr><th></th><th>Descriptive [S320-323]</th><th>Diagnostic [S324-326]</th><th>Predictive [S327-329]</th><th>Prescriptive [S330-332]</th></tr>
 <tr><td><b>Question</b></td><td>What happened?</td><td>Why did it happen?</td><td>What is likely to happen?</td><td>What action to take (the slide words it "what might happen")</td></tr>
 <tr><td><b>Idea</b></td><td>Summarise past data, usually dashboards; also called statistical analysis; raw data from many sources</td><td>Builds on descriptive; <b>root cause analysis</b>: data discovery, data mining, drill down / drill through; finds relationships and behaviour patterns</td><td>Predict future trends using machine / deep learning; accuracy depends on <b>data quality and stability</b> of the situation</td><td>Data-driven decisions and corrective actions: remove a future problem or exploit a trend; needs historical internal data + external trends; ML / DL + business rules; uses AI to improve decisions</td></tr>
-<tr><td><b>Techniques</b></td><td>Descriptive statistics (histogram, correlation), data visualisation, exploratory analysis (Seaborn)</td><td>Pattern recognition, linear / logistic regression, neural networks, deep learning</td><td>Regression, classification; linear / logistic regression, SVM, deep learning</td><td>ML / DL with rules and optimisation</td></tr>
+<tr><td><b>Techniques</b></td><td>Descriptive statistics (histogram, correlation), data visualisation, exploratory analysis (Seaborn)</td><td>Pattern recognition, linear / logistic regression, neural networks, deep learning</td><td>Regression, classification; linear / logistic regression, SVM, deep learning</td><td>ML / DL plus business rules; AI to improve decisions</td></tr>
 <tr><td><b>Example</b></td><td>Telemedicine usage study during COVID-19 (South India hospital)</td><td>Effect of global warming on the South-west monsoon</td><td>COVID patient discharge prediction</td><td>Apollo cardiac-risk AI tool; "how to improve crop production?"</td></tr></tbody></table></div>
-<div class="box example"><span class="chip ex">Slide example [S329]</span><b>Predictive: COVID discharge.</b> 1,233 patients (2nd wave, Apr-Jun 2021). Inputs X: age, gender, co-morbidity, admit / discharge date, days of stay, severity. Output Y: discharge type (recovered / expired). EDA: univariate, bivariate, multivariate. Models: SVM, Naive Bayes, Logistic Regression, Decision Tree, KNN, ANN, Random Forest. <b>Best: Random Forest, 92% accuracy.</b></div>
-<div class="box example"><span class="chip ex">Slide example [S331]</span><b>Predictive then prescriptive: Apollo cardiovascular risk tool.</b> Predicting the risk of heart disease = <i>predictive</i>. Using that prediction to start early intervention and preventive care = <i>prescriptive</i>.</div>
-<div class="box example"><span class="chip ex">Slide exercise [S334-335]</span><b>Instagram Reels, all four.</b> Descriptive: followers, views, likes, comments; audience by country; follower activity per hour. Diagnostic: why your video's engagement is low. Predictive: trending topics and their likely engagement. Prescriptive: tips to raise average watch time.</div>
+<div class="box example slide"><span class="chip ex">Slide example [S329]</span><b>Predictive: COVID discharge.</b> 1,233 patients (2nd wave, Apr-Jun 2021). Inputs X: age, gender, co-morbidity, admit / discharge date, days of stay, severity. Output Y: discharge type (recovered / expired). EDA: univariate, bivariate, multivariate. Models: SVM, Naive Bayes, Logistic Regression, Decision Tree, KNN, ANN, Random Forest. <b>Best: Random Forest, 92% accuracy.</b></div>
+<div class="box example slide"><span class="chip ex">Slide example [S331]</span><b>Predictive then prescriptive: Apollo cardiovascular risk tool.</b> Predicting the risk of heart disease = <i>predictive</i>. Using that prediction to start early intervention and preventive care = <i>prescriptive</i>.</div>
+<div class="box example slide"><span class="chip ex">Slide exercise [S334-335]</span><b>Instagram Reels, all four.</b> Descriptive: followers, views, likes, comments; audience by country; follower activity per hour. Diagnostic: why your video's engagement is low. Predictive: trending topics and their likely engagement. Prescriptive: tips to raise average watch time.</div>
 <div class="box remember"><b>Trick to tell them apart:</b> past facts &rarr; descriptive; cause of the past &rarr; diagnostic; future numbers &rarr; predictive; recommended action &rarr; prescriptive.</div>
 </div>
 
@@ -1235,11 +1239,11 @@ spec:
 <li>The slide says prescriptive answers "what might happen", but its definition is about <b>what action to take</b>; write the action meaning in the exam.</li></ul></div>
 
 <div id="l13-rev"><h3>Self-test (L13)</h3>
-<details><summary>Q1 (2 marks). Name the four types of analytics and the question each answers.</summary>Descriptive: what happened. Diagnostic: why it happened. Predictive: what is likely to happen. Prescriptive: what action to take.</details>
-<details><summary>Q2 (scenario). A hospital dashboard shows monthly admissions by ward. Which type? What would diagnostic add?</summary>Descriptive (summarises past data). Diagnostic would explain why admissions rose in a ward (root cause: drill down, data mining).</details>
-<details><summary>Q3 (scenario). An e-commerce site predicts which customers will leave and offers each a discount. Classify both steps.</summary>Predicting churn is predictive; deciding the discount action for each customer is prescriptive.</details>
-<details><summary>Q4 (2 marks). Cognitive analytics vs the four types.</summary>The four types answer fixed questions about data; cognitive analytics mimics human reasoning with context, uses NLP / AI / deep learning on text, audio, images, learns continuously and acts as an adviser (Watson Health, Woebot).</details>
-<details><summary>Q5 (scenario). Apply all four types to a streaming service.</summary>Descriptive: hours watched per genre last month. Diagnostic: why drop-off rose after a UI change. Predictive: which users will cancel. Prescriptive: which offer or recommendation to show to retain them.</details>
+<details><summary>Q1 (2 marks). Name the four types of analytics and the question each answers.</summary><div class="qa">Descriptive: what happened. Diagnostic: why it happened. Predictive: what is likely to happen. Prescriptive: what action to take.</div></details>
+<details><summary>Q2 (scenario). A hospital dashboard shows monthly admissions by ward. Which type? What would diagnostic add?</summary><div class="qa">Descriptive (summarises past data). Diagnostic would explain why admissions rose in a ward (root cause: drill down, data mining).</div></details>
+<details><summary>Q3 (scenario). An e-commerce site predicts which customers will leave and offers each a discount. Classify both steps.</summary><div class="qa">Predicting churn is predictive; deciding the discount action for each customer is prescriptive.</div></details>
+<details><summary>Q4 (2 marks). Cognitive analytics vs the four types.</summary><div class="qa">The four types answer fixed questions about data; cognitive analytics mimics human reasoning with context, uses NLP / AI / deep learning on text, audio, images, learns continuously and acts as an adviser (Watson Health, Woebot).</div></details>
+<details><summary>Q5 (scenario). Apply all four types to a streaming service.</summary><div class="qa">Descriptive: hours watched per genre last month. Diagnostic: why drop-off rose after a UI change. Predictive: which users will cancel. Prescriptive: which offer or recommendation to show to retain them.</div></details>
 </div>
 </section>
 
@@ -1273,7 +1277,7 @@ spec:
 <li><b>Edge computing</b> = a distributed IT architecture where data is processed <b>at the periphery of the network, as close to the source as possible</b>: compute and storage placed where data is produced, bringing server resources, analysis and AI to sensors and actuators. [S630]</li>
 <li><b>Terms [S632]:</b> <b>edge device</b> (any device computing near the source), <b>edge server</b> (processes data near the source), <b>IoT gateway</b> (connects devices to the cloud, with extras: routing, protocol conversion, analytics).</li>
 </ul>
-<div class="box example"><span class="chip ex">Slide example [S633-635]</span><b>Smart ICU.</b><br>
+<div class="box example slide"><span class="chip ex">Slide example [S633-635]</span><b>Smart ICU.</b><br>
 <b>Devices:</b> patient monitors (heart rate, SpO2, BP), ventilators, infusion pumps.<br>
 <b>Edge node (server / gateway in the ICU):</b> real-time processing and basic analytics (detects a sudden oxygen drop and alerts nurses at once); caches / buffers data locally and sends only summaries or anomaly reports to the cloud; <b>machine-to-machine</b>: the monitor can tell the ventilator to raise oxygen immediately, without waiting for the cloud.<br>
 <b>Cloud / data center:</b> full patient history, long-term analytics, risk models, remote specialists.</div>
@@ -1296,13 +1300,13 @@ spec:
 <ul>
 <li>An <b>IoT platform</b> is a multi-layer technology for <b>provisioning, management and automation</b> of connected devices; it acts as <b>middleware</b>. [S647]</li>
 <li><b>Platforms studied [S649]:</b> <b>OpenRemote</b> (open source, a real use case), <b>AWS IoT architecture</b> (commercial, to learn AWS resources), <b>ThingsBoard</b> (open source, build simple cases from scratch).</li>
-<li><b>Case study [S650]:</b> bipolar disorder (recurrent mood swings: manic and depressive episodes lasting days to months, affecting over 1% of people): IoT / wearables can track mood-related signals.</li>
+<li><b>Case study [S650-651]:</b> bipolar disorder (recurrent chronic mood swings: manic and depressive episodes lasting days to months; affects over 1% of the world population). The IoT design for it is a slide image; the idea is that wearables track mood-related signals.</li>
 </ul>
 <div class="grid">
 <div class="card plain"><h4>OpenRemote [S653]</h4><ul><li>Open-source platform for building IoT and smart-management apps: smart homes, cities, energy, industrial automation.</li><li>Connects and manages devices, sensors, data; supports <b>MQTT</b>, HTTP, etc.</li><li><b>MQTT</b> = lightweight <b>publish-subscribe</b> messaging; topic-based; devices subscribe to topics and get only matching messages.</li></ul></div>
 <div class="card plain"><h4>Smart City parking demo [S655-663]</h4><ol><li><b>Map</b>: select "P" (parking), view asset data.</li><li><b>Assets</b>: parking attributes for Lijnbaan, Erasmusbrug, Markthal (data from ground sensors, overhead cameras, smart meters, ANPR number-plate readers).</li><li><b>Rules</b>: "When-Then" (e.g. "Parking: Almost Full") or "Flow".</li><li><b>Insights</b>: Parking Dashboard.</li></ol></div>
 </div>
-<div class="box example"><span class="chip ex">Slide calculation [S661]</span><b>Parking group total occupancy %</b> = spaces occupied (E + M + L) / spaces total (E + M + L) = 1246 / 1275 = <b>97.7%</b> (almost full, which triggers the "Almost Full" rule).</div>
+<div class="box example slide"><span class="chip ex">Slide calculation [S661]</span><b>Parking group total occupancy %</b> = spaces occupied (E + M + L) / spaces total (E + M + L) = 1246 / 1275 = <b>97.7%</b> (almost full, which triggers the "Almost Full" rule).</div>
 </div>
 
 <div class="box remember"><h3>Remember (L14)</h3><ul>
@@ -1317,12 +1321,12 @@ spec:
 <li>Edge device, edge server and IoT gateway are different terms (a gateway connects devices to the cloud).</li></ul></div>
 
 <div id="l14-rev"><h3>Self-test (L14)</h3>
-<details><summary>Q1 (2 marks). Describe the four layers of IoT architecture.</summary>Sensing (devices and sensors collect data), network (gateway transfers it securely with protocols, encryption, authentication), data processing (clean, transform, aggregate, analyse; gateway or cloud), application (shows data to users and supports decisions).</details>
-<details><summary>Q2 (2 marks). Why use edge computing in an ICU?</summary>Real-time anomaly detection and alerts without cloud delay, M2M reaction (monitor tells ventilator), less network load by sending only summaries, resilience if the network fails; cloud keeps long-term history.</details>
-<details><summary>Q3 (2 marks). List four gateway functions.</summary>Data aggregation, protocol translation (MQTT, CoAP, HTTP, Bluetooth), preliminary processing, security / encryption, connectivity management, edge analytics.</details>
-<details><summary>Q4 (calc). A city has 1,275 parking spaces and 1,246 are occupied. Occupancy? Would an "almost full" rule at 95% fire?</summary>1246 / 1275 = 97.7%. Yes, above 95%.</details>
-<details><summary>Q5 (scenario). Map an air-pollution monitoring system to the four layers.</summary>Sensing: CO2 / PM2.5 sensors. Network: cellular or Wi-Fi to a server. Processing: aggregate and analyse in real time, forecast. Application: app / website with levels and alerts.</details>
-<details><summary>Q6 (2 marks). What is MQTT and why is it used in IoT?</summary>A lightweight publish-subscribe messaging protocol using topics: devices publish or subscribe to topics and receive only relevant messages; suits constrained devices and low bandwidth.</details>
+<details><summary>Q1 (2 marks). Describe the four layers of IoT architecture.</summary><div class="qa">Sensing (devices and sensors collect data), network (gateway transfers it securely with protocols, encryption, authentication), data processing (clean, transform, aggregate, analyse; gateway or cloud), application (shows data to users and supports decisions).</div></details>
+<details><summary>Q2 (2 marks). Why use edge computing in an ICU?</summary><div class="qa">Real-time anomaly detection and alerts without cloud delay, M2M reaction (monitor tells ventilator), less network load by sending only summaries, resilience if the network fails; cloud keeps long-term history.</div></details>
+<details><summary>Q3 (2 marks). List four gateway functions.</summary><div class="qa">Data aggregation, protocol translation (MQTT, CoAP, HTTP, Bluetooth), preliminary processing, security / encryption, connectivity management, edge analytics.</div></details>
+<details><summary>Q4 (calc). A city has 1,275 parking spaces and 1,246 are occupied. Occupancy? Would an "almost full" rule at 95% fire?</summary><div class="qa">1246 / 1275 = 97.7%. Yes, above 95%.</div></details>
+<details><summary>Q5 (scenario). Map an air-pollution monitoring system to the four layers.</summary><div class="qa">Sensing: CO2 / PM2.5 sensors. Network: cellular or Wi-Fi to a server. Processing: aggregate and analyse in real time, forecast. Application: app / website with levels and alerts.</div></details>
+<details><summary>Q6 (2 marks). What is MQTT and why is it used in IoT?</summary><div class="qa">A lightweight publish-subscribe messaging protocol using topics: devices publish or subscribe to topics and receive only relevant messages; suits constrained devices and low bandwidth.</div></details>
 </div>
 </section>
 
@@ -1356,7 +1360,7 @@ spec:
 <tr><td><b>Duplicate data</b></td><td>Repeated entries from redundant transmissions or errors (same reading sent twice; voice assistant logs "turn off the light" twice)</td><td><b>Deduplication</b> (hashing, unique IDs / timestamps / device IDs); dedupe at the edge; <b>rate-limiting</b>. Telling duplicates from valid data can be tricky</td></tr>
 <tr><td><b>Biased / unrepresentative data</b></td><td>Does not represent the target (traffic data only from rich areas; wearable data skewed to young users)</td><td>Diverse, representative sampling (<b>stratified sampling</b>); diverse device deployment</td></tr></tbody></table></div>
 <div class="box remember"><b>ETL for inconsistent data [S14]:</b> <b>Extract</b> (devices send real-time events to a broker such as Kafka / RabbitMQ) &rarr; <b>Transform</b> (stream processors such as Flink / Kinesis standardise in real time) &rarr; <b>Load</b> (database, data warehouse or dashboard; use Tableau / Power BI for BI dashboards).</div>
-<div class="box example"><span class="chip ex">Slide example [S15-16]</span><b>Standardising formats.</b> Sensor 1 sends JSON <code>{"sensor_id":1,"temperature_celsius":25.3}</code>; Sensor 2 sends CSV <code>2,27.8</code>; Sensor 3 sends nested JSON <code>{"id":3,"readings":{"temp":29.5}}</code>. A Flink <code>map(transform_record)</code> converts all three to one JSON schema <code>{"sensor_id", "temperature_celsius"}</code> by checking which format each record has.</div>
+<div class="box example slide"><span class="chip ex">Slide example [S15-16]</span><b>Standardising formats.</b> Sensor 1 sends JSON <code>{"sensor_id":1,"temperature_celsius":25.3}</code>; Sensor 2 sends CSV <code>2,27.8</code>; Sensor 3 sends nested JSON <code>{"id":3,"readings":{"temp":29.5}}</code>. A Flink <code>map(transform_record)</code> converts all three to one JSON schema <code>{"sensor_id", "temperature_celsius"}</code> by checking which format each record has.</div>
 </div>
 
 <div class="card" id="l15-imp">
@@ -1385,10 +1389,10 @@ spec:
 <p><b>Tools [S46]:</b> Python (Pandas, Matplotlib, Seaborn, Plotly, scikit-learn), Tableau / Power BI / Grafana, and IoT platforms (AWS IoT Analytics, Azure IoT, Google Cloud IoT).</p>
 <h4>Boxplot (five-number summary) [S34-38]</h4>
 <p>Minimum, <b>Q1</b> (25% at or below), <b>median</b> (Q2), <b>Q3</b> (75% at or below), maximum. Box = Q1 to Q3; box length = <b>IQR</b> = Q3 &minus; Q1; whiskers go out to the extremes inside the fences.</p>
-<span class="chip an">Outlier rule</span> <code>lower fence = Q1 &minus; 1.5 &times; IQR</code>, <code>upper fence = Q3 + 1.5 &times; IQR</code>; values outside are outliers (plotted as points).
-<div class="box example"><span class="chip ex">Slide example [S36]</span><b>Data 10, 12, 14, 16, 18, 20, 22, 24 (8 values).</b> Min = 10; Q1 = (12 + 14)/2 = <b>13</b>; median = (16 + 18)/2 = <b>17</b>; Q3 = (20 + 22)/2 = <b>21</b>; max = 24.</div>
-<div class="box example"><span class="chip ex">Slide example [S37]</span><b>PM2.5: median 40, Q1 30, Q3 50.</b> IQR = 50 &minus; 30 = 20. Lower fence = 30 &minus; 1.5 &times; 20 = <b>0</b>; upper fence = 50 + 1.5 &times; 20 = <b>80</b>. Anything below 0 or above 80 is an outlier.</div>
-<div class="box example"><span class="chip an">Worked: slide exercise S38</span><b>20 temperatures 22.5 ... 28.0, 45.5.</b> Median = average of 10th and 11th = (25.5 + 25.8)/2 = <b>25.65</b>. Q1 = median of the lower ten = (24.0 + 24.2)/2 = <b>24.1</b>. Q3 = median of the upper ten = (27.0 + 27.2)/2 = <b>27.1</b>. IQR = 3.0. Fences: 24.1 &minus; 4.5 = 19.6 and 27.1 + 4.5 = 31.6. Min = 22.5, max whisker = 28.0, and <b>45.5 is an outlier</b> (above 31.6). (My working with the slide's median-of-halves method; the slide points to an online calculator, which may use a slightly different quartile rule.)</div>
+<span class="chip ex">Slide rule [S37]</span> <code>lower fence = Q1 &minus; 1.5 &times; IQR</code>, <code>upper fence = Q3 + 1.5 &times; IQR</code>; values outside are outliers (plotted as points).
+<div class="box example slide"><span class="chip ex">Slide example [S36]</span><b>Data 10, 12, 14, 16, 18, 20, 22, 24 (8 values).</b> Min = 10; Q1 = (12 + 14)/2 = <b>13</b>; median = (16 + 18)/2 = <b>17</b>; Q3 = (20 + 22)/2 = <b>21</b>; max = 24.</div>
+<div class="box example slide"><span class="chip ex">Slide example [S37]</span><b>PM2.5: median 40, Q1 30, Q3 50.</b> IQR = 50 &minus; 30 = 20. Lower fence = 30 &minus; 1.5 &times; 20 = <b>0</b>; upper fence = 50 + 1.5 &times; 20 = <b>80</b>. Anything below 0 or above 80 is an outlier.</div>
+<div class="box example slide"><span class="chip ex">Slide exercise [S38], my working</span><b>20 temperatures 22.5 ... 28.0, 45.5.</b> Median = average of 10th and 11th = (25.5 + 25.8)/2 = <b>25.65</b>. Q1 = median of the lower ten = (24.0 + 24.2)/2 = <b>24.1</b>. Q3 = median of the upper ten = (27.0 + 27.2)/2 = <b>27.1</b>. IQR = 3.0. Fences: 24.1 &minus; 4.5 = 19.6 and 27.1 + 4.5 = 31.6. Min = 22.5, max whisker = 28.0, and <b>45.5 is an outlier</b> (above 31.6). (My working with the slide's median-of-halves method; the slide points to an online calculator, which may use a slightly different quartile rule.)</div>
 </div>
 
 <div class="card" id="l15-plat">
@@ -1412,13 +1416,13 @@ spec:
 <li>Lecture 16 has no new content: it is review.</li></ul></div>
 
 <div id="l15-rev"><h3>Self-test (L15-16)</h3>
-<details><summary>Q1 (2 marks). List the five steps of the IoT analytics life cycle.</summary>Generate, collect, analyze (pre-process + EDA), react, predict.</details>
-<details><summary>Q2 (2 marks). Noise vs outlier; two ways to detect outliers.</summary>Noise: random or erroneous points. Outlier: valid but rare value far from the range. Detect with Z-score or IQR (or ML models); cross-check with redundant sensors.</details>
-<details><summary>Q3 (calc). Temperatures 20, 21, <i>missing</i>, 23, 24. Fill the gap using mean imputation. Would median differ?</summary>Mean of observed = (20 + 21 + 23 + 24)/4 = 22.0. Median of 20, 21, 23, 24 = (21 + 23)/2 = 22.0. Same here because there are no outliers (own numbers).</details>
-<details><summary>Q4 (calc). Readings 12, 14, 15, 16, 18, 20, 21, 60. Find Q1, median, Q3, IQR, the fences and any outliers (slide method: median of halves).</summary>Median = (16 + 18)/2 = 17. Q1 = (14 + 15)/2 = 14.5. Q3 = (20 + 21)/2 = 20.5. IQR = 6. Fences: 14.5 &minus; 9 = 5.5 and 20.5 + 9 = 29.5. 60 is an outlier (own numbers).</details>
-<details><summary>Q5 (scenario). Three sensor types send JSON, CSV and nested JSON. How do you integrate them?</summary>Use an ETL / stream pipeline: extract via a broker (Kafka / RabbitMQ), transform with Flink or Kinesis to one standard schema (and units), load into a database or dashboard; add validation rules at ingestion.</details>
-<details><summary>Q6 (2 marks). Why choose median over mean imputation for PM2.5 data?</summary>PM2.5 data can contain outliers; the mean is skewed (131 vs median 40 in the slide's set), the median stays realistic.</details>
-<details><summary>Q7 (scenario). Match EDA types: city air-quality map; daily meter energy pattern; temperature vs humidity.</summary>Spatial (geospatial heat map); temporal (time-series, decomposition); multivariate (scatter plot, correlation heatmap).</details>
+<details><summary>Q1 (2 marks). List the five steps of the IoT analytics life cycle.</summary><div class="qa">Generate, collect, analyze (pre-process + EDA), react, predict.</div></details>
+<details><summary>Q2 (2 marks). Noise vs outlier; two ways to detect outliers.</summary><div class="qa">Noise: random or erroneous points. Outlier: valid but rare value far from the range. Detect with Z-score or IQR (or ML models); cross-check with redundant sensors.</div></details>
+<details><summary>Q3 (calc). Temperatures 20, 21, <i>missing</i>, 23, 24. Fill the gap using mean imputation. Would median differ?</summary><div class="qa">Mean of observed = (20 + 21 + 23 + 24)/4 = 22.0. Median of 20, 21, 23, 24 = (21 + 23)/2 = 22.0. Same here because there are no outliers (own numbers).</div></details>
+<details><summary>Q4 (calc). Readings 12, 14, 15, 16, 18, 20, 21, 60. Find Q1, median, Q3, IQR, the fences and any outliers (slide method: median of halves).</summary><div class="qa">Median = (16 + 18)/2 = 17. Q1 = (14 + 15)/2 = 14.5. Q3 = (20 + 21)/2 = 20.5. IQR = 6. Fences: 14.5 &minus; 9 = 5.5 and 20.5 + 9 = 29.5. 60 is an outlier (own numbers).</div></details>
+<details><summary>Q5 (scenario). Three sensor types send JSON, CSV and nested JSON. How do you integrate them?</summary><div class="qa">Use an ETL / stream pipeline: extract via a broker (Kafka / RabbitMQ), transform with Flink or Kinesis to one standard schema (and units), load into a database or dashboard; add validation rules at ingestion.</div></details>
+<details><summary>Q6 (2 marks). Why choose median over mean imputation for PM2.5 data?</summary><div class="qa">PM2.5 data can contain outliers; the mean is skewed (131 vs median 40 in the slide's set), the median stays realistic.</div></details>
+<details><summary>Q7 (scenario). Match EDA types: city air-quality map; daily meter energy pattern; temperature vs humidity.</summary><div class="qa">Spatial (geospatial heat map); temporal (time-series, decomposition); multivariate (scatter plot, correlation heatmap).</div></details>
 </div>
 </section>
 
@@ -1451,7 +1455,7 @@ spec:
 <tr><td>Rivet</td><td>Open-source visual prompt-graph builder</td><td>Design / debug LLM workflows (L10)</td></tr>
 <tr><td>RAG (L11)</td><td>Retrieve relevant chunks, then generate; 6 stages load / split / embed+store / retrieve / answer / chat</td><td>Data too big for a prompt (L11)</td></tr><tr><td>Docker (L12)</td><td>Dockerfile builds an image; running an image gives a container</td><td>Same environment in dev, staging, prod (L12)</td></tr><tr><td>Kubernetes (L12)</td><td>Orchestrator: master (API server, etcd, controller manager, scheduler) + worker nodes running pods</td><td>HA, scaling, self-healing via desired vs actual state (L12)</td></tr><tr><td>Deployment strategies (L12)</td><td>Basic (all at once), ramped (rolling, K8s default), blue/green (switch environments), canary (small group first)</td><td>Zero-downtime releases (L12)</td></tr><tr><td>Four analytics (L13)</td><td>Descriptive what happened, diagnostic why, predictive what will happen, prescriptive what to do</td><td>Classify a scenario; cognitive adds reasoning (L13)</td></tr><tr><td>IoT layers (L14)</td><td>Sensing, network, data processing, application</td><td>Map any IoT system to the 4 layers (L14)</td></tr><tr><td>Edge computing (L14)</td><td>Process data close to the source</td><td>Low latency, battery, resilience, less cloud traffic (L14)</td></tr><tr><td>IoT gateway (L14)</td><td>Hub connecting devices to cloud: aggregation, protocol translation, processing, security</td><td>Bridges MQTT / CoAP / HTTP (L14)</td></tr><tr><td>MQTT (L14)</td><td>Lightweight publish-subscribe messaging by topic</td><td>IoT messaging (L14)</td></tr><tr><td>IoT analytics cycle (L15)</td><td>Generate, collect, analyze, react, predict</td><td>Pipeline from sensor to decision (L15)</td></tr><tr><td>IoT data quality (L15)</td><td>Noise / outliers, missing, inconsistent, duplicate, biased</td><td>Fix: Z-score / IQR, imputation, ETL, dedupe, stratified sampling (L15)</td></tr><tr><td>Imputation (L15)</td><td>Mean (stable range), median (outliers), mode (categorical)</td><td>Outlier 500 makes mean 131 vs median 40 (L15)</td></tr><tr><td>Boxplot (L15)</td><td>Min, Q1, median, Q3, max; fences Q1 - 1.5 IQR and Q3 + 1.5 IQR</td><td>Detect outliers (L15)</td></tr><tr><td>EDA types (L15)</td><td>Univariate, multivariate, temporal, spatial</td><td>Histogram / boxplot, scatter / heatmap, time series, geo heat map (L15)</td></tr></table></div>
 
-<h2 id="top20" style="margin-top:28px">Top likely exam questions (first 20: L8-10, then L11-16)</h2>
+<h2 id="top20" style="margin-top:28px">Top likely exam questions (1-20: L8-10, 21-28: L11-16)</h2>
 <ol class="top">
 <li><b>Three generations of ML?</b> Gen 1 basic ML (label, train), Gen 2 deep learning (retrain on big data), Gen 3 transfer learning / transformers (use APIs, pay-per-use, no training).</li>
 <li><b>Pre-trained vs fine-tuned?</b> General, large-data, costly base vs task-adapted, efficient, often better on that task.</li>
@@ -1493,7 +1497,7 @@ spec:
     var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
     var n=dark?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}
   });
-  var links=[].slice.call(document.querySelectorAll('nav#side a.l'));
+  var links=[].slice.call(document.querySelectorAll('nav#side a[href^="#"]'));
   var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
   var ids=links.map(function(a){return a.getAttribute('href').slice(1)}).filter(function(i){return document.getElementById(i)});
   function spy(){
@@ -1503,7 +1507,12 @@ spec:
     if(map[cur])map[cur].classList.add('on');
   }
   window.addEventListener('scroll',spy,{passive:true});spy();
+  var q=document.getElementById('quick'),bd=document.body;
+  function setq(on){bd.classList.toggle('quick',on);q.textContent=on?'Full read':'Quick read';try{localStorage.setItem('api-quick',on?'1':'')}catch(e){}}
+  try{setq(localStorage.getItem('api-quick')==='1')}catch(e){}
+  q.onclick=function(){setq(!bd.classList.contains('quick'))};
 })();
 </script>
+<script src="mobile.js" defer></script>
 </body>
 </html>

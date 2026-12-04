@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLOps: every numerical, explained slowly</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#m0">0. Maths toolkit from zero</a><a class="n3" href="#t1">0.1 Percent, ratio, "x× fewer"</a><a class="n3" href="#t2">0.2 Per-million pricing</a><a class="n3" href="#t3">0.3 Round UP for machines</a><a class="n3" href="#t4">0.4 Adding a growing series</a><a class="n3" href="#t5">0.5 ln (only for PSI)</a><a class="n3" href="#t6">0.6 CDF and p-value in one line each</a><a class="n3" href="#t7">0.7 Bytes per parameter</a><a class="n3" href="#m0t">0b. Lookup table</a><a class="n2" href="#n1">1. Accuracy vs precision, recall, F1 on imbalanced data (CS-8)</a><a class="n2" href="#n2">2. KS test for data drift (CS-8)</a><a class="n2" href="#n3">3. PSI, the Population Stability Index (CS-8)</a><a class="n2" href="#n4">4. How often to retrain: value of data freshness (CS-9)</a><a class="n2" href="#n5">5. Stateful vs stateless retraining cost (CS-9)</a><a class="n2" href="#n6">6. A/B test: lift and significance (CS-9)</a><a class="n2" href="#n7">7. Depthwise-separable convolution (CS-10)</a><a class="n2" href="#n8">8. Model size after pruning and quantization (CS-10)</a><a class="n2" href="#n9">9. Low-rank factorisation (CS-10)</a><a class="n2" href="#n10">10. Cost per request and per month (CS-11)</a><a class="n2" href="#n11">11. Hidden token multipliers in a chat (CS-11)</a><a class="n2" href="#n12">12. Latency: TTFT + tokens × TPOT (CS-11)</a><a class="n2" href="#n13">13. Context-window budget (CS-11)</a><a class="n2" href="#n14">14. Eval gates and prompt versions (CS-11, CS-15)</a><a class="n2" href="#n15">15. Traces: span time, cost and sampling volume (CS-12)</a><a class="n2" href="#n16">16. Chunk count from size and overlap (CS-12)</a><a class="n2" href="#n17">17. Cosine similarity and RRF (CS-12, CS-13)</a><a class="n2" href="#n18">18. Semantic cache savings (CS-12)</a><a class="n2" href="#n19">19. Total cost of ownership: self-hosted vs managed (CS-12)</a><a class="n2" href="#n20">20. Reading SLOs and RAG config trade-offs (CS-12)</a><a class="n2" href="#n21">21. Replicas for peak load (CS-14)</a><a class="n2" href="#n22">22. Quantization memory and format choice (CS-14)</a><a class="n2" href="#n23">23. GPU-hours: autoscaling and spot (CS-14)</a><a class="n2" href="#n24">24. Alert thresholds (CS-15)</a><a class="n2" href="#n25">25. Pass rate over N runs and trajectory checks (CS-13, CS-16)</a><a class="n2" href="#end">How to write any MLOps numerical</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="mlops.html">MLOps main page</a> · <a href="mlops-question-papers.html">MLOps mock papers</a> · <a href="glance-mlops.html">MLOps glance sheet</a></p>
+<h1>MLOps: every numerical, explained slowly</h1>
+<p class="mut">Every calculation type in <code>MLOps-watermark-slides.pdf</code> (CS-1 to CS-16; the deck is in session order). [S123] = PDF page 123. CS-1 to CS-7 are conceptual, so the numericals start at CS-8. Each topic follows the same pattern: <b>what it means → formula in plain words → the slide's example, one step at a time → common mistake → try one yourself</b> (click to see the answer). Formulas not on the slides are marked "beyond slides".</p>
+
+<div class="big">MLOps numericals are mostly <b>money, time and memory</b>: tokens × price, TTFT + tokens × time per token, parameters × bytes, peak ÷ capacity. Plus a few statistics: precision / recall, KS, PSI. Section 0 covers all the maths you need.</div>
+<div class="toc"><b>Contents</b><a href="#m0">0. Maths toolkit from zero</a><a href="#n1">1. Accuracy vs precision, recall, F1 on imbalanced data (CS-8)</a><a href="#n2">2. KS test for data drift (CS-8)</a><a href="#n3">3. PSI, the Population Stability Index (CS-8)</a><a href="#n4">4. How often to retrain: value of data freshness (CS-9)</a><a href="#n5">5. Stateful vs stateless retraining cost (CS-9)</a><a href="#n6">6. A/B test: lift and significance (CS-9)</a><a href="#n7">7. Depthwise-separable convolution (CS-10)</a><a href="#n8">8. Model size after pruning and quantization (CS-10)</a><a href="#n9">9. Low-rank factorisation (CS-10)</a><a href="#n10">10. Cost per request and per month (CS-11)</a><a href="#n11">11. Hidden token multipliers in a chat (CS-11)</a><a href="#n12">12. Latency: TTFT + tokens × TPOT (CS-11)</a><a href="#n13">13. Context-window budget (CS-11)</a><a href="#n14">14. Eval gates and prompt versions (CS-11, CS-15)</a><a href="#n15">15. Traces: span time, cost and sampling volume (CS-12)</a><a href="#n16">16. Chunk count from size and overlap (CS-12)</a><a href="#n17">17. Cosine similarity and RRF (CS-12, CS-13)</a><a href="#n18">18. Semantic cache savings (CS-12)</a><a href="#n19">19. Total cost of ownership: self-hosted vs managed (CS-12)</a><a href="#n20">20. Reading SLOs and RAG config trade-offs (CS-12)</a><a href="#n21">21. Replicas for peak load (CS-14)</a><a href="#n22">22. Quantization memory and format choice (CS-14)</a><a href="#n23">23. GPU-hours: autoscaling and spot (CS-14)</a><a href="#n24">24. Alert thresholds (CS-15)</a><a href="#n25">25. Pass rate over N runs and trajectory checks (CS-13, CS-16)</a><a href="#end">How to write any MLOps numerical</a></div>
+
+<table><tr><th>Block</th><th>Sessions</th><th>Numericals here</th></tr>
+<tr><td>Monitoring &amp; testing</td><td>CS-8, CS-9</td><td>1-6: precision / recall / F1, KS, PSI, retraining frequency, stateful saving, A/B test</td></tr>
+<tr><td>Compression &amp; cloud</td><td>CS-10, 10.1</td><td>7-9: depthwise-separable conv, model size after pruning / quantization, low-rank factorisation</td></tr>
+<tr><td>LLMOps</td><td>CS-11</td><td>10-14: cost per request, hidden token multipliers, latency, context budget, eval gates</td></tr>
+<tr><td>Tracing &amp; RAG</td><td>CS-12, CS-13</td><td>15-20: span time, sampling volume, chunk count, cosine, RRF, semantic cache, TCO, SLOs</td></tr>
+<tr><td>Serving</td><td>CS-14</td><td>21-23: replicas, quantization memory / formats, GPU-hours</td></tr>
+<tr><td>Observability &amp; AgentOps</td><td>CS-15, CS-16</td><td>24-25: alert thresholds, pass rate, trajectory checks</td></tr></table>
+
+<!-- ============ TOOLKIT ============ -->
+<h2 id="m0">0. Maths toolkit from zero</h2>
+<h3 id="t1">0.1 Percent, ratio, "x× fewer"</h3>
+<div class="fm">saving %   = 1 − new ÷ old            0.0075 ÷ 0.00975 = 0.75 → 25% saving
+"x× fewer"  = old ÷ new                231,211,008 ÷ 27,496,448 = 8.4× fewer
++20% above  = value × 1.20             6.5 × 1.2 = 7.8</div>
+<h3 id="t2">0.2 Per-million pricing</h3>
+<div class="fm">cost = tokens × (price per 1M) ÷ 1,000,000
+2,000 × $3 ÷ 1,000,000 = $0.006        then × requests/day × 30 for a month</div>
+<h3 id="t3">0.3 Round UP for machines</h3>
+<p>You can't run 7.5 replicas or 26.7 chunks: always round <b>up</b> (⌈7.5⌉ = 8), then add headroom (+20-30%).</p>
+<h3 id="t4">0.4 Adding a growing series</h3>
+<div class="fm">950, 1,350, 1,750, … (each +400), 10 terms
+sum = (first + last) ÷ 2 × count = (950 + 4,550) ÷ 2 × 10 = 27,500</div>
+<h3 id="t5">0.5 ln (only for PSI)</h3>
+<p>ln x answers "e to what power is x?". ln 1 = 0; numbers below 1 give negatives; ln 2 = 0.693. In PSI each term is (a − e) × ln(a/e): both factors always have the same sign, so <b>every term is positive</b>.</p>
+<h3 id="t6">0.6 CDF and p-value in one line each</h3>
+<p><b>CDF at x</b> = share of values ≤ x. <b>p-value</b> = the chance of seeing a difference this big if nothing had really changed; p &lt; 0.05 → "significant".</p>
+<h3 id="t7">0.7 Bytes per parameter</h3>
+<div class="fm">FP32 4 B · FP16/BF16 2 B · INT8 1 B · INT4 0.5 B          7B × 2 B = 14 GB</div>
+<h3 id="m0t">0b. Lookup table</h3>
+<table><tr><th>ln 0.4</th><th>ln 0.5</th><th>ln 0.75</th><th>ln 0.875</th><th>ln 1.2</th><th>ln 1.25</th><th>ln 1.6</th><th>ln 2</th></tr>
+<tr><td>−0.916</td><td>−0.693</td><td>−0.288</td><td>−0.134</td><td>0.182</td><td>0.223</td><td>0.470</td><td>0.693</td></tr></table>
+<table><tr><th>1/60</th><th>1/61</th><th>1/62</th><th>1/9</th><th>1/128</th><th>√2</th><th>0.9⁵</th><th>0.8³</th></tr>
+<tr><td>0.01667</td><td>0.01639</td><td>0.01613</td><td>0.111</td><td>0.0078</td><td>1.414</td><td>0.590</td><td>0.512</td></tr></table>
+
+<!-- ============ CS-8 / 9 ============ -->
+<h2 id="n1">1. Accuracy vs precision, recall, F1 on imbalanced data (CS-8)</h2>
+<div class="fm">accuracy  = (TP + TN) ÷ all          precision = TP ÷ (TP + FP)
+recall    = TP ÷ (TP + FN)           F1 = 2 × P × R ÷ (P + R)</div>
+<div class="box ex"><b>Slide idea [S494]: "a spam model might show 95% accuracy simply because most emails aren't spam"</b>
+<ol class="steps"><li>1,000 emails, 50 spam (5%). A model that says "not spam" for everything: accuracy = 950/1,000 = <b>95%</b>, recall = 0/50 = <b>0</b>.</li>
+<li>A real model: TP 30, FN 20, FP 15, TN 935 → accuracy = 965/1,000 = 96.5%, only 1.5 points better.</li>
+<li>P = 30/45 = <b>0.667</b>; R = 30/50 = <b>0.60</b>; F1 = 2 × 0.667 × 0.60 / 1.267 = <b>0.632</b>.</li></ol>
+Accuracy barely separates a useless model from a useful one; F1 does. That's why the slide calls accuracy "the wrong metric" here.</div>
+<details><summary>Try one: 1,000 transactions, 20 fraud. TP 8, FN 12, FP 10, TN 970. Accuracy, P, R, F1, and the "always legit" accuracy?</summary>
+<div class="fm">accuracy = 978/1,000 = 97.8%   P = 8/18 = 0.444   R = 8/20 = 0.40   F1 = 0.421
+always legit = 980/1,000 = 98.0%, higher accuracy with zero recall</div></details>
+
+<h2 id="n2">2. KS test for data drift (CS-8)</h2>
+<div class="fm">KS statistic = the biggest vertical gap between the two CDFs           [S526]
+p &lt; 0.05 → drift detected                                            (scipy ks_2samp)</div>
+<div class="box ex"><b>Slide demo [S523-S526]</b>: baseline = N(0, 1), new data = N(2, 1), 1,000 points each.
+<ol class="steps"><li>The new data is the same shape, shifted right by 2 standard deviations.</li>
+<li>Theoretical largest CDF gap: at x = 1 the baseline CDF is 0.841 and the new one is 0.159 → gap = <b>0.683</b> (beyond slides). With 1,000 points the p-value is essentially 0 → "Drift detected".</li></ol></div>
+<div class="box ex"><b>By hand (own numbers)</b>: A = 2, 4, 6, 8, 10; B = 5, 7, 9, 11, 13 (5 values each)
+<table><tr><th>x</th><th>2</th><th>4</th><th>5</th><th>6</th><th>8</th><th>10</th><th>13</th></tr>
+<tr><td>CDF A</td><td>0.2</td><td>0.4</td><td>0.4</td><td>0.6</td><td>0.8</td><td>1.0</td><td>1.0</td></tr>
+<tr><td>CDF B</td><td>0</td><td>0</td><td>0.2</td><td>0.2</td><td>0.4</td><td>0.6</td><td>1.0</td></tr>
+<tr><td>gap</td><td>0.2</td><td><b>0.4</b></td><td>0.2</td><td><b>0.4</b></td><td><b>0.4</b></td><td><b>0.4</b></td><td>0</td></tr></table>
+KS statistic = <b>0.4</b>. With only 5 + 5 points that is not significant (p ≈ 0.87); sample size matters.</div>
+<div class="box trap"><b>Mistake</b>KS checks one feature's distribution (data drift). It cannot see concept drift (X → Y changing), which needs labels [S510].</div>
+
+<h2 id="n3">3. PSI, the Population Stability Index (CS-8)</h2>
+<div class="fm">PSI = Σ over bins of (actual% − expected%) × ln(actual% ÷ expected%)     (beyond slides)
+slide threshold: PSI &gt; 0.25 = concerning drift → alert [S513]
+common bands: &lt; 0.1 stable · 0.1-0.25 moderate · &gt; 0.25 significant</div>
+<div class="box ex"><b>Worked: transaction-amount bins</b> expected 0.10, 0.20, 0.40, 0.20, 0.10 → actual 0.05, 0.15, 0.35, 0.25, 0.20
+<ol class="steps"><li>(0.05 − 0.10) × ln 0.5 = (−0.05)(−0.693) = 0.0347</li>
+<li>(0.15 − 0.20) × ln 0.75 = (−0.05)(−0.288) = 0.0144</li>
+<li>(0.35 − 0.40) × ln 0.875 = (−0.05)(−0.134) = 0.0067</li>
+<li>(0.25 − 0.20) × ln 1.25 = (0.05)(0.223) = 0.0112</li>
+<li>(0.20 − 0.10) × ln 2 = (0.10)(0.693) = 0.0693</li>
+<li>PSI = <b>0.136</b> → moderate; no 0.25 alarm yet, but the top bin doubled: investigate (tiered response [S515]).</li></ol></div>
+<details><summary>Try one: expected 0.25 in each of 4 bins; actual 0.10, 0.20, 0.30, 0.40. PSI?</summary>
+<div class="fm">(−0.15) × ln 0.4 = 0.1374    (−0.05) × ln 0.8 = 0.0112
+(0.05) × ln 1.2 = 0.0091     (0.15) × ln 1.6 = 0.0705      PSI = 0.228 → moderate, close to 0.25</div></details>
+
+<h2 id="n4">4. How often to retrain: value of data freshness (CS-9)</h2>
+<div class="box ex"><b>Slide rule [S604]</b>: train the same architecture on data from different periods and test each on today's labelled data. "If letting the model stale for 3 months causes a 10% difference in accuracy, and 10% is unacceptable, you need to retrain in less than 3 months."
+<ol class="steps"><li>Own numbers: trained on data 1 month old → 91%; 2 months → 88%; 3 months → 82%.</li>
+<li>Drop vs the freshest: 3 points at 2 months, 9 points at 3 months. If the business tolerates at most 5 points → retrain at least every 2 months.</li></ol>
+Triggers [S603]: time, performance (below x%), volume (labelled data +5%), drift.</div>
+
+<h2 id="n5">5. Stateful vs stateless retraining cost (CS-9)</h2>
+<div class="fm">stateful = start from the previous weights, train on new data only → "45% reduction in compute" reported [S587]
+lineage V1.2.12 = architecture V1, 2nd stateless retrain, 12 stateful updates since [S602]</div>
+<details><summary>Try one: a stateless retrain costs 120 GPU-hours. Stateful with the 45% saving? What does V2.3.43 mean?</summary>
+<div class="fm">120 × (1 − 0.45) = 66 GPU-hours
+V2.3.43 → architecture V2, 3rd full stateless retraining, 43 stateful trainings on top</div></details>
+
+<h2 id="n6">6. A/B test: lift and significance (CS-9)</h2>
+<div class="fm">lift = (B − A) ÷ A
+z = (p_B − p_A) ÷ √( p̄(1 − p̄)(1/n_A + 1/n_B) )     |z| &gt; 1.96 → significant at 95%   (beyond slides)</div>
+<div class="box ex"><b>Worked</b>: CTR A = 4.0%, B = 4.6%, 50,000 random users each.
+<ol class="steps"><li>lift = 0.6/4.0 = <b>15%</b>.</li><li>p̄ = 0.043; SE = √(0.043 × 0.957 × 0.00004) = <b>0.00128</b>.</li>
+<li>z = 0.006/0.00128 = <b>4.68</b> &gt; 1.96 → significant.</li></ol>
+The slides' rules [S610-S621]: the split must be random (no "web gets A, app gets B"), run long enough; interleaving needs fewer samples and 2-3 models is the sweet spot; shadow and interleaving cost 2× compute; A/B costs 1 prediction per request.</div>
+<details><summary>Try one: A = 10% conversion, B = 11%, 20,000 users each. Lift and z?</summary>
+<div class="fm">lift = 10%    p̄ = 0.105   SE = √(0.105 × 0.895 × 0.0001) = 0.00307    z = 0.01/0.00307 = 3.26 → significant</div></details>
+
+<!-- ============ CS-10 ============ -->
+<h2 id="n7">7. Depthwise-separable convolution (CS-10)</h2>
+<div class="fm">standard   = K × K × M × N × I × I           (K kernel, M in-channels, N out-channels, I spatial)
+depthwise  = K × K × M × I × I               pointwise = M × N × I × I            [S661]
+ratio      = (depthwise + pointwise) ÷ standard = 1/N + 1/K²  ≈ 1/K² (≈ 8-9× for K = 3) [S662]</div>
+<div class="box ex"><b>Worked</b>: K = 3, M = 64, N = 128, I = 56
+<ol class="steps"><li>standard = 9 × 64 × 128 × 3,136 = <b>231,211,008</b>.</li>
+<li>depthwise = 9 × 64 × 3,136 = 1,806,336; pointwise = 64 × 128 × 3,136 = 25,690,112; total <b>27,496,448</b>.</li>
+<li>ratio = 0.119 = 1/128 + 1/9 → <b>8.4× fewer MultAdds</b>.</li></ol></div>
+<details><summary>Try one: K = 3, M = 32, N = 64, I = 112. Reduction factor?</summary>
+<div class="fm">ratio = 1/64 + 1/9 = 0.0156 + 0.1111 = 0.1267 → 7.9× fewer
+(standard 231,211,008 vs separable 29,302,784)</div></details>
+
+<h2 id="n8">8. Model size after pruning and quantization (CS-10)</h2>
+<div class="fm">size = parameters × bytes        FP32 → INT8 = 4× smaller [S637-S638]
+non-zero after pruning = params × (1 − sparsity)   50-80% sparsity, &lt;2% accuracy loss [S635]; up to ~95% iteratively [S666]</div>
+<div class="box ex"><b>Slide numbers</b>: 7B LLM: 14 GB (FP16) → about 3.5 GB (INT4), which fits 4-6 GB devices [S638]. INT8 ≈ 99% quality [S920].
+<ol class="steps"><li>Own: 25M params FP32 = 100 MB → INT8 25 MB → INT4 12.5 MB.</li>
+<li>40M params at 70% sparsity → 12M non-zero; but stored dense it is still 40M × 1 B = 40 MB in INT8: only <b>structured</b> pruning shrinks the dense matrices [S633].</li></ol></div>
+<details><summary>Try one: 7B model in FP32, FP16, INT8, INT4?</summary><div class="fm">28 GB · 14 GB · 7 GB · 3.5 GB</div></details>
+
+<h2 id="n9">9. Low-rank factorisation (CS-10)</h2>
+<div class="fm">W (m × n) ≈ U (m × r) · V (r × n)      parameters: m·n → r·(m + n)      [S645-S648]</div>
+<div class="box ex"><b>Worked</b>: 1,024 × 1,024 = 1,048,576 → rank 64: 1,024 × 64 + 64 × 1,024 = 131,072 → <b>8× fewer</b>.</div>
+<details><summary>Try one: 4,096 × 4,096 at rank 128?</summary><div class="fm">16,777,216 → 128 × 8,192 = 1,048,576 → 16× fewer</div></details>
+
+<!-- ============ CS-11 ============ -->
+<h2 id="n10">10. Cost per request and per month (CS-11)</h2>
+<div class="fm">cost per request = input tokens × price_in + output tokens × price_out   (per 1M)   [S759]
+monthly = per request × requests/day × 30</div>
+<div class="box ex"><b>Slide example [S760]</b>: 10,000 requests/day, 1,500 in + 300 out; large $3 / $15, small $0.25 / $1.25
+<ol class="steps"><li>Large: 1,500 × 3/1M = 0.0045 + 300 × 15/1M = 0.0045 → <b>$0.0090</b> → $90/day → <b>$2,700/month</b>.</li>
+<li>Small: 0.000375 + 0.000375 = <b>$0.00075</b> → $7.50/day → <b>$225/month</b> (12×).</li>
+<li>Exercise table [S781]: summariser 2,000/day × (6,000 in + 500 out) → $1,530 vs $127.50; agent 1,000 tasks × 5 calls (15,000 in + 2,000 out) → $2,250 vs $187.50.</li></ol></div>
+<div class="box trap"><b>Slide question [S781]: "What if each step resends the growing history?"</b>Agent with 5 steps, each step adding 3,400 tokens of history: inputs 3,000 + 6,400 + 9,800 + 13,200 + 16,600 = <b>49,000</b> tokens, not 15,000 → large-model cost rises from $2,250 to <b>$5,310/month</b>.</div>
+<details><summary>Try one: 20,000 requests/day, 2,000 in + 250 out, large model. Monthly? With 1,200 of the input tokens cached at 10% price?</summary>
+<div class="fm">per request 0.0060 + 0.00375 = $0.00975 → × 600,000 = $5,850/month
+cached: (800 × 3 + 1,200 × 0.30)/1M + 0.00375 = 0.00276 + 0.00375 = $0.00651 → $3,906/month</div></details>
+
+<h2 id="n11">11. Hidden token multipliers in a chat (CS-11)</h2>
+<div class="box ex"><b>Slide example [S761]</b>: 10-turn chat; system prompt 800 tokens resent every call; each turn adds the previous user + assistant messages (400 tokens); the user types 150 per turn.
+<ol class="steps"><li>Turn 1 input = 800 + 150 = <b>950</b>; turn 2 = 1,350; … turn 10 = <b>4,550</b> (+400 each).</li>
+<li>Sum = (950 + 4,550)/2 × 10 = <b>27,500</b> input tokens billed.</li>
+<li>The user typed 150 × 10 = 1,500 → billed <b>18×</b> what they typed. Add RAG (5 × 400 = 2,000 per call), agent loops, retries, reasoning tokens.</li></ol></div>
+<details><summary>Try one: 6 turns, system 500, user 100 per turn, assistant 200 per turn. Total input billed and the multiplier?</summary>
+<div class="fm">turn 1 = 600, then +300 each: 600, 900, 1,200, 1,500, 1,800, 2,100
+sum = (600 + 2,100)/2 × 6 = 8,100     typed = 600 → 13.5×</div></details>
+
+<h2 id="n12">12. Latency: TTFT + tokens × TPOT (CS-11)</h2>
+<div class="fm">total latency ≈ TTFT + output tokens × time per output token        [S763]
+tokens/sec = 1 ÷ TPOT          (25 ms → 40 tok/s)</div>
+<div class="box ex"><b>Slide examples</b>
+<ol class="steps"><li>[S763]: 0.6 s + 400 × 0.025 s = 0.6 + 10.0 = <b>10.6 s</b>.</li>
+<li>[S769] prompt v1 → v2 (add "at most 3 short bullets"): output 220 → 70 tokens (−68%). Latency 0.6 + 220 × 0.025 = <b>6.1 s</b> → 0.6 + 70 × 0.025 = 2.35 ≈ <b>2.4 s</b>; cost $0.0038 → $0.0015 (−60%).</li>
+<li>Streaming improves <i>perceived</i> latency (the user sees TTFT), not the total [S764].</li></ol></div>
+<details><summary>Try one: TTFT 0.5 s, 25 ms/token, 250 output tokens; then cut to 90 tokens. Both latencies?</summary>
+<div class="fm">0.5 + 250 × 0.025 = 6.75 s        0.5 + 90 × 0.025 = 2.75 s (−59%)</div></details>
+
+<h2 id="n13">13. Context-window budget (CS-11)</h2>
+<div class="fm">input + max_tokens ≤ context window, otherwise finish_reason = "length" (cut off)     [S741, S765]</div>
+<div class="box ex"><b>Worked (own numbers)</b>: window 8,192; system 1,200 + few-shot 300 + RAG 2,500 + history 1,800 + question 150 = 5,950 input → room for output = 8,192 − 5,950 = <b>2,242</b> tokens. With max_tokens = 3,000 the answer can be truncated → trim history (window + summary) or retrieve less [S765].</div>
+
+<h2 id="n14">14. Eval gates and prompt versions (CS-11, CS-15)</h2>
+<div class="box ex"><b>Slide CI report [S774]</b>: v3 candidate vs v2: faithfulness 0.93 (gate ≥ 0.90) ✓, valid JSON 99% (≥ 97%) ✓, cost $0.0016 (≤ $0.0025) ✓, p95 2.1 s (≤ 3.0 s) ✓ → <b>all pass → promote</b> via staging → canary 10% → production; rollback = repoint the alias.
+<ol class="steps"><li>Rule: ONE failed gate blocks the merge, even if cost improves ("cost without quality is misleading" [S956]).</li>
+<li>Typical gates: faithfulness ≥ 0.85 [S883], ≥ 0.9 in the insurance case [S884]; per-prompt golden sets of 15-30 cases, 90/10 canary for 48 h [S979].</li>
+<li>SemVer [S772]: MAJOR = output schema break · MINOR = new behaviour · PATCH = wording fix.</li></ol></div>
+<details><summary>Try one: faithfulness 0.87 (gate ≥ 0.90), JSON 99%, cost $0.0012, p95 1.8 s. Ship? And a version for adding a new output field that breaks parsers?</summary>
+<div class="fm">BLOCK (faithfulness fails one gate)      schema break → MAJOR: 2.1.0 → 3.0.0</div></details>
+
+<!-- ============ CS-12 / 13 ============ -->
+<h2 id="n15">15. Traces: span time, cost and sampling volume (CS-12)</h2>
+<div class="box ex"><b>Slide trace [S795]</b>: retrieve 0.18 + rerank 0.09 + build_prompt 0.02 + llm_call 2.10 + validate 0.03 = <b>2.42 s</b>; the LLM span is 87% of the time. [S755]: an LLM span with 1,980 in / 260 out at $3/$15 = 0.00594 + 0.0039 = <b>$0.0098</b>.</div>
+<div class="fm">traces kept = errors × 100% + rest × sample rate           [S801, S825, S981]</div>
+<details><summary>Try one: 180,000 requests/day, 2% errors, keep 100% of errors + 5% of successes. Traces per day?</summary>
+<div class="fm">3,600 + 176,400 × 0.05 = 3,600 + 8,820 = 12,420 traces/day</div></details>
+
+<h2 id="n16">16. Chunk count from size and overlap (CS-12)</h2>
+<div class="fm">step = size − overlap        chunks ≈ ⌈length ÷ step⌉   (the lab loop: i += size − overlap [S833])</div>
+<div class="box ex"><b>Worked</b>: 12,000 characters, size 500, overlap 50 → step 450 → ⌈12,000/450⌉ = ⌈26.7⌉ = <b>27 chunks</b>. Typical sizes [S809]: FAQ 200-400 tokens, prose 500-800, technical 800-1,500, legal 1,000-2,000; overlap 5-20%.</div>
+
+<h2 id="n17">17. Cosine similarity and RRF (CS-12, CS-13)</h2>
+<div class="fm">cosine(a, b) = (a · b) ÷ (‖a‖ ‖b‖)       range −1 … 1                  [S810]
+RRF(d) = Σ 1 ÷ (k + rank),  k = 60                                     [S820]</div>
+<div class="box ex"><b>Worked</b>: unit vectors a = (0.6, 0.8), b = (0.8, 0.6): cos = 0.48 + 0.48 = <b>0.96</b>; c = (−0.6, 0.8): cos = −0.36 + 0.64 = 0.28.</div>
+<div class="box trap"><b>Code trap [S820]</b>The lab code uses <code>enumerate()</code>, which counts ranks from <b>0</b>, so the top hit scores 1/60 = 0.01667 rather than 1/61 = 0.01639. Same ranking, different numbers: state which convention you use.</div>
+
+<h2 id="n18">18. Semantic cache savings (CS-12)</h2>
+<div class="fm">saved per day = queries × hit rate × cost per LLM call         hit ≈ similarity &gt; 0.95 [S821]</div>
+<div class="box ex"><b>Slide case [S825]</b>: 180,000 queries/day, cache absorbs ~28%. At $0.004 per call: 180,000 × 0.28 = 50,400 calls × $0.004 = <b>$201.60/day ≈ $6,048/month</b>, and cached hits return in ~50 ms. [S821]: FAQ workloads see 20-40% hit rates; "refund" vs "shipping" policy at similarity 0.71 must NOT hit.</div>
+
+<h2 id="n19">19. Total cost of ownership: self-hosted vs managed (CS-12)</h2>
+<div class="box ex"><b>Slide table [S827]</b> (180K queries/day)
+<ol class="steps"><li>Self-hosted: vector DB 1,800 + tracing 900 + reranking 600 + engineering 14,000 (1.5 FTE) = <b>$17,300/month</b>.</li>
+<li>Managed: 3,500 + 4,000 + 1,400 + 4,000 (0.4 FTE) = <b>$12,900/month</b>.</li>
+<li>Managed is cheaper here because people cost dominates; self-hosting wins on data residency and control, but takes 8-12 weeks vs 2-4 weeks to first deploy.</li></ol></div>
+
+<h2 id="n20">20. Reading SLOs and RAG config trade-offs (CS-12)</h2>
+<div class="box ex"><b>Slide tables [S800, S803]</b>
+<ol class="steps"><li>RAG v1 (chunk 1,000, k = 5) vs v2 (chunk 400, k = 8, + rerank): faithfulness 0.84 → 0.92 (+0.08), precision@5 0.61 → 0.78, latency 1.6 → 2.3 s (+44%), cost $0.0049 → $0.0071 (+45%), input tokens 1,850 → 1,180 (−36%).</li>
+<li>SLOs: availability 99.9% (alert &lt; 99.5% / 5 min); p95 &lt; 4 s (alert &gt; 6 s); faithfulness &gt; 0.88 (alert &lt; 0.80 / 1 h); cost per 1,000 requests &lt; $9 (alert &gt; $14); guardrail blocks &lt; 2% (alert &gt; 5%).</li></ol>
+Decision: v2 for a support bot (correctness first), v1 for latency-critical autocomplete.</div>
+
+<!-- ============ CS-14 ============ -->
+<h2 id="n21">21. Replicas for peak load (CS-14)</h2>
+<div class="fm">replicas = ⌈peak concurrency ÷ per-replica capacity at the SLO⌉ + 20-30% headroom     [S930]</div>
+<div class="box ex"><b>Slide example [S930]</b>: 500 concurrent users, 80 per replica → 500/80 = 6.25 → <b>7</b>, + 25% ≈ <b>9 replicas</b>. Autoscale on queue depth / p95 vs the SLO, not CPU% [S929].</div>
+<details><summary>Try one: 1,200 peak users, 150 per replica, 25% headroom?</summary><div class="fm">1,200/150 = 8 → × 1.25 = 10 replicas</div></details>
+
+<h2 id="n22">22. Quantization memory and format choice (CS-14)</h2>
+<div class="box ex"><b>Slide numbers</b>
+<ol class="steps"><li>70B: FP16 ~140 GB (2 × A100) → 4-bit ~35 GB (one GPU); smaller weights leave more memory for the KV cache [S919].</li>
+<li>Quality retention vs FP16: AWQ ~95% (~741 tok/s with Marlin) · GPTQ ~90% (~712 tok/s) · GGUF Q4_K_M ~92%, Q8_0 ~99% · bitsandbytes 95%+ but only ~168 tok/s [S921-S924].</li>
+<li>Continuous batching: 2-4× throughput [S905]; PagedAttention removes 60-80% KV waste [S906].</li></ol></div>
+
+<h2 id="n23">23. GPU-hours: autoscaling and spot (CS-14)</h2>
+<div class="box ex"><b>Slide case [S932]</b>: 80% of traffic falls in a 6-hour window, yet GPUs ran 24 × 7. Own numbers: 8 GPUs always on = 8 × 24 = <b>192 GPU-h/day</b>; autoscaled to 8 GPUs for the 6 peak hours + 2 GPUs for the other 18 = 48 + 36 = <b>84 GPU-h/day</b> → <b>56% saving</b>. Spot instances for overnight batch jobs save up to ~70% on compute [S931] (200 GPU-h → ~60 h-equivalent cost).</div>
+
+<!-- ============ CS-15 / 16 ============ -->
+<h2 id="n24">24. Alert thresholds (CS-15)</h2>
+<div class="box ex"><b>Slide rules [S963]</b>: p95 latency &gt; 2 × the benchmark baseline → page on-call; cost per 1K requests &gt; 20% above the 7-day average → investigate; faithfulness below a floor for 3 consecutive windows → review / roll back. Own numbers: baseline p95 1.8 s → alert at <b>3.6 s</b>; 7-day average $6.50 per 1K → alert above <b>$7.80</b>. Alert on trends, not single points.</div>
+
+<h2 id="n25">25. Pass rate over N runs and trajectory checks (CS-13, CS-16)</h2>
+<div class="fm">pass rate = passing runs ÷ N        gate: ≥ 0.8 [S878] or ≥ 0.9 with 5 runs per case [S1021]</div>
+<div class="box ex"><b>Worked</b>
+<ol class="steps"><li>5 runs per case: possible rates 0, 0.2, 0.4, 0.6, 0.8, 1.0. A 0.9 gate with 5 runs needs <b>5/5</b>; a 0.8 gate allows one failure.</li>
+<li>46 of 50 runs pass → 92% ≥ 90% → ship.</li>
+<li>Trajectory (expected search → check → draft) [S876]: run "search, draft" passes subset, fails strict and superset; run "search, check, search, draft" passes superset, fails strict and subset.</li>
+<li>Guardrail case [S1025]: purchase orders over $5,000 need human approval; step limit of 8 per run [S1031]; 30% of mis-routes went to the wrong specialist → fixed by a routing-confidence threshold [S1026].</li></ol></div>
+
+<h2 id="end">How to write any MLOps numerical</h2>
+<div class="box rem"><b>5-line template</b>
+<ol><li><b>Given:</b> the numbers with units (requests/day, tokens, $ per 1M, ms per token, GB).</li>
+<li><b>Formula</b> in words or symbols.</li><li><b>Substitute</b> and compute one step per line.</li>
+<li><b>Round correctly:</b> money to cents, machines UP, % to one decimal.</li>
+<li><b>Decision:</b> fits / doesn't fit, ship / block, alert / no alert, and why.</li></ol></div>
+<div class="box slow"><b>Sanity checks</b><ul><li>Output tokens usually cost 3-5× input; a monthly bill = per request × requests/day × 30.</li>
+<li>Latency is dominated by output tokens; halving them roughly halves the time.</li>
+<li>P, R, F1, cosine, pass rate lie between 0 and 1; PSI terms are never negative.</li>
+<li>Replicas and chunks are whole numbers: round up.</li></ul></div>
+
+</main></div><script src="mobile.js" defer></script>
+</body></html>
