@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConvAI: every numerical, explained slowly</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#m0">0. Maths toolkit from zero</a><a class="n3" href="#t1">0.1 Fractions, decimals, percentages</a><a class="n3" href="#t2">0.2 Squares, square roots, powers</a><a class="n3" href="#t3">0.3 Vectors: dot product and length</a><a class="n3" href="#t4">0.4 Logs: ln, log₁₀, log₂</a><a class="n3" href="#t5">0.5 Σ and averages</a><a class="n3" href="#t6">0.6 e, exp and σ (sigmoid), only for DPO and attention</a><a class="n3" href="#t7">0.7 Bytes, GB and "B" for billion</a><a class="n3" href="#t8">0.8 Big-O in one line</a><a class="n3" href="#m0t">0b. Lookup tables (if you have no calculator)</a><a class="n2" href="#c1">1. Tokens and the cost of a conversation (Q1)</a><a class="n2" href="#c2">2. Function-calling (ReAct) cost (Q1)</a><a class="n2" href="#c3">3. Cosine similarity, dot product, Euclidean distance (Q1)</a><a class="n2" href="#c4">4. Pooling: one vector per sentence (Q1)</a><a class="n2" href="#c5">5. Scaled dot-product attention (Q1)</a><a class="n2" href="#c6">6. Brute-force (linear scan) search cost (Q1)</a><a class="n2" href="#c7">7. HNSW memory (Q1)</a><a class="n2" href="#c8">8. IVF: search only the nearest cluster (Q1)</a><a class="n2" href="#c9">9. Product Quantization (PQ): compression and ADC (Q1)</a><a class="n2" href="#c10">10. TF-IDF (Q1)</a><a class="n2" href="#c11">11. BM25 (Q1)</a><a class="n2" href="#c12">12. Combining dense + sparse: normalisation and RRF (Q1)</a><a class="n2" href="#c13">13. Mixture of Experts: total vs active parameters (Q1)</a><a class="n2" href="#c14">14. Model routing: blended cost (Q1)</a><a class="n2" href="#c15">15. Why attention is O(n²) (Q1)</a><a class="n2" href="#c16">16. Quantization: memory and the absmax formula (Q1)</a><a class="n2" href="#c17">17. GPU memory: weights + KV cache + activations (Q1)</a><a class="n2" href="#c18">18. LoRA and QLoRA (Q1)</a><a class="n2" href="#c19">19. Prompt caching (Q1)</a><a class="n2" href="#c20">20. DPO loss (Q1)</a><a class="n2" href="#c21">21. GRPO advantage (Q1, and RL-trained RAG in Q3)</a><a class="n2" href="#c22">22. Context-window budget (Q2)</a><a class="n2" href="#c23">23. Chunking: overlap and number of chunks (Q2)</a><a class="n2" href="#c24">24. Memory retrieval score (Generative Agents) (Q2)</a><a class="n2" href="#c25">25. Adaptive RAG and CRAG: thresholds and cost (Q2)</a><a class="n2" href="#c26">26. ColPali late interaction (MaxSim) (Q3)</a><a class="n2" href="#c27">27. Minitron: pruning + distillation (Q3)</a><a class="n2" href="#c28">28. Hit rate, Precision@K, Recall@K, F1 (Q4)</a><a class="n2" href="#c29">29. AP / mAP and MRR (Q4)</a><a class="n2" href="#c30">30. NDCG (binary and graded) (Q4)</a><a class="n2" href="#c31">31. Context relevance, context recall, context precision (Q4)</a><a class="n2" href="#c32">32. Faithfulness and answer relevancy (Q4)</a><a class="n2" href="#c33">33. Validating an LLM judge: Cohen's κ (Q4)</a><a class="n2" href="#c34">34. Agent metrics: success, cost per success, pass^k (Q4)</a><a class="n2" href="#c35">35. Fairness metrics and PII thresholds (Q4)</a><a class="n2" href="#c36">36. LLM calls per agent topology (Q5)</a><a class="n2" href="#c37">37. Integrations, delegation chains, latency budget (Q5)</a><a class="n2" href="#end">How to write any numerical in the exam</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="convai.html">ConvAI main page</a> · <a href="convai-question-papers.html">ConvAI practice question papers</a></p>
+<h1>Conversational AI: every numerical, explained slowly</h1>
+<p class="mut">Every calculation in the end-sem deck <code>ConvAI-S1-26_AIMLZG521)-July2026-WM.pdf</code>, grouped by the question it can appear in (EC3 paper: 5 questions × 8 marks, open book). [S123] = PDF page 123 of that deck. Each topic follows the same pattern: <b>what it means → formula in plain words → the slide's example, one step at a time → common mistake → try one yourself</b> (click to see the answer). Where a slide's own arithmetic is wrong, it is flagged in a red "Slide slip" box with the correct value.</p>
+
+<div class="big">The paper says: "For numerical problems, clearly show the formula, steps involved, calculations and final answer." Every numerical below only needs: fractions, multiply/divide, squares and square roots, averages, and a few logs. Section 0 teaches all of them from zero.</div>
+<div class="toc"><b>Contents</b><a href="#m0">0. Maths toolkit from zero</a><a href="#c1">1. Tokens and the cost of a conversation (Q1)</a><a href="#c2">2. Function-calling (ReAct) cost (Q1)</a><a href="#c3">3. Cosine similarity, dot product, Euclidean distance (Q1)</a><a href="#c4">4. Pooling: one vector per sentence (Q1)</a><a href="#c5">5. Scaled dot-product attention (Q1)</a><a href="#c6">6. Brute-force (linear scan) search cost (Q1)</a><a href="#c7">7. HNSW memory (Q1)</a><a href="#c8">8. IVF: search only the nearest cluster (Q1)</a><a href="#c9">9. Product Quantization (PQ): compression and ADC (Q1)</a><a href="#c10">10. TF-IDF (Q1)</a><a href="#c11">11. BM25 (Q1)</a><a href="#c12">12. Combining dense + sparse: normalisation and RRF (Q1)</a><a href="#c13">13. Mixture of Experts: total vs active parameters (Q1)</a><a href="#c14">14. Model routing: blended cost (Q1)</a><a href="#c15">15. Why attention is O(n²) (Q1)</a><a href="#c16">16. Quantization: memory and the absmax formula (Q1)</a><a href="#c17">17. GPU memory: weights + KV cache + activations (Q1)</a><a href="#c18">18. LoRA and QLoRA (Q1)</a><a href="#c19">19. Prompt caching (Q1)</a><a href="#c20">20. DPO loss (Q1)</a><a href="#c21">21. GRPO advantage (Q1, and RL-trained RAG in Q3)</a><a href="#c22">22. Context-window budget (Q2)</a><a href="#c23">23. Chunking: overlap and number of chunks (Q2)</a><a href="#c24">24. Memory retrieval score (Generative Agents) (Q2)</a><a href="#c25">25. Adaptive RAG and CRAG: thresholds and cost (Q2)</a><a href="#c26">26. ColPali late interaction (MaxSim) (Q3)</a><a href="#c27">27. Minitron: pruning + distillation (Q3)</a><a href="#c28">28. Hit rate, Precision@K, Recall@K, F1 (Q4)</a><a href="#c29">29. AP / mAP and MRR (Q4)</a><a href="#c30">30. NDCG (binary and graded) (Q4)</a><a href="#c31">31. Context relevance, context recall, context precision (Q4)</a><a href="#c32">32. Faithfulness and answer relevancy (Q4)</a><a href="#c33">33. Validating an LLM judge: Cohen's κ (Q4)</a><a href="#c34">34. Agent metrics: success, cost per success, pass^k (Q4)</a><a href="#c35">35. Fairness metrics and PII thresholds (Q4)</a><a href="#c36">36. LLM calls per agent topology (Q5)</a><a href="#c37">37. Integrations, delegation chains, latency budget (Q5)</a><a href="#end">How to write any numerical in the exam</a></div>
+
+<table><tr><th>Exam Q (8 marks each)</th><th>Sessions</th><th>Numericals on this page</th></tr>
+<tr><td><b>Q1</b></td><td>S1-S7 (pre-mid)</td><td>sections 1-21: token cost, similarity, ANN (brute force, HNSW, IVF, PQ), TF-IDF, BM25, RRF, MoE, routing, quantization, GPU / KV memory, LoRA, caching, DPO, GRPO</td></tr>
+<tr><td><b>Q2</b></td><td>S9 + S10 (to Speculative RAG)</td><td>sections 22-25: context budget, chunking, memory retrieval score, Adaptive RAG / CRAG</td></tr>
+<tr><td><b>Q3</b></td><td>S10 (multimodal, RL, vectorless) + S11</td><td>sections 26-27: ColPali MaxSim, Minitron compression</td></tr>
+<tr><td><b>Q4</b></td><td>S12 + S13</td><td>sections 28-35: retrieval, ranking, RAG and judge metrics, agent metrics, fairness, PII thresholds</td></tr>
+<tr><td><b>Q5</b></td><td>S14 + S15</td><td>sections 36-37: LLM-call counting for agent topologies, integrations, delegation chains, latency budget</td></tr></table>
+
+<!-- ============ TOOLKIT ============ -->
+<h2 id="m0">0. Maths toolkit from zero</h2>
+
+<h3 id="t1">0.1 Fractions, decimals, percentages</h3>
+<div class="fm">3/5 = 3 ÷ 5 = 0.6 = 60%          "x% saving" = 1 − (new ÷ old)
+0.06 ÷ 0.80 = 0.075  →  saving = 1 − 0.075 = 0.925 = 92.5%</div>
+<p>To divide by a decimal, multiply top and bottom by 10 until the bottom is whole: 0.06 ÷ 0.80 = 6 ÷ 80 = 0.075.</p>
+
+<h3 id="t2">0.2 Squares, square roots, powers</h3>
+<div class="fm">3² = 3 × 3 = 9        √9 = 3        √2 = 1.414       √64 = 8
+0.73³ = 0.73 × 0.73 × 0.73 = 0.389        0.995⁴ = 0.980</div>
+<p>A minus sign disappears when you square: (−3)² = 9. Always square the <b>difference first</b>, then add.</p>
+
+<h3 id="t3">0.3 Vectors: dot product and length</h3>
+<p>A vector is just a list of numbers, e.g. A = (1, 2, 2). Two operations cover all of Session 2:</p>
+<div class="fm">Dot product  A · B = multiply position by position, then add
+             (1, 2, 2) · (2, 1, 2) = 1×2 + 2×1 + 2×2 = 2 + 2 + 4 = 8
+Length       ‖A‖ = √(sum of squares) = √(1² + 2² + 2²) = √9 = 3</div>
+
+<h3 id="t4">0.4 Logs: ln, log₁₀, log₂</h3>
+<table><tr><th>Written</th><th>Asks</th><th>Example</th></tr>
+<tr><td>ln x (natural log)</td><td>e to what power = x?</td><td>ln 1 = 0, ln 2.5 = 0.916, ln 3.331 = 1.203</td></tr>
+<tr><td>log₁₀ x</td><td>10 to what power = x?</td><td>log₁₀ 2 = 0.301, log₁₀ 3 = 0.477</td></tr>
+<tr><td>log₂ x</td><td>2 to what power = x?</td><td>log₂ 2 = 1, log₂ 3 = 1.585, log₂ 4 = 2</td></tr></table>
+<div class="box trap"><b>Which log does each slide use?</b>TF-IDF and BM25 [S128, S133] use <b>ln</b> even where the slide writes "log" (check: ln 3.331 = 1.203 ✓). NDCG [S454] uses <b>log₁₀</b> on one slide and <b>log₂</b> on the graded one [S456]: for NDCG the base <b>cancels</b> in the ratio, so either gives the same NDCG (section 30). DPO uses ln. Always name the base you use.</div>
+
+<h3 id="t5">0.5 Σ and averages</h3>
+<div class="fm">Σ xᵢ for x = 0.94, 0.81, 0.68   →  0.94 + 0.81 + 0.68 = 2.43
+average = Σ ÷ count = 2.43 ÷ 3 = 0.81</div>
+
+<h3 id="t6">0.6 e, exp and σ (sigmoid), only for DPO and attention</h3>
+<div class="fm">e = 2.718      exp(x) = eˣ        σ(z) = 1 / (1 + e^(−z))
+σ(0) = 0.5     σ(big positive) → 1     σ(big negative) → 0</div>
+
+<h3 id="t7">0.7 Bytes, GB and "B" for billion</h3>
+<div class="fm">float32 = 4 bytes   BF16/FP16 = 2 bytes   INT8 = 1 byte   4-bit = 0.5 byte
+7B parameters × 2 bytes = 14 × 10⁹ bytes = 14 GB         1M tokens = 1,000,000 tokens
+Price "$3 / 1M tokens"  →  cost = tokens × 3 ÷ 1,000,000</div>
+
+<h3 id="t8">0.8 Big-O in one line</h3>
+<p>O(n·d) means "work grows in proportion to n times d". Double n → double the work. O(n²) means double n → <b>four times</b> the work. O(log n) barely grows. That's all the exam needs.</p>
+
+<h3 id="m0t">0b. Lookup tables (if you have no calculator)</h3>
+<table><tr><th colspan="2">ln x</th><th colspan="2">log₂(r+1)</th><th colspan="2">log₁₀ x</th><th colspan="2">σ(z)</th></tr>
+<tr><td>ln 1.2</td><td>0.182</td><td>r=1: log₂2</td><td>1.000</td><td>log₁₀ 2</td><td>0.301</td><td>σ(0.2)</td><td>0.550</td></tr>
+<tr><td>ln 1.5</td><td>0.405</td><td>r=2: log₂3</td><td>1.585</td><td>log₁₀ 3</td><td>0.477</td><td>σ(0.5)</td><td>0.622</td></tr>
+<tr><td>ln 2</td><td>0.693</td><td>r=3: log₂4</td><td>2.000</td><td>log₁₀ 4</td><td>0.602</td><td>σ(1)</td><td>0.731</td></tr>
+<tr><td>ln 2.5</td><td>0.916</td><td>r=4: log₂5</td><td>2.322</td><td>log₁₀ 5</td><td>0.699</td><td>σ(1.5)</td><td>0.818</td></tr>
+<tr><td>ln 3.331</td><td>1.203</td><td>r=5: log₂6</td><td>2.585</td><td>log₁₀ 6</td><td>0.778</td><td>σ(2)</td><td>0.881</td></tr>
+<tr><td>ln 0.8</td><td>−0.223</td><td>r=6: log₂7</td><td>2.807</td><td></td><td></td><td>σ(−1)</td><td>0.269</td></tr>
+<tr><td>ln 0.333</td><td>−1.099</td><td>r=7: log₂8</td><td>3.000</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>ln 10</td><td>2.303</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+<table><tr><th>√x</th><td>√2 = 1.414</td><td>√3 = 1.732</td><td>√5 = 2.236</td><td>√64 = 8</td><td>√0.07 = 0.265</td><td>√0.2 = 0.447</td></tr>
+<tr><th>1/(60+r)</th><td>1/61 = 0.01639</td><td>1/62 = 0.01613</td><td>1/63 = 0.01587</td><td>1/64 = 0.01563</td><td>1/65 = 0.01538</td><td>1/70 = 0.01429</td></tr></table>
+
+<!-- ============ Q1: TOKENS & COST ============ -->
+<h2 id="c1">1. Tokens and the cost of a conversation (Q1)</h2>
+<p><b>What it means:</b> APIs charge per token (a sub-word piece). A conversation's cost = number of tokens × price per token. [S26-S27]</p>
+<div class="fm">tokens per conversation = turns × tokens per turn
+cost per conversation    = tokens × price ÷ 1,000,000        daily cost = per-conversation × conversations per day</div>
+<div class="box ex"><b>Slide example [S27]: support bot</b>
+<ol class="steps"><li>40-60 turns × 15-25 tokens per turn gives the slide's "~800-1,200 tokens" per conversation.</li>
+<li>GPT-4o: about $0.01-0.03 per conversation.</li>
+<li>10,000 conversations/day × $0.01-0.03 = <b>$100-300 per day</b>.</li>
+<li>Model choice + optimisation can cut cost <b>10-20×</b>. Tokenization example [S26]: "Book a flight to NYC" = 5 tokens; "GPT-4" = 4 tokens (G · PT · - · 4).</li></ol></div>
+<div class="box trap"><b>Mistake</b>A context window limits tokens <b>per call</b>; "200K tokens ≈ 150K words" [S26] (a token is roughly ¾ of a word). Don't mix up per-call limits with per-day cost.</div>
+<details><summary>Try one: 30 turns × 25 tokens, at $2 per 1M tokens, 20,000 conversations a day. Daily cost?</summary>
+<div class="fm">30 × 25 = 750 tokens        750 × 2 ÷ 1,000,000 = $0.0015 per conversation
+× 20,000 = $30 per day</div></details>
+
+<h2 id="c2">2. Function-calling (ReAct) cost (Q1)</h2>
+<p><b>What it means:</b> an agent calls the LLM once per ReAct iteration. Tool schemas add ~5-10% extra tokens ("overhead"). Input and output are priced differently. [S207-S208]</p>
+<div class="fm">input tokens  = conversations × iterations × input per iteration × overhead
+output tokens = conversations × iterations × output per iteration × overhead
+cost = input tokens × input price/1M + output tokens × output price/1M</div>
+<div class="box ex"><b>Slide example [S208]: 1,000 conversations/day, 3 iterations, 500 in / 200 out, overhead 1.1, GPT-4 Turbo ($10 in / $30 out)</b>
+<ol class="steps"><li>Input: 1,000 × 3 × 500 × 1.1 = <b>1,650,000</b> tokens → 1.65 × $10 = <b>$16.50</b>.</li>
+<li>Output: 1,000 × 3 × 200 × 1.1 = <b>660,000</b> tokens → 0.66 × $30 = <b>$19.80</b>.</li>
+<li>Total = 16.50 + 19.80 = <b>$36.30 per day</b> × 30 = <b>$1,089 per month</b>.</li>
+<li>Levers [S208]: prompt caching (cut input 50-90%), fewer iterations, cheaper model, routing.</li></ol></div>
+<div class="box trap"><b>Mistake</b>Output tokens cost 3-10× more than input [S178]. Don't use one price for both.</div>
+<details><summary>Try one: 500 conversations, 2 iterations, 600 in / 150 out, overhead 1.1, GPT-4o ($5 / $15). Daily and monthly cost?</summary>
+<div class="fm">Input  500 × 2 × 600 × 1.1 = 660,000 → 0.66 × 5  = $3.30
+Output 500 × 2 × 150 × 1.1 = 165,000 → 0.165 × 15 = $2.475
+Total $5.775 / day × 30 = $173.25 / month</div></details>
+
+<!-- ============ Q1: EMBEDDINGS ============ -->
+<h2 id="c3">3. Cosine similarity, dot product, Euclidean distance (Q1)</h2>
+<p><b>What it means:</b> embeddings are vectors. "Similar meaning" = vectors that point the same way. [S73-S74]</p>
+<div class="fm">cosine(A, B) = (A · B) / (‖A‖ × ‖B‖)          range −1 … 1   (1 = same direction)
+Euclidean d(A, B) = √Σ (Aᵢ − Bᵢ)²             range 0 … ∞    (0 = identical)
+dot A · B = ‖A‖ ‖B‖ cos θ  → if both lengths are 1 (normalised), dot = cosine</div>
+<div class="box ex"><b>Worked (own numbers): A = (1, 2, 2), B = (2, 1, 2), C = (2, 4, 4)</b>
+<ol class="steps"><li>A · B = 2 + 2 + 4 = <b>8</b>. ‖A‖ = √9 = 3, ‖B‖ = √9 = 3.</li>
+<li>cos(A, B) = 8 / (3 × 3) = 8/9 = <b>0.889</b> (very similar).</li>
+<li>Euclidean(A, B): differences (−1, 1, 0) → √(1 + 1 + 0) = √2 = <b>1.414</b>.</li>
+<li>C = 2 × A (same direction, double length): cos(A, C) = <b>1.0</b> but Euclidean = √(1 + 4 + 4) = <b>3</b>. Cosine ignores magnitude; Euclidean is "highly sensitive to magnitude" [S74], so normalise first.</li></ol></div>
+<div class="box trap"><b>Mistake</b>High cosine = similar; high Euclidean = <b>different</b>. In S12's answer relevancy [S468] cosine is also the scoring tool.</div>
+<details><summary>Try one: A = (3, 4), B = (4, 3). Cosine and Euclidean?</summary>
+<div class="fm">A·B = 12 + 12 = 24    ‖A‖ = ‖B‖ = √25 = 5    cos = 24/25 = 0.96
+Euclidean = √((3−4)² + (4−3)²) = √2 = 1.414</div></details>
+
+<h2 id="c4">4. Pooling: one vector per sentence (Q1)</h2>
+<p><b>What it means:</b> BERT outputs one 768-dim vector per token; pooling squashes them into one sentence vector. [S58, S63-S64]</p>
+<div class="fm">CLS pooling  v = h[CLS]                         (default in BERT, RoBERTa, DistilBERT)
+Mean pooling v = (1/n) Σ hᵢ, dimension by dimension   (Sentence-BERT, BGE, GTE; best for search / RAG)
+Max pooling  vⱼ = max over tokens of hᵢⱼ</div>
+<div class="box ex"><b>Worked (own numbers): 3 tokens, 2 dimensions: h[CLS] = (0.2, 0.8), h₂ = (0.6, 0.4), h₃ = (1.0, 0.0)</b>
+<ol class="steps"><li>CLS: <b>(0.2, 0.8)</b>.</li>
+<li>Mean: ((0.2+0.6+1.0)/3, (0.8+0.4+0.0)/3) = (1.8/3, 1.2/3) = <b>(0.6, 0.4)</b>.</li>
+<li>Max: (max(0.2, 0.6, 1.0), max(0.8, 0.4, 0.0)) = <b>(1.0, 0.8)</b>.</li>
+<li>Slide fact [S59-S60]: "Machine learning is fascinating" = 6 tokens with [CLS], [SEP]; embedding table 30,000 × 768.</li></ol></div>
+<details><summary>Try one: h₁ = (1, 3), h₂ = (3, 1), h₃ = (2, 2). Mean and max pooling?</summary>
+<div class="fm">mean = (6/3, 6/3) = (2, 2)       max = (3, 3)</div></details>
+
+<h2 id="c5">5. Scaled dot-product attention (Q1)</h2>
+<div class="fm">Attention(Q, K, V) = softmax( Q Kᵀ / √d_k ) V        [S64, S160]
+softmax: turn scores into probabilities: eˢ ÷ (sum of all eˢ)</div>
+<div class="box ex"><b>Worked (own numbers): q = (1, 0); k₁ = (1, 0), k₂ = (0, 1); d_k = 2</b>
+<ol class="steps"><li>Scores: q·k₁ = 1, q·k₂ = 0.</li>
+<li>Scale by √2 = 1.414: 1/1.414 = <b>0.707</b>, 0/1.414 = <b>0</b>.</li>
+<li>e^0.707 = 2.028, e⁰ = 1, sum = 3.028.</li>
+<li>Weights: 2.028/3.028 = <b>0.67</b> and 1/3.028 = <b>0.33</b> (add to 1 ✓). The query attends mostly to token 1.</li></ol>
+Why divide by √d_k? With d_k = 64 (typical [S64]) raw dot products get large; √64 = 8 keeps softmax from saturating ("prevents vanishing gradients" [S160]).</div>
+
+<!-- ============ Q1: ANN ============ -->
+<h2 id="c6">6. Brute-force (linear scan) search cost (Q1)</h2>
+<div class="fm">operations per query = n (documents) × d (dimensions)
+time = operations ÷ ops per second          cores needed = time per query × queries per second</div>
+<div class="box ex"><b>Slide example [S75-S76]: n = 10,000,000, d = 768, CPU = 10⁹ ops/s, 100 queries/s</b>
+<ol class="steps"><li>10,000,000 × 768 = <b>7,680,000,000</b> multiply-adds.</li>
+<li>7.68 × 10⁹ ÷ 10⁹ = <b>7.68 s per query</b>.</li>
+<li>100 queries/s × 7.68 s = <b>768 CPU cores</b>. ANN (HNSW) does it in ~10 ms [S76].</li></ol></div>
+<details><summary>Try one: 1M documents of 384 dimensions, 50 queries/s. Time per query and cores?</summary>
+<div class="fm">1,000,000 × 384 = 3.84 × 10⁸ ops → 0.384 s per query      0.384 × 50 = 19.2 → 20 cores</div></details>
+
+<h2 id="c7">7. HNSW memory (Q1)</h2>
+<div class="fm">bytes per vector = d × 4 (float32 vector) + 1 (layer info) + M × 4 × layers (neighbour links)
+production budget ≈ 1.5-2.0 × raw vector memory          [S85-S86]</div>
+<div class="box ex"><b>Slide example [S85]: d = 768, M = 16</b>
+<ol class="steps"><li>Vector: 768 × 4 = <b>3,072 bytes</b>. Layer: <b>1 byte</b>. Links: 16 × 4 = <b>64 bytes</b> (average ≈ 1 layer).</li>
+<li>Total ≈ 3,072 + 1 + 64 = <b>3,137 bytes</b> per vector.</li>
+<li>1M vectors: raw ≈ 3.1 GB; with graph overhead the slide table says ~3.6-4.1 GB [S86].</li>
+<li>Tuning [S87]: M 16-64 (default 16), ef_construction 100-200 (default 200), ef_search 50-500 (ef = 50 ≈ 90% recall, 500 ≈ 99%).</li></ol></div>
+<details><summary>Try one: 10M vectors, d = 384, M = 32 (1 layer). Bytes per vector, total, and a production budget?</summary>
+<div class="fm">384 × 4 = 1,536 + 1 + 32 × 4 = 128 → 1,665 bytes      × 10M = 16.65 GB
+raw vectors = 1,536 × 10M = 15.36 GB → budget 1.5-2× = 23-31 GB</div></details>
+
+<h2 id="c8">8. IVF: search only the nearest cluster (Q1)</h2>
+<p><b>What it means:</b> k-means splits the vectors into nlist clusters. A query is compared with the centroids first, then only the nprobe nearest clusters are scanned. [S96-S99]</p>
+<div class="fm">Step 1: distance from query to each centroid     → pick nprobe nearest
+Step 2: scan only vectors inside those clusters
+Work ≈ K (centroids) + nprobe × N/K (vectors)  vs  N for brute force        [S98]</div>
+<div class="box ex"><b>Slide example [S97]: q = (5.0, 5.0), nlist = 3, nprobe = 1</b>
+<ol class="steps"><li>Centroids (average of members): C1 = avg of (1.0,1.2), (1.5,0.8) = <b>(1.25, 1.00)</b>; C2 = <b>(4.90, 5.25)</b>; C3 = <b>(8.85, 1.15)</b>.</li>
+<li>C1: (5−1.25)² + (5−1)² = 14.06 + 16 = 30.06 → √ = <b>5.48</b>.</li>
+<li>C2: (5−4.9)² + (5−5.25)² = 0.01 + 0.0625 = 0.0725 → √ = <b>0.27</b> (slide rounds to 0.26) ✓ nearest.</li>
+<li>C3: (5−8.85)² + (5−1.15)² = 14.82 + 14.82 = 29.6 → √ = <b>5.44</b>.</li>
+<li>Scan only C2: v3 (5.0, 5.1) → √(0 + 0.01) = <b>0.10</b>; v4 (4.8, 5.4) → √(0.04 + 0.16) = √0.2 = <b>0.45</b>. Answer <b>v3</b>, after scanning 2 of 6 vectors.</li>
+<li>Complexity [S98]: N = 10M, K = 100 → 100 + 100,000 = 100,100 comparisons vs 10,000,000 → <b>≈100× faster</b>.</li></ol></div>
+<div class="box trap"><b>Mistake</b>With nprobe = 1 a true neighbour sitting just across a cluster boundary is missed [S99]. Raise nprobe (10 typically gives &gt;95% recall). Rules [S103]: nlist between √n and n/1000, "4√n often works"; 1M vectors → nlist ≈ 1,000-4,000.</div>
+<details><summary>Try one: N = 1M, K = 1,000. Comparisons with nprobe = 1 and nprobe = 10? Speed-up over brute force?</summary>
+<div class="fm">nprobe 1 : 1,000 + 1 × 1,000   = 2,000   → 1,000,000 / 2,000  = 500× faster
+nprobe 10: 1,000 + 10 × 1,000  = 11,000  → 1,000,000 / 11,000 ≈ 91× faster (better recall)</div></details>
+
+<h2 id="c9">9. Product Quantization (PQ): compression and ADC (Q1)</h2>
+<p><b>What it means:</b> cut each vector into M sub-vectors; replace each sub-vector with the ID (1 byte if k = 256) of its nearest codebook centroid. Distances are then table look-ups (ADC). [S105-S118]</p>
+<div class="fm">original bytes = d × 4             PQ bytes = M × 1  (k = 256 centroids fit in 1 byte)
+compression    = original ÷ PQ     codebook = M × k × (d/M) × 4 bytes (one-off cost)
+ADC distance   = table₁[ID₁] + table₂[ID₂] + … + table_M[ID_M]</div>
+<div class="box ex"><b>Slide examples</b>
+<ol class="steps"><li>[S105, S107]: 128-dim float32 = 128 × 4 = <b>512 bytes</b> → 4 sub-vectors → <b>4 bytes</b> → 512/4 = <b>128×</b>.</li>
+<li>[S114]: 5 vectors × 8 dims × 4 = <b>160 bytes</b>. PQ (M = 2, k = 2): codes 5 × 2 × 1 = <b>10 bytes</b>; codebooks 2 × 2 × 4 dims × 4 bytes = <b>64 bytes</b>; total <b>74 bytes</b>.</li>
+<li>ADC [S116-S117]: query sub-vector 1 = (0.2, 0.25, 0.75, 0.85), centroid 0 = (0.15, 0.25, 0.75, 0.85) → differences (0.05, 0, 0, 0) → distance <b>0.05</b>. Sub-vector 2 equals its centroid 0 → <b>0</b>. Vectors coded [0, 0] (1, 2, 5) get 0.05 + 0 = <b>0.05</b>: the nearest.</li>
+<li>Trade-off [S118]: M = 8 → 8 bytes per vector; M = 64 → 64 bytes, better accuracy. Recall ~70-85% for PQ alone, 85-92% with IVF+PQ [S120].</li></ol></div>
+<div class="box trap"><b>Slide slips</b><ul><li>[S116] gives 1.17 for both far distances. Correct values: sub-vector 1 to centroid 1 (0.85, 0.85, 0.15, 0.15): differences 0.65, 0.6, 0.6, 0.7 → √1.6325 = <b>1.28</b>; sub-vector 2 to centroid 1: 0.7, 0.5, 0.5, 0.4 → √1.15 = <b>1.07</b>. Vectors 3, 4 → 1.28 + 1.07 = <b>2.35</b> (slide 2.34). The ranking is unchanged.</li>
+<li>[S114] says compression "approaches 32×". In that example a vector goes from 32 bytes (8 × 4) to 2 codes = 2 bytes, so it approaches <b>16×</b>.</li></ul></div>
+<details><summary>Try one: d = 768, M = 96, k = 256, 1M vectors. Bytes before and after per vector, compression, total memory, codebook size?</summary>
+<div class="fm">before 768 × 4 = 3,072 B      after 96 × 1 = 96 B      3,072 / 96 = 32×
+1M vectors: 3.072 GB → 96 MB
+codebook: 96 × 256 × (768/96 = 8) × 4 = 786,432 B ≈ 0.79 MB (negligible)</div></details>
+
+<!-- ============ Q1: SPARSE + HYBRID ============ -->
+<h2 id="c10">10. TF-IDF (Q1)</h2>
+<div class="fm">TF(t, d)  = count of t in d ÷ words in d
+IDF(t)    = ln(N ÷ df_t)        N = documents, df_t = documents containing t
+score     = Σ over query terms of TF × IDF        [S127]</div>
+<div class="box ex"><b>Slide example [S128]: N = 1,000; d = "machine learning is a subset of machine learning" (8 words)</b>
+<ol class="steps"><li>"machine": f = 2 → TF = 2/8 = 0.25; df = 300 → IDF = ln(1000/300) = ln 3.333 = <b>1.204</b>; TF-IDF = 0.25 × 1.204 = <b>0.301</b>.</li>
+<li>"learning": f = 2 → TF = 0.25; df = 400 → IDF = ln 2.5 = <b>0.916</b>; TF-IDF = <b>0.229</b>.</li>
+<li>Score("machine learning") = 0.301 + 0.229 = <b>0.530</b>.</li></ol>
+Limits [S129]: linear TF (10 occurrences = 10× score), no length normalisation, bag of words, no saturation. BM25 fixes these.</div>
+<details><summary>Try one: N = 500, a 10-word document contains "vector" 3 times, df = 50. TF-IDF?</summary>
+<div class="fm">TF = 3/10 = 0.3      IDF = ln(500/50) = ln 10 = 2.303      0.3 × 2.303 = 0.691</div></details>
+
+<h2 id="c11">11. BM25 (Q1)</h2>
+<div class="fm">IDF  = ln[ (N − df + 0.5) / (df + 0.5) + 1 ]
+norm = 1 − b + b × (|D| / avgdl)                      defaults k₁ = 1.5, b = 0.75
+TF   = f × (k₁ + 1) / (f + k₁ × norm)
+BM25 = Σ IDF × TF                                      [S130-S131]</div>
+<div class="box ex"><b>Slide example [S133-S134]: N = 1,000, avgdl = 50, |D| = 12, "machine" f = 2 (df 300), "learning" f = 3 (df 400)</b>
+<ol class="steps"><li>IDF(machine) = ln[(1000 − 300 + 0.5)/(300 + 0.5) + 1] = ln[700.5/300.5 + 1] = ln[2.331 + 1] = ln 3.331 = <b>1.203</b>.</li>
+<li>IDF(learning) = ln[600.5/400.5 + 1] = ln[1.499 + 1] = ln 2.499 = <b>0.916</b>.</li>
+<li>norm = 1 − 0.75 + 0.75 × (12/50) = 0.25 + 0.75 × 0.24 = 0.25 + 0.18 = <b>0.43</b>. So k₁ × norm = 1.5 × 0.43 = 0.645.</li>
+<li>TF(machine) = 2 × 2.5 / (2 + 0.645) = 5.0 / 2.645 = <b>1.890</b>.</li>
+<li>TF(learning) = 3 × 2.5 / (3 + 0.645) = 7.5 / 3.645 = <b>2.058</b>.</li>
+<li>BM25 = 1.203 × 1.890 + 0.916 × 2.058 = 2.274 + 1.885 = <b>4.159</b>.</li></ol>
+Why higher than TF-IDF [S135-S136]: short document (12 vs 50) → less length penalty; saturation (3 occurrences are not 3× better); probabilistic basis. As f → ∞, TF → (k₁ + 1)/(k₁ × norm): <b>bounded</b>.</div>
+<div class="box trap"><b>Slide slips</b><ul><li>The document "Machine learning is a subset of machine learning and deep learning" actually has <b>11</b> words; the slide uses |D| = 12. Use the slide's 12 in the exam if the slide numbers are given.</li>
+<li>[S135] computes TF-IDF with a length of <b>9</b> (2/9, 3/9 → 0.572). With the slide's own length 12 it is 2/12 × 1.204 + 3/12 × 0.916 = <b>0.430</b>. Either way BM25 (4.159) is on a different, unbounded scale; that is why section 12 fuses by <b>rank</b>.</li></ul></div>
+<details><summary>Try one: N = 100, df = 10, f = 2, |D| = 40, avgdl = 80, k₁ = 1.5, b = 0.75. BM25 for this one term?</summary>
+<div class="fm">IDF  = ln[(100 − 10 + 0.5)/(10 + 0.5) + 1] = ln[8.619 + 1] = ln 9.619 = 2.264
+norm = 0.25 + 0.75 × (40/80) = 0.25 + 0.375 = 0.625      k₁ × norm = 0.9375
+TF   = 2 × 2.5 / (2 + 0.9375) = 5 / 2.9375 = 1.702
+BM25 = 2.264 × 1.702 = 3.853</div></details>
+
+<h2 id="c12">12. Combining dense + sparse: normalisation and RRF (Q1)</h2>
+<div class="fm">min-max  s' = (s − min) / (max − min)         ✗ sensitive to outliers
+z-score  s' = (s − μ) / σ                     ✗ assumes a normal distribution
+RRF(d)   = Σ over rankings of 1 / (k + rank)   k = 60     ✓ ignores raw scores        [S140-S141]</div>
+<div class="box ex"><b>Slide example [S143-S144]: dense ranks A1 C2 B3 E4 D5; BM25 ranks B1 A2 D3 F4 C5</b>
+<ol class="steps"><li>A: 1/(60+1) + 1/(60+2) = 0.01639 + 0.01613 = <b>0.03252</b>.</li>
+<li>B: 1/63 + 1/61 = 0.01587 + 0.01639 = <b>0.03226</b>.</li>
+<li>C: 1/62 + 1/65 = 0.01613 + 0.01538 = <b>0.03151</b>.</li>
+<li>D: 1/65 + 1/63 = 0.01538 + 0.01587 = <b>0.03125</b>.</li>
+<li>E: 1/64 + 0 = <b>0.01563</b>; F: 0 + 1/64 = <b>0.01563</b> (only in one list).</li>
+<li>Final: <b>A, B, C, D, E = F</b>. A wins by consensus (high in both) though it is not #1 in BM25.</li></ol>
+Why k = 60 [S141]: without k, rank 1 vs 2 is 1.0 vs 0.5 (too steep); with k = 60 it's 0.0164 vs 0.0161. Max RRF = (number of lists)/k. Typical result [S145]: hybrid 90% recall / 75% precision at 70 ms vs BM25 70% / 60% at 20 ms.</div>
+<div class="box ex"><b>Min-max on the slide's BM25 list</b>: min 68.9, max 87.3. Doc A (82.1) → (82.1 − 68.9)/(87.3 − 68.9) = 13.2/18.4 = <b>0.717</b>. One outlier score (say 300) would squash all others near 0: that is the "sensitive to outliers" problem.</div>
+<details><summary>Try one: doc X is dense rank 2 and BM25 rank 1; doc Y is dense rank 1 and BM25 rank 4. Which wins with k = 60?</summary>
+<div class="fm">X = 1/62 + 1/61 = 0.01613 + 0.01639 = 0.03252
+Y = 1/61 + 1/64 = 0.01639 + 0.01563 = 0.03202      → X wins (consistently high)</div></details>
+
+<!-- ============ Q1: MODELS & COST ENGINEERING ============ -->
+<h2 id="c13">13. Mixture of Experts: total vs active parameters (Q1)</h2>
+<div class="fm">compute saving = 1 − (active ÷ total)          [S158]
+memory still needs ALL experts loaded (total × bytes)</div>
+<div class="box ex"><b>Slide numbers [S157-S158]</b>
+<ol class="steps"><li>DeepSeek-V3: 1 − 37/671 = 1 − 0.055 = <b>94.5%</b> compute saving (router picks top-2 experts per token).</li>
+<li>Mixtral 8×22B: 1 − 39/141 = <b>72.3%</b>. Qwen2-57B-A14B: 1 − 14/57 = <b>75.4%</b>. Jamba-1.5: 1 − 52/398 = <b>86.9%</b>.</li>
+<li>But "all experts must be in VRAM": 671B needs ~8× H100 [S158]. Router adds 5-15% latency.</li></ol>
+Router: logits = W_router · x → keep top-k (k = 2) → softmax of those k → output = Σ wᵢ × Expertᵢ(x) [S157].</div>
+<details><summary>Try one: a MoE with 47B total and 13B active per token, in BF16. Compute saving, and memory for the weights?</summary>
+<div class="fm">saving = 1 − 13/47 = 1 − 0.277 = 72.3%       memory = 47 × 2 = 94 GB (all experts loaded)</div></details>
+
+<h2 id="c14">14. Model routing: blended cost (Q1)</h2>
+<div class="fm">blended cost = Σ (traffic share × cost of that tier)         saving = 1 − blended ÷ all-large cost</div>
+<div class="box ex"><b>Slide case [S164]: 80% SLM ($0.01/1K req) / 15% MoE ($0.08) / 5% dense ($0.80)</b>
+<ol class="steps"><li>0.80 × 0.01 = 0.008</li><li>0.15 × 0.08 = 0.012</li><li>0.05 × 0.80 = 0.040</li>
+<li>Blended = 0.008 + 0.012 + 0.040 = <b>$0.06 per 1K requests</b> vs $0.80 flat GPT-4o → saving = 1 − 0.06/0.80 = <b>92.5%</b>.</li></ol></div>
+<div class="box trap"><b>Slide slip</b>[S164] states "$0.04/1K req … 95% cost reduction". Its own tier prices give <b>$0.06 and 92.5%</b>. Show the working; examiners mark the method.</div>
+<details><summary>Try one: 70% / 20% / 10% split with the same tier prices. Blended cost and saving?</summary>
+<div class="fm">0.7 × 0.01 + 0.2 × 0.08 + 0.1 × 0.80 = 0.007 + 0.016 + 0.080 = $0.103 per 1K
+saving = 1 − 0.103/0.80 = 87.1%</div></details>
+
+<h2 id="c15">15. Why attention is O(n²) (Q1)</h2>
+<div class="fm">attention scores per layer = n²       total = layers × n²        SSM (Mamba): O(n)        [S161-S162]</div>
+<div class="box ex"><b>Slide numbers [S161]</b>
+<ol class="steps"><li>512² = <b>262K</b>; 2,048² = <b>4.2M</b>; 8,192² = <b>67M</b>; 128,000² = <b>16.4B</b> scores.</li>
+<li>GPT-4-like, 96 layers at 128K: 96 × 16.4B ≈ <b>1.57 trillion</b>.</li>
+<li>Doubling n multiplies the work by 4. SSM state hₜ = A·hₜ₋₁ + B·xₜ is fixed size (d_state = 16), so it grows linearly.</li></ol></div>
+<details><summary>Try one: n = 32,768 tokens, 32 layers. Scores per layer and total?</summary>
+<div class="fm">32,768² = 1,073,741,824 ≈ 1.07B per layer      × 32 = 34.4B</div></details>
+
+<h2 id="c16">16. Quantization: memory and the absmax formula (Q1)</h2>
+<div class="fm">memory = parameters × bytes per parameter     (FP32 4, BF16 2, INT8 1, 4-bit 0.5)
+scale  = 127 / absmax(X)          X_int8 = round(scale × X)          X_back = X_int8 / scale       [S293]</div>
+<div class="box ex"><b>Slide table [S165]</b>: 7B → FP32 28 GB, BF16 14 GB, INT8 7 GB, NF4/INT4 3.5 GB. 70B → 280 / 140 / 70 / 35 GB. INT8 ≈ 99% quality; 4-bit ≈ 98-98.5%.</div>
+<div class="box ex"><b>Worked absmax (own numbers): X = [0.5, −1.2, 2.0, −0.3]</b>
+<ol class="steps"><li>absmax = largest |value| = <b>2.0</b> → scale = 127/2.0 = <b>63.5</b>.</li>
+<li>0.5 × 63.5 = 31.75 → <b>32</b>; −1.2 × 63.5 = −76.2 → <b>−76</b>; 2.0 → <b>127</b>; −0.3 × 63.5 = −19.05 → <b>−19</b>.</li>
+<li>Dequantize: 32/63.5 = 0.504 (error 0.004); −76/63.5 = −1.197 (error 0.003).</li>
+<li><b>Outlier effect</b> [S293 "outliers lead to larger errors"]: if X also contained 20.0, scale = 127/20 = 6.35; 0.5 × 6.35 = 3.175 → 3 → 3/6.35 = 0.472: error <b>0.028</b>, 7× bigger.</li>
+<li>NF4 [S294]: 16 levels placed for a normal distribution; example 0.1832 → 0.2, error 0.0168.</li></ol></div>
+<details><summary>Try one: X = [1.0, −4.0, 2.5]. INT8 values and the dequantized 2.5?</summary>
+<div class="fm">absmax 4.0 → scale 127/4 = 31.75
+1.0 → 31.75 → 32      −4.0 → −127      2.5 → 79.375 → 79      79/31.75 = 2.488 (error 0.012)</div></details>
+
+<h2 id="c17">17. GPU memory: weights + KV cache + activations (Q1)</h2>
+<div class="fm">M_total = M_weights + M_KV + M_activation                    [S172]
+M_weights = parameters × bytes          (quick serving rule [S297]: × 1.2 overhead)
+M_KV      = 2 × layers × heads × d_head × seq_len × batch × bytes        [S175]
+M_act     ≈ batch × seq × hidden × layers × bytes                        [S176]</div>
+<div class="box ex"><b>Slide examples</b>
+<ol class="steps"><li>[S297] 70B with the 1.2 rule: FP32 70 × 4 × 1.2 = <b>336 GB</b>; BF16 × 2 = <b>168 GB</b>; INT8 = <b>84 GB</b>; 4-bit 70 × 0.5 × 1.2 = <b>42 GB</b> (fits one A100 80 GB).</li>
+<li>[S172] 7B BF16: 14 GB weights + ~2 GB KV + ~1 GB activations = <b>17 GB</b>.</li>
+<li>KV cache, Llama-3-8B-like (32 layers, 32 heads, d_head 128, BF16, 2,048 tokens, batch 1): 2 × 32 × 32 × 128 × 2,048 × 1 × 2 = 1,073,741,824 bytes ≈ <b>1.07 GB</b> (the slide's "≈1 GB").</li>
+<li>[S176] 175B, BF16, seq 4,096, batch 4, 96 layers / 96 heads / d_head 128, hidden 12,288: weights 175 × 2 = <b>350 GB</b>; KV = 2 × 96 × 96 × 128 × 4,096 × 4 × 2 = <b>77.3 GB</b>; activations = 4 × 4,096 × 12,288 × 96 × 2 = <b>38.7 GB</b>; total ≈ <b>466 GB</b> → 6 × 80 GB GPUs (480 GB) is the minimum.</li></ol></div>
+<div class="box trap"><b>Slide slips (KV cache)</b><ul><li>[S175] writes the 2K product as 536,870,912 bytes = 0.54 GB: that is before the final "× 2 bytes". The full product is <b>1.07 GB</b>.</li>
+<li>[S175] 128K context, batch 8 "≈ 137 GB": with 32 KV heads it is 2 × 32 × 32 × 128 × 131,072 × 8 × 2 = <b>550 GB</b>. 137 GB is what you get with <b>8 KV heads (GQA)</b>, which the real Llama 3 8B uses. Either way it exceeds the 16 GB of weights: that is the slide's point.</li>
+<li>[S176] KV "≈ 96 GB" → correct <b>77.3 GB</b>, so total ≈ 466 GB (slide 484); with FP8 weights (175 GB) ≈ 291 GB (slide 309).</li>
+<li>[S172] writes the activation rule with "× 20"; [S176] uses "× 2 bytes". Use the one the question gives.</li></ul></div>
+<details><summary>Try one: 13B model, BF16, 40 layers, 40 heads, d_head 128, seq 4,096, batch 2. Weights, KV cache, and weights + KV?</summary>
+<div class="fm">weights 13 × 2 = 26 GB
+KV = 2 × 40 × 40 × 128 × 4,096 × 2 × 2 = 6,710,886,400 B ≈ 6.7 GB
+weights + KV ≈ 32.7 GB  (plus activations)</div></details>
+
+<h2 id="c18">18. LoRA and QLoRA (Q1)</h2>
+<div class="fm">W_new = W₀ + ΔW = W₀ + B·A        A: r × k,  B: d × r,  r ≪ d        [S168, S287]
+LoRA params per matrix = r × (d + k)         full update = d × k
+QLoRA memory ≈ params × 0.5 byte (NF4) + adapters                     [S170]</div>
+<div class="box ex"><b>Slide examples</b>
+<ol class="steps"><li>[S168] d = k = 4,096: full ΔW = 4,096 × 4,096 = <b>16.7M</b>. r = 8: 8 × (4,096 + 4,096) = <b>65,536</b> → 16.7M / 65.5K = <b>256× fewer</b>.</li>
+<li>[S289] GPT-3 175B, r = 4 on Wq, Wv: <b>37M</b> trainable; checkpoint 350 GB → 35 MB (10,000×).</li>
+<li>[S170] Full fine-tune 70B: 70 × 4 bytes × 4 (weights + gradients + 2 Adam states) = <b>1,120 GB</b>. QLoRA: 70 × 0.5 + 1 GB adapters = <b>36 GB</b> → 1,120/36 = <b>31×</b> less.</li>
+<li>[S240] 100 models: full $500,000 vs QLoRA $10,000 → 1 − 10,000/500,000 = <b>98%</b> saving.</li></ol></div>
+<details><summary>Try one: d = k = 2,048, r = 16, LoRA on Wq and Wv in 24 layers. Params per matrix, reduction, total adapters?</summary>
+<div class="fm">per matrix: 16 × (2,048 + 2,048) = 65,536      full: 2,048² = 4,194,304 → 64× fewer
+total: 65,536 × 2 matrices × 24 layers = 3,145,728 ≈ 3.1M</div></details>
+
+<h2 id="c19">19. Prompt caching (Q1)</h2>
+<div class="fm">cost = first request at full price + remaining requests at cached price      [S179]
+Anthropic: cached input −90% (TTL 5 min, ≥ 1,024 tokens). OpenAI: −50% (≥ 512 tokens).</div>
+<div class="box ex"><b>Slide example [S179]: 10K-token prompt, 100 requests, $3/1M, cached $0.30/1M</b>
+<ol class="steps"><li>Without: 10K × 100 = 1M tokens × $3 = <b>$3.00</b>.</li>
+<li>With: first 10K × 3/1M = $0.030; next 99: 10K × 99 × 0.30/1M = $0.297; total <b>$0.327</b>.</li>
+<li>Saving = 1 − 0.327/3.00 = <b>89%</b>.</li></ol>
+Rule: static content (system prompt, examples, documents) first, the changing query last. Any change before the cache breakpoint is a miss.</div>
+<details><summary>Try one: 5K-token system prompt, 200 requests, $3/1M. Saving with Anthropic (cached $0.30) and with OpenAI-style 50% ($1.50)?</summary>
+<div class="fm">without: 5K × 200 × 3/1M = $3.00
+90%: 0.015 + 5K × 199 × 0.30/1M = 0.015 + 0.2985 = $0.3135 → saving 89.6%
+50%: 0.015 + 5K × 199 × 1.50/1M = 0.015 + 1.4925 = $1.5075 → saving 49.75%</div></details>
+
+<!-- ============ Q1: ALIGNMENT ============ -->
+<h2 id="c20">20. DPO loss (Q1)</h2>
+<div class="fm">margin z = β × [ ln(πθ(y_w)/π_ref(y_w)) − ln(πθ(y_l)/π_ref(y_l)) ]
+loss     = −ln σ(z)          σ(z) = 1/(1 + e^(−z))              [S264]
+w = preferred (winner), l = rejected (loser)</div>
+<div class="box ex"><b>Slide numerical [S264]: β = 1; π_ref: 0.40 / 0.30; πθ: 0.60 / 0.10</b>
+<ol class="steps"><li>Preferred: ln(0.60/0.40) = ln 1.5 = <b>0.405</b>.</li>
+<li>Rejected: ln(0.10/0.30) = ln 0.333 = <b>−1.099</b>.</li>
+<li>z = 1 × (0.405 − (−1.099)) = 0.405 + 1.099 = <b>1.504</b>. (Minus a minus is plus.)</li>
+<li>σ(1.504) = 1/(1 + e^−1.504) = 1/(1 + 0.222) = <b>0.818</b>.</li>
+<li>loss = −ln 0.818 = <b>0.201</b>.</li>
+<li><b>(b) Meaning:</b> low loss. The model has already moved probability towards the correct answer ("pulls objects") and away from the wrong one ("air pressure") compared with the reference. Loss = 0.693 would mean no preference (z = 0).</li></ol></div>
+<details><summary>Try one: β = 0.5; π_ref 0.5 / 0.5; πθ 0.6 / 0.4. Loss?</summary>
+<div class="fm">ln(0.6/0.5) = ln 1.2 = 0.182      ln(0.4/0.5) = ln 0.8 = −0.223
+z = 0.5 × (0.182 + 0.223) = 0.5 × 0.405 = 0.203      σ(0.203) = 0.551
+loss = −ln 0.551 = 0.597  (still near 0.693: only a weak preference so far)</div></details>
+
+<h2 id="c21">21. GRPO advantage (Q1, and RL-trained RAG in Q3)</h2>
+<div class="fm">baseline = mean reward of the group          Advantage Aᵢ = rᵢ − mean        [S275]
+(full GRPO also divides by the group's standard deviation)</div>
+<div class="box ex"><b>Slide numerical [S274-S275]: 4 answers to "10 − 2 × 3", rewards 10, 7, 3, 0</b>
+<ol class="steps"><li>Mean = (10 + 7 + 3 + 0)/4 = 20/4 = <b>5.0</b>.</li>
+<li>A₁ = +5.0 (strongly reinforce), A₂ = +2.0 (slightly reinforce), A₃ = −2.0 (discourage), A₄ = −5.0 (strongly discourage).</li>
+<li>No separate value model is needed: the group average is the baseline. That's what makes GRPO cheaper than PPO.</li>
+<li>Normalised version: σ = √[(25 + 4 + 4 + 25)/4] = √14.5 = 3.81 → A = +1.31, +0.53, −0.53, −1.31 (same signs, same order).</li></ol></div>
+<details><summary>Try one: rewards 8, 6, 6, 0. Advantages (raw and divided by σ)?</summary>
+<div class="fm">mean = 20/4 = 5 → raw A = +3, +1, +1, −5
+σ = √[(9 + 1 + 1 + 25)/4] = √9 = 3 → +1.0, +0.33, +0.33, −1.67</div></details>
+
+<!-- ============ Q2 ============ -->
+<h2 id="c22">22. Context-window budget (Q2)</h2>
+<p><b>What it means:</b> everything the model sees on one call must fit in the window, <i>and</i> room must be left for the answer. Context engineering = choosing what goes in. [S309, S324, S326]</p>
+<div class="fm">input = system + tools + long-term memory + history + retrieved + current task
+input + reserved output ≤ context window</div>
+<div class="box ex"><b>Slide example [S326]: "Fix the failing test test_login_invalid_password"</b>
+<ol class="steps"><li>System 120 + tools 80 + long-term memory 60 + history 300 + retrieved 250 + task 40.</li>
+<li>Total = <b>850 tokens</b>. The user's actual request (40) is under 5% of what the model reads.</li>
+<li>When history overflows a fixed window (e.g. 8,192 [S309]): <b>trim</b> oldest turns or <b>summarise</b> them into a rolling summary.</li></ol></div>
+<div class="box trap"><b>Lost in the middle [S335-S336]</b>Even if it fits, facts placed in the <b>middle</b> are used worst (U-shaped curve, 20%+ accuracy drop). Put the most relevant chunks first and last, and retrieve fewer, better chunks.</div>
+<details><summary>Try one: window 8,192. System 500, tools 700, memory 300, history 4,000, 5 chunks × 400, task 100, reserve 1,000 for output. Does it fit? Fix it.</summary>
+<div class="fm">input = 500 + 700 + 300 + 4,000 + 2,000 + 100 = 7,600      + 1,000 output = 8,600 &gt; 8,192
+over by 408 → summarise history (e.g. 4,000 → 1,500 saves 2,500), or trim the oldest turns.
+Dropping one chunk (−400) alone is NOT enough: 8,200 is still over.</div></details>
+
+<h2 id="c23">23. Chunking: overlap and number of chunks (Q2)</h2>
+<div class="fm">overlap = chunk size × overlap ratio          typical ratio 0.1-0.2      [S342]
+stride  = chunk size − overlap
+chunks  = ⌈(document length − chunk size) ÷ stride⌉ + 1</div>
+<div class="box ex"><b>Worked</b>
+<ol class="steps"><li>[S342] 512-token chunks at 10-20%: overlap = 512 × 0.1 = <b>51</b> to 512 × 0.2 = <b>102</b> tokens.</li>
+<li>Own numbers: 10,000-token document, chunk 512, overlap 64 → stride 448 → ⌈(10,000 − 512)/448⌉ + 1 = ⌈21.2⌉ + 1 = 22 + 1 = <b>23 chunks</b>.</li>
+<li>Size trade-off [S342]: 128-256 precise retrieval, little context (factoid QA); 512 balanced; 1,024+ rich context but diluted retrieval (summarisation).</li></ol></div>
+<details><summary>Try one: 5,000-token handbook, chunk 500, overlap 50. Stride and number of chunks?</summary>
+<div class="fm">stride = 500 − 50 = 450      ⌈(5,000 − 500)/450⌉ + 1 = ⌈10⌉ + 1 = 11 chunks</div></details>
+
+<h2 id="c24">24. Memory retrieval score (Generative Agents) (Q2)</h2>
+<p><b>What it means:</b> episodic memories are retrieved by <b>recency + importance + relevance</b> [S311-S312]. The deck names the three factors; the formula below is from the Generative Agents paper (Park et al., 2023), which the deck cites.</p>
+<div class="fm">score = recency + importance + relevance          (equal weights, each scaled to 0-1)
+recency    = 0.995^(hours since the memory)
+importance = rating ÷ 10             relevance = cosine(query, memory)</div>
+<div class="box ex"><b>Slide memory stream [S312], query at 18:00 "What should I do this week?"</b> (relevance values are assumed)
+<table><tr><th>Memory</th><th>Hours ago</th><th>Recency</th><th>Importance</th><th>Relevance</th><th>Score</th></tr>
+<tr><td>07:00 coffee (imp 1)</td><td>11</td><td>0.946</td><td>0.1</td><td>0.2</td><td>1.246</td></tr>
+<tr><td>09:30 election with Maria (imp 8)</td><td>8.5</td><td>0.958</td><td>0.8</td><td>0.5</td><td><b>2.258</b></td></tr>
+<tr><td>11:00 grocery list (imp 2)</td><td>7</td><td>0.966</td><td>0.2</td><td>0.3</td><td>1.466</td></tr>
+<tr><td>14:00 Friday town hall (imp 7)</td><td>4</td><td>0.980</td><td>0.7</td><td>0.9</td><td><b>2.580</b></td></tr></table>
+Top-2 = town hall + election: the same two Maria memories the slide retrieves. Recency barely differs within one day; importance and relevance decide. The reflection ("attend Maria's town hall") is written back as a new memory.</div>
+
+<h2 id="c25">25. Adaptive RAG and CRAG: thresholds and cost (Q2)</h2>
+<div class="fm">Adaptive RAG [S351]: a classifier routes each query → no retrieval / single-hop / multi-hop
+CRAG [S364]: evaluator score per document; above upper threshold → CORRECT (refine);
+             all below lower → INCORRECT (web search); otherwise → AMBIGUOUS (both)</div>
+<div class="box ex"><b>Worked (own numbers)</b>
+<ol class="steps"><li>Adaptive RAG, 1,000 queries, relative cost: no retrieval = 1, single-hop = 3, multi-hop = 8. Split 60/30/10 (the slide's "~60% skip retrieval"): 600 × 1 + 300 × 3 + 100 × 8 = 600 + 900 + 800 = <b>2,300</b> vs always multi-hop 8,000 → saving 1 − 2,300/8,000 = <b>71%</b>.</li>
+<li>CRAG with thresholds 0.7 / 0.3: scores [0.82, 0.40] → one doc above 0.7 → <b>CORRECT</b>. Scores [0.15, 0.22] → all below 0.3 → <b>INCORRECT</b>, rewrite query + web search. Scores [0.20, 0.55, 0.40] → <b>AMBIGUOUS</b> → refine internal docs and web-search, combine.</li></ol></div>
+
+<!-- ============ Q3 ============ -->
+<h2 id="c26">26. ColPali late interaction (MaxSim) (Q3)</h2>
+<p><b>What it means:</b> a PDF page is stored as an image cut into 32 × 32 = <b>1,024 patch embeddings</b> [S372]. For each query token, take its best-matching patch; add those maxima.</p>
+<div class="fm">score(query, page) = Σ over query tokens of  max over patches (q_token · patch)</div>
+<div class="box ex"><b>Worked (own numbers): q₁ = (1, 0), q₂ = (0, 1)</b>
+<ol class="steps"><li>Page A patches (0.9, 0.1), (0.2, 0.8), (0.5, 0.5). q₁ dots: 0.9, 0.2, 0.5 → max <b>0.9</b>. q₂ dots: 0.1, 0.8, 0.5 → max <b>0.8</b>. Score = <b>1.7</b>.</li>
+<li>Page B patches (0.6, 0.6), (0.4, 0.3), (0.1, 0.2). q₁ max 0.6, q₂ max 0.6 → <b>1.2</b>. Page A ranks first.</li>
+<li>Storage: 1,024 patches × 128 dims × 2 bytes = 262,144 bytes ≈ <b>256 KB per page</b> (vs one 768-dim vector ≈ 3 KB for text RAG): the price of skipping OCR and chunking.</li></ol></div>
+
+<h2 id="c27">27. Minitron: pruning + distillation (Q3)</h2>
+<div class="box ex"><b>Slide numbers [S394, S400]</b>
+<ol class="steps"><li>Llama 3.1 8B was trained on 15 trillion tokens. Minitron makes the 4B with 94 billion: 15,000B ÷ 94B = <b>≈160× less data</b>.</li>
+<li>Width version: hidden 4,096 → 3,072 (3,072/4,096 = <b>75%</b> kept); MLP 14,336 → 9,216. MLP matrix size ∝ hidden × MLP: (3,072 × 9,216)/(4,096 × 14,336) = <b>0.48</b>, so the MLP blocks roughly halve.</li>
+<li>Depth version: 32 → 16 layers (half the layers). Mistral NeMo 12B → 8B: hidden 5,120 → 4,096.</li>
+<li>Memory of the result in 4-bit: 4B × 0.5 byte = <b>2 GB</b>, which fits on a phone or edge device. That's why SLMs power agents [S434].</li></ol></div>
+
+<!-- ============ Q4 ============ -->
+<h2 id="c28">28. Hit rate, Precision@K, Recall@K, F1 (Q4)</h2>
+<div class="fm">Hit rate    = queries with ≥ 1 relevant result ÷ total queries        [S447]
+Precision@K = relevant in top K ÷ K
+Recall@K    = relevant in top K ÷ total relevant that exist
+F1          = 2 × P × R ÷ (P + R)                                       [S448]</div>
+<div class="box ex"><b>Slide examples [S447, S449]</b>
+<ol class="steps"><li>Hit rate: 78 of 100 queries had a relevant document → <b>0.78</b>.</li>
+<li>10 relevant docs exist; K = 5 retrieved; relevant at ranks 1, 3, 5. Hit = <b>1</b>.</li>
+<li>P@5 = 3/5 = <b>0.6</b>; R@5 = 3/10 = <b>0.3</b>.</li>
+<li>F1 = 2 × 0.6 × 0.3 / (0.6 + 0.3) = 0.36 / 0.9 = <b>0.4</b>.</li></ol></div>
+<div class="box trap"><b>Mistake</b>Recall divides by <b>all relevant documents that exist</b> (10), not by K. F1 always lies between P and R, nearer the smaller one.</div>
+<details><summary>Try one: 8 relevant exist, K = 10 retrieved, 4 of them relevant. P, R, F1?</summary>
+<div class="fm">P = 4/10 = 0.4      R = 4/8 = 0.5      F1 = 2 × 0.4 × 0.5 / 0.9 = 0.4/0.9 = 0.444</div></details>
+
+<h2 id="c29">29. AP / mAP and MRR (Q4)</h2>
+<div class="fm">AP (one query) = average of Precision@k taken only at ranks k where a relevant item sits     [S451]
+mAP = mean of AP over all queries
+RR  = 1 ÷ rank of the FIRST relevant item          MRR = mean RR over queries      [S452]</div>
+<div class="box ex"><b>Slide examples [S451-S452]</b>
+<ol class="steps"><li>Scenario A, relevant at ranks 2 and 3: AP = (P@2 + P@3)/2 = (1/2 + 2/3)/2 = (0.5 + 0.667)/2 = <b>0.58</b>.</li>
+<li>Scenario B, relevant at ranks 1 and 2: AP = (1/1 + 2/2)/2 = <b>1.0</b>.</li>
+<li>RR: A first relevant at rank 2 → <b>0.5</b>; B at rank 1 → <b>1</b>.</li>
+<li>MRR over three queries with RR 0.5, 1.0, 0.33 → 1.83/3 = <b>0.61</b>.</li></ol>
+Which to use [S457-S458]: NDCG for graded relevance; mAP for binary and "find them all" (legal); MRR when only the first answer matters (FAQ bot); NDCG + Recall@K for medical.</div>
+<details><summary>Try one: (a) relevant at ranks 1, 3, 5: AP? (b) four queries with first relevant at rank 1, 3, 2, and none: MRR?</summary>
+<div class="fm">(a) P@1 = 1, P@3 = 2/3, P@5 = 3/5 → (1 + 0.667 + 0.6)/3 = 0.756
+(b) RR = 1, 0.333, 0.5, 0 → (1 + 0.333 + 0.5 + 0)/4 = 0.458</div></details>
+
+<h2 id="c30">30. NDCG (binary and graded) (Q4)</h2>
+<div class="fm">DCG@k  = Σ over ranks r of  rel(r) / log(r + 1)
+IDCG@k = same sum with the items sorted best-first (the ideal order)
+NDCG@k = DCG@k / IDCG@k            (0 … 1; 1 = perfect order)         [S453-S456]</div>
+<div class="box ex"><b>Slide binary example [S454-S455] (log₁₀): relevance by rank = 0, 1, 1</b>
+<ol class="steps"><li>log₁₀ 2 = 0.301, log₁₀ 3 = 0.477, log₁₀ 4 = 0.602.</li>
+<li>DCG = 0/0.301 + 1/0.477 + 1/0.602 = 0 + 2.096 + 1.661 = <b>3.757</b>.</li>
+<li>Ideal 1, 1, 0: IDCG = 1/0.301 + 1/0.477 = 3.322 + 2.096 = <b>5.418</b>.</li>
+<li>NDCG@3 = 3.757/5.418 = <b>0.693</b>.</li>
+<li>Same with log₂: DCG = 1/1.585 + 1/2 = 1.131; IDCG = 1/1 + 1/1.585 = 1.631; NDCG = <b>0.693</b>. The log base cancels in the ratio.</li></ol></div>
+<div class="box ex"><b>Slide graded example [S456] (log₂): gains 3, 1, 0, 2, 3</b>
+<ol class="steps"><li>Divide by log₂(r+1) = 1, 1.585, 2, 2.322, 2.585 → 3.000, 0.631, 0, 0.861, 1.161. DCG = <b>5.653</b>.</li>
+<li>Ideal order 3, 3, 2, 1, 0 → 3 + 1.893 + 1 + 0.431 + 0 = <b>6.323</b>.</li>
+<li>NDCG@5 = 5.653/6.323 = <b>0.894</b>. Binary P@5 would be 4/5 = 0.80 for <i>any</i> order: NDCG sees the order.</li></ol></div>
+<details><summary>Try one: relevance by rank = 0, 2, 3 (log₂). NDCG@3?</summary>
+<div class="fm">DCG  = 0/1 + 2/1.585 + 3/2 = 1.262 + 1.5 = 2.762
+IDCG (3, 2, 0) = 3/1 + 2/1.585 + 0 = 3 + 1.262 = 4.262      NDCG = 2.762/4.262 = 0.648</div></details>
+
+<h2 id="c31">31. Context relevance, context recall, context precision (Q4)</h2>
+<div class="fm">Context relevance (binary) = relevant chunks ÷ retrieved chunks           [S461]
+Context relevance (graded)  = average of 1-5 scores
+Context recall    = ground-truth claims found in the retrieved context ÷ all ground-truth claims   [S459, S463]
+Context precision@K = average of Precision@k over the relevant ranks only (rank-aware)         [S464]</div>
+<div class="box ex"><b>Slide Metformin example [S460-S464]</b>
+<ol class="steps"><li>3 chunks, 2 relevant → relevance = 2/3 = <b>0.67</b>. Graded 5, 1, 4 → 10/3 = <b>3.33</b> out of 5.</li>
+<li>Ground truth has 5 claims; 4 found (B12 deficiency missing) → recall = 4/5 = <b>0.80</b>.</li>
+<li>Context precision: relevant at ranks 1, 3, 4 of 5 → (1/1 + 2/3 + 3/4)/3 = (1 + 0.667 + 0.75)/3 = <b>0.806</b>. Moved to ranks 3, 4, 5 → (1/3 + 2/4 + 3/5)/3 = <b>0.478</b>; plain precision stays 3/5 = 0.60 in both.</li></ol></div>
+<div class="box trap"><b>Mistake</b>Recall needs a <b>ground truth</b>; relevance does not. Low recall = the right chunk was never retrieved (fix chunking, embeddings, top-K). Low precision = it was retrieved but buried (add a re-ranker) [S469].</div>
+<details><summary>Try one: (a) relevant at ranks 2 and 3 of 4: context precision? (b) ground truth 6 claims, 4 retrieved: recall?</summary>
+<div class="fm">(a) (P@2 + P@3)/2 = (1/2 + 2/3)/2 = (0.5 + 0.667)/2 = 0.583      (b) 4/6 = 0.667</div></details>
+
+<h2 id="c32">32. Faithfulness and answer relevancy (Q4)</h2>
+<div class="fm">Faithfulness     = answer claims supported by the context ÷ all answer claims          [S467]
+Answer relevancy = mean cosine( original question, questions reverse-engineered from the answer )   [S468]
+healthy &gt; 0.85;  &lt; 0.70 = block the release</div>
+<div class="box ex"><b>Slide examples [S467-S468]</b>
+<ol class="steps"><li>5 claims, 4 supported ("take with food" is not in any chunk) → <b>0.80</b>: a hallucination caught.</li>
+<li>Reconstructed questions score 0.94, 0.81, 0.68 → (0.94 + 0.81 + 0.68)/3 = 2.43/3 = <b>0.81</b>. Q3 drifts to dosing, so it pulls the score down.</li>
+<li>RAG Triad [S466]: context relevance + groundedness + answer relevance are all <b>reference-free</b>, so they can run on live traffic.</li></ol></div>
+<details><summary>Try one: (a) 7 claims, 6 supported: faithfulness, healthy? (b) cosines 0.90, 0.85, 0.50: answer relevancy?</summary>
+<div class="fm">(a) 6/7 = 0.857 → just above 0.85, healthy      (b) 2.25/3 = 0.75 → between 0.70 and 0.85, borderline</div></details>
+
+<h2 id="c33">33. Validating an LLM judge: Cohen's κ (Q4)</h2>
+<div class="fm">Pₒ = observed agreement = (both pass + both fail) ÷ total
+Pₑ = chance = P(human pass) × P(judge pass) + P(human fail) × P(judge fail)
+κ  = (Pₒ − Pₑ) / (1 − Pₑ)                       [S475]</div>
+<div class="box ex"><b>Slide example [S475]: 100 responses</b>
+<table><tr><th></th><th>Judge pass</th><th>Judge fail</th><th>Total</th></tr>
+<tr><td>Human pass</td><td>45</td><td>10</td><td>55</td></tr><tr><td>Human fail</td><td>8</td><td>37</td><td>45</td></tr>
+<tr><td>Total</td><td>53</td><td>47</td><td>100</td></tr></table>
+<ol class="steps"><li>Pₒ = (45 + 37)/100 = <b>0.82</b>.</li>
+<li>Pₑ = 0.55 × 0.53 + 0.45 × 0.47 = 0.2915 + 0.2115 = <b>0.503</b>.</li>
+<li>κ = (0.82 − 0.503)/(1 − 0.503) = 0.317/0.497 = <b>0.638</b> → "substantial" (0.60-0.80): fine for tone/style rubrics, not for medical/legal (needs &gt; 0.85).</li>
+<li>Rubric effect [S473]: one-line rubric κ ≈ 0.40 → anchored 1-5 levels κ ≈ 0.78.</li></ol></div>
+<details><summary>Try one: both pass 40, human pass / judge fail 10, human fail / judge pass 20, both fail 30. κ and verdict?</summary>
+<div class="fm">Pₒ = (40 + 30)/100 = 0.70      human pass 50/100, judge pass 60/100
+Pₑ = 0.5 × 0.6 + 0.5 × 0.4 = 0.30 + 0.20 = 0.50
+κ = (0.70 − 0.50)/(1 − 0.50) = 0.40 → only "moderate": exploratory use only</div></details>
+
+<h2 id="c34">34. Agent metrics: success, cost per success, pass^k (Q4)</h2>
+<div class="fm">Task success rate   = tasks achieved ÷ attempted          Tool-call accuracy = valid calls ÷ calls
+Cost per successful task = total spend ÷ successes            [S481]
+pass^k (reliability) = p^k  (succeed on all k attempts, assuming independence)</div>
+<div class="box ex"><b>Slide example [S482]: 200 tasks</b>
+<ol class="steps"><li>TSR = 146/200 = <b>73%</b>; tool-call accuracy = 1,702/1,840 = <b>92.5%</b>; steps per goal = (7 + 12 + 9 + 31 + 8)/5 = 67/5 = <b>13.4</b>.</li>
+<li>Spend = 5.2M × $3/M + 1.1M × $15/M = 15.60 + 16.50 = <b>$32.10</b>.</li>
+<li>Per task = 32.10/200 = <b>$0.161</b>; per success = 32.10/146 = <b>$0.220</b> (0.220/0.161 = 1.37 → 37% higher).</li>
+<li>pass^3 = 0.73³ = <b>0.389</b>; pass^5 = 0.73⁵ = <b>0.207</b>: "a 73% agent is a 21% agent if the user needs five things in a row".</li>
+<li>Failure taxonomy [S484]: planning 8 + tool selection 4 + schema 3 + recovery 5 + context loss 2 + premature termination 2 + runaway cost 1 + policy 2 = <b>27%</b> = 100 − 73.</li></ol></div>
+<details><summary>Try one: 120 of 150 tasks succeed, total spend $45. Cost per task, per success, pass^3?</summary>
+<div class="fm">TSR = 120/150 = 0.8      per task = 45/150 = $0.30      per success = 45/120 = $0.375 (25% higher)
+pass^3 = 0.8³ = 0.512</div></details>
+
+<h2 id="c35">35. Fairness metrics and PII thresholds (Q4)</h2>
+<div class="fm">Demographic parity : positive-outcome rate equal across groups      (approved ÷ group size)
+Equal opportunity  : true-positive rate equal                         (TP ÷ actually qualified)
+Equalised odds     : TPR AND false-positive rate equal               (FP ÷ actually unqualified)      [S522]</div>
+<p class="mut">The deck defines the metrics without numbers; the example below is own numbers so you can practise the arithmetic.</p>
+<div class="box ex"><b>Worked: a loan assistant, 100 applicants per group</b>
+<table><tr><th></th><th>Group A</th><th>Group B</th></tr>
+<tr><td>Actually qualified</td><td>60</td><td>40</td></tr>
+<tr><td>Approved (TP + FP)</td><td>50 (45 qualified + 5 not)</td><td>30 (28 + 2)</td></tr></table>
+<ol class="steps"><li>Demographic parity: A 50/100 = <b>0.50</b>, B 30/100 = <b>0.30</b> → gap 0.20 ✗.</li>
+<li>Equal opportunity: TPR A 45/60 = <b>0.75</b>, B 28/40 = <b>0.70</b> → gap 0.05 (close).</li>
+<li>Equalised odds also needs FPR: A 5/40 = <b>0.125</b>, B 2/60 = <b>0.033</b> → gap 0.09 ✗.</li>
+<li>Accuracy: A (45 + 35)/100 = 0.80, B (28 + 58)/100 = 0.86, overall 0.83. "Report disaggregated, never aggregate" [S522]: e.g. 94% overall with a 10% subgroup at 71% means the rest sit at (0.94 − 0.1 × 0.71)/0.9 = <b>96.6%</b>, and the average hides the 71%.</li>
+<li>The base rates differ (60% vs 40% qualified), so by the impossibility result calibration and equalised odds cannot both hold: choosing a metric is a documented value judgement.</li></ol></div>
+<div class="box ex"><b>PII confidence threshold [S510]</b> (own scores). Detections: 0.95 email ✓, 0.88 phone ✓, 0.62 name ✓, 0.45 claim ID ✓, 0.35 "March" ✗ (not PII).
+<ol class="steps"><li>Threshold 0.5 (recommended start): redact 3 → precision 3/3 = 1.0, recall 3/4 = <b>0.75</b> (misses the claim ID).</li>
+<li>Threshold 0.4: redact 4 → precision 1.0, recall <b>1.0</b>.</li>
+<li>Threshold 0.3: redact 5 → precision 4/5 = <b>0.8</b> ("March" flagged), recall 1.0. Below 0.4 = false positives; above 0.85 = misses borderline PII [S510].</li></ol></div>
+
+<!-- ============ Q5 ============ -->
+<h2 id="c36">36. LLM calls per agent topology (Q5)</h2>
+<div class="fm">SAS O(k)   Independent O(nk) + 1   Decentralised O(dnk) + 1
+Centralised O(rnk) + r   Hybrid O(rnk) + r + p          [S562]
+n agents, k steps each, d debate rounds, r orchestrator rounds, p peer messages</div>
+<div class="box ex"><b>Slide example [S563]: n = 3, k = 4, d = 2, r = 2, p = 3</b>
+<ol class="steps"><li>SAS: <b>4</b>.</li><li>Independent: 3 × 4 + 1 = <b>13</b> (~3× a single agent).</li>
+<li>Decentralised: 2 × 3 × 4 + 1 = <b>25</b>.</li><li>Centralised: 2 × 3 × 4 + 2 = <b>26</b>.</li>
+<li>Hybrid: 24 + 2 + 3 = <b>29</b>. Multiply by tokens per call × price to get cost.</li></ol></div>
+<details><summary>Try one: n = 4, k = 5, d = 2, r = 3, p = 6. All five counts?</summary>
+<div class="fm">SAS 5    Independent 4×5 + 1 = 21    Decentralised 2×4×5 + 1 = 41
+Centralised 3×4×5 + 3 = 63    Hybrid 63 + 6 = 69</div></details>
+
+<h2 id="c37">37. Integrations, delegation chains, latency budget (Q5)</h2>
+<div class="fm">custom connectors without a protocol = M apps × N tools        with MCP = M + N        [S588]
+agent pairs needing their own integration = n(n − 1)/2   ("N² problem" A2A solves) [S596]
+chain success = product of each hand-off's success rate    (P → R → Q) [S605]</div>
+<div class="box ex"><b>Worked (own numbers)</b>
+<ol class="steps"><li>5 AI apps × 8 tools = <b>40</b> custom integrations; with MCP each side implements the protocol once: 5 + 8 = <b>13</b>.</li>
+<li>10 agents from different vendors: 10 × 9/2 = <b>45</b> pairwise integrations vs 10 Agent Cards with A2A.</li>
+<li>Delegation P → R succeeds 95%, R → Q succeeds 90%: chain = 0.95 × 0.90 = <b>0.855</b>. Add a third hop at 92%: 0.855 × 0.92 = <b>0.787</b>. Each hop compounds, like pass^k.</li>
+<li>TTFT target &lt; 300 ms [S605]: input guardrail 40 + retrieval 120 + model first token 150 = <b>310 ms</b> ✗. Fix: run the guardrail in parallel with retrieval, or use a smaller/quantized model (speculative decoding gives 2-3× throughput).</li></ol></div>
+
+<h2 id="end">How to write any numerical in the exam</h2>
+<div class="box rem"><b>5-line template (the paper asks for formula, steps, calculations, final answer)</b>
+<ol><li><b>Given:</b> list every number with its name (N = 1,000, df = 300, k₁ = 1.5…).</li>
+<li><b>Formula:</b> in symbols; state the log base, k in RRF, bytes per parameter.</li>
+<li><b>Substitute:</b> the formula again with numbers in place.</li>
+<li><b>Steps:</b> one operation per line; brackets and minus signs first.</li>
+<li><b>Answer + meaning:</b> value with units (GB, $, ms) plus one line of interpretation ("κ = 0.64 → substantial, OK for tone, not for medical").</li></ol></div>
+<div class="box slow"><b>Sanity checks</b>
+<ul><li>Cosine, precision, recall, F1, NDCG, κ (normally), faithfulness and σ lie between 0 and 1; softmax weights add to 1.</li>
+<li>F1 lies between P and R. NDCG = 1 only for the ideal order.</li>
+<li>Memory: parameters (in billions) × bytes = GB. A 70B model can never fit in 16 GB unquantized.</li>
+<li>Cost: divide by 1,000,000 when the price is per 1M tokens. Output tokens usually cost more.</li>
+<li>If your answer differs from a slide, re-check once, then trust your working and say "slide value differs".</li></ul></div>
+
+</main></div><script src="mobile.js" defer></script>
+</body></html>

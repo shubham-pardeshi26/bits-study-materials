@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversational AI: glance sheet</title>
+<link rel="stylesheet" href="glance.css">
+<link rel="stylesheet" href="mobile.css">
+</head><body><main>
+<header>
+<h1>Conversational AI · glance sheet</h1>
+<p class="meta">EC3: open book, 40 marks, 5 Qs × 8 (numerical + scenario + concept). Q1 = S1-7 · Q2 = S9 + S10 to Speculative RAG · Q3 = S10 multimodal / RL / vectorless + S11 · Q4 = S12 + S13 · Q5 = S14 + S15. S8 is revision only.</p>
+<p class="links"><a href="index.html">⌂ Home</a><a href="pre-mid/convai.html">S1-7 full</a><a href="convai.html">S9-15 full</a><a href="convai-maths.html">Every numerical</a><a href="convai-question-papers.html">Mock papers</a></p>
+</header>
+<nav class="jump" aria-label="Jump to">
+<a href="#top12" style="--c:#7c3aed">Top 12</a><a href="#fx" style="--c:#7c3aed">Formulas</a>
+<a href="#q1" style="--c:#2563eb">Q1 S1-7</a><a href="#q2" style="--c:#0d9488">Q2 S9-10</a><a href="#q3" style="--c:#b45309">Q3 S10-11</a><a href="#q4" style="--c:#be185d">Q4 S12-13</a><a href="#q5" style="--c:#4d7c0f">Q5 S14-15</a><a href="#vs" style="--c:#555">Compare</a>
+</nav>
+
+<h2 id="top12">If you remember only 12 things</h2>
+<div class="top"><ol>
+<li><b>Agent</b> = LLM + tools + memory + planning + safety; pipeline: request → routing → reasoning → tools → memory → safety → response.</li>
+<li><b>ANN</b>: HNSW (graph, O(log n), memory-hungry), IVF (clusters, nprobe), PQ (compress, M bytes/vector).</li>
+<li><b>Hybrid search</b> = dense + BM25 fused by <b>RRF = Σ 1/(60 + rank)</b>, then rerank. Never add raw scores.</li>
+<li><b>Cost levers</b>: routing (80/15/5), prompt caching (−90% Anthropic), quantization, MoE (saves compute, not memory).</li>
+<li><b>Memory</b>: short-term (context) + episodic (events) + semantic (facts) + procedural (skills). Context engineering curates the window.</li>
+<li><b>RAG vs FT</b>: RAG = fresh facts + citations; FT = style / behaviour; hybrid is the trend. Lost in the middle → best docs at the ends.</li>
+<li><b>Advanced RAG</b>: HyDE, Adaptive, Self-RAG, CRAG, RAPTOR, GraphRAG / Lazy, Agentic, Speculative, ColPali, Search-R1, vectorless.</li>
+<li><b>SLMs</b> power agents (latency, cost, privacy). Minitron = prune + distil: 8B → 4B with 94B tokens (~160× less).</li>
+<li><b>Eval</b>: ranking (MRR / mAP / NDCG) + RAG Triad (context relevance, faithfulness, answer relevancy) + judge validated by κ.</li>
+<li><b>Agents</b>: cost per successful task and <b>pass^k = p^k</b> (0.73 → 0.21 at k = 5).</li>
+<li><b>Safety</b>: indirect injection (EchoLeak) via retrieved content; guardrails cheapest first; PII threshold ~0.5; fairness metrics conflict.</li>
+<li><b>Protocols</b>: MCP = agent ↔ tool (host / client / server, JSON-RPC); A2A = agent ↔ agent (Agent Card, tasks); ANP = open internet.</li>
+</ol></div>
+
+<h2 id="fx">Formulas and numbers</h2>
+<div class="fx">
+<div><b>Cosine</b><code>A·B / (‖A‖‖B‖)</code> · normalised → dot = cosine</div>
+<div><b>Linear scan</b>n × d = 10M × 768 = 7.68e9 → 7.68 s → 768 cores at 100 QPS</div>
+<div><b>HNSW</b>d×4 + 1 + M×4×layers = 3,137 B/vector · budget 1.5-2× raw · M 16, ef_c 200, ef_s 100</div>
+<div><b>IVF</b>K + nprobe·N/K → 100,100 vs 10M (~100×) · nlist ≈ 4√n</div>
+<div><b>PQ</b>d×4 → M bytes (k = 256) · 512 B → 4 B · ADC = M look-ups</div>
+<div><b>BM25 (ConvAI form)</b>IDF = ln[(N−df+0.5)/(df+0.5)+1]; TF = f(k₁+1)/(f + k₁·norm); norm = 1−b+b·|D|/avgdl · 4.159</div>
+<div><b>RRF</b>Σ 1/(60 + rank) · A 0.03252 (ranks 1 and 2)</div>
+<div><b>MoE</b>saving = 1 − active/total = 1 − 37/671 = 94.5%</div>
+<div><b>Memory</b>weights = params × bytes (70B: 280/140/70/35 GB) · KV = 2·L·H·d_h·seq·batch·bytes</div>
+<div><b>LoRA</b>r(d + k) per matrix · 4096², r 8 → 65,536 (256× fewer) · QLoRA 1,120 → 36 GB</div>
+<div><b>Prompt caching</b>10K × 100 req: $3.00 → $0.327 (89%)</div>
+<div><b>ReAct cost</b>conv × iter × tokens × 1.1 → $36.30/day (GPT-4 Turbo)</div>
+<div><b>DPO</b><code>−ln σ(β[ln πθw/πrw − ln πθl/πrl])</code> → 0.201 (β = 1)</div>
+<div><b>GRPO</b>A = r − group mean → +5, +2, −2, −5</div>
+<div><b>P / R / F1</b>3 of 5, 10 relevant → 0.6 / 0.3 / 0.4</div>
+<div><b>NDCG</b>DCG/IDCG, DCG = Σ rel/log(r+1) (base cancels) → 0.693; graded 0.894</div>
+<div><b>Context precision</b>mean P@k at relevant ranks → 0.806 (ranks 1, 3, 4)</div>
+<div><b>Cohen's κ</b>(Pₒ − Pₑ)/(1 − Pₑ) = 0.638 · &gt;0.85 for medical / legal</div>
+<div><b>Agent cost</b>cost per success = spend/successes → $0.220 vs $0.161 per task</div>
+<div><b>MAS LLM calls</b>SAS k · indep nk+1 · decentral dnk+1 · central rnk+r · hybrid +p → 4/13/25/26/29</div>
+</div>
+
+<h2>Session cards</h2>
+<div class="cards">
+<div class="card" id="q1" style="--c:#2563eb"><h3><span>S1-2</span>Foundations, embeddings, similarity</h3><ul>
+<li>Tokens ≈ ¾ word; BPE merges the most frequent pair; cost and latency scale with tokens.</li>
+<li>Intent bots (Rasa, Dialogflow) → LLM agents with tools and planning.</li>
+<li>Encoder (bidirectional) for embeddings; decoder (causal) for generation; encoder-decoder for translation / summaries.</li>
+<li>BERT: [CLS] … [SEP], 30,000 × 768 table + positions, 12 layers, pooling CLS / mean / max.</li>
+<li>Training: contrastive (−log exp sim(a,p)/Σ), MLM (15% masked), RetroMAE (50-70% masked).</li></ul>
+<p class="t">CLS is BERT's default, but mean pooling is better for search. Euclidean is magnitude-sensitive: normalise.</p></div>
+
+<div class="card" style="--c:#2563eb"><h3><span>S3</span>ANN and hybrid retrieval</h3><ul>
+<li>IVF: k-means → compare centroids → scan nprobe clusters; needs training.</li>
+<li>PQ: split into M sub-vectors, codebook IDs; IVF+PQ standard at billion scale.</li>
+<li>Dense fails on exact IDs / codes / OOV ("ERROR 500", "XR55-QW7") → BM25 catches them.</li>
+<li>TF-IDF limits: linear TF, no length norm, bag of words, no saturation → BM25.</li>
+<li>Hybrid: 90% recall / 75% precision at 70 ms vs BM25 70 / 60 at 20 ms.</li></ul>
+<p class="t">nprobe = 1 misses neighbours across a boundary. PQ alone has ~70-85% recall: pair it with IVF + rerank.</p></div>
+
+<div class="card" style="--c:#2563eb"><h3><span>S4</span>Model landscape and cost engineering</h3><ul>
+<li>Dense (all params active) · MoE (top-2 experts) · SLM (1-14B, routing) · SSM / Mamba (O(n), 1M+ ctx).</li>
+<li>Attention is O(n²): 128K² = 16.4B scores per layer.</li>
+<li>Quantization: FP32 4 B · BF16 2 · INT8 1 · NF4 / AWQ 0.5 (~98% quality); FP8 on H100.</li>
+<li>M_total = weights + KV + activations; KV can exceed the weights at long context.</li>
+<li>FlashAttention-3, PagedAttention (60% → &lt;10% waste), tensor vs pipeline parallelism.</li>
+<li>Self-host only past ~10B tokens/month; API wins below 5B.</li></ul>
+<p class="t">MoE saves compute, not VRAM. Slide slips: routing $0.06 (not $0.04), KV 2K = 1.07 GB, 175B KV ≈ 77 GB.</p></div>
+
+<div class="card" style="--c:#2563eb"><h3><span>S5-6</span>Function calling, ReAct, prompting</h3><ul>
+<li>Model emits {name, args} → the app executes → result back → model answers. Parallel calls: latency = the slowest tool.</li>
+<li>ReAct safety: 10 iterations, 3× repeat, 3 failures, 60 s timeout, Pydantic validation, graceful fallback.</li>
+<li>Prompt = role, tone, scope, content, format. Zero / few-shot, CoT (reasoning), ToT (search, Game of 24), APE.</li>
+<li>Few-shot + CoT ≈ +30% success, but +15-25% tokens.</li>
+<li>Self-Instruct: seeds → generate → classify → instances → filter (52K, $500).</li></ul>
+<p class="t">The LLM never executes the tool. Tool results are untrusted input. Instruction tuning ≠ RLHF.</p></div>
+
+<div class="card" style="--c:#2563eb"><h3><span>S7</span>RLHF and PEFT</h3><ul>
+<li>RLHF = SFT → reward model from rankings → PPO with a KL anchor (InstructGPT).</li>
+<li>DPO: no reward model or critic, but still needs the frozen reference. GRPO: group mean as baseline.</li>
+<li>PEFT families: adapters, prefix tuning, prompt tuning, LoRA. LoRA on Wq, Wv, r = 4-8; merges at inference.</li>
+<li>QLoRA = NF4 + LoRA + double quantization + paged optimisers; PEFT cuts cost ~98%.</li></ul>
+<p class="t">Prompt tuning (input only) ≠ prefix tuning (every layer). Adapters add latency; merged LoRA adds none. NF4 = 0.5 byte.</p></div>
+
+<div class="card" id="q2" style="--c:#0d9488"><h3><span>S9</span>Memory, context engineering, RAG basics</h3><ul>
+<li>Trajectory = model-native; episodic / semantic = external (vector DB); procedural = either (skill library or weights).</li>
+<li>Memory stream retrieval = recency + importance + relevance; reflections are written back.</li>
+<li>Window overflow → trim or summarise. Context = system + tools + memory + history + retrieved + task.</li>
+<li>Catastrophic forgetting: FT and even LoRA forget; fixes: EWC, progressive nets, rehearsal (SSR).</li>
+<li>Chunking: fixed / semantic (cos &lt; 0.7) / recursive; 128-256 factoid, 512 general, 1024+ summary; overlap 10-20%.</li></ul>
+<p class="t">A big context window is not memory: it resets and loses the middle.</p></div>
+
+<div class="card" style="--c:#0d9488"><h3><span>S10a</span>Vector RAG types up to Speculative RAG</h3><ul>
+<li><b>HyDE</b>: embed a hypothetical answer (short query vs long docs; +latency).</li>
+<li><b>Adaptive</b>: T5 classifier → no / single / multi-hop (~60% skip retrieval).</li>
+<li><b>Self-RAG</b>: [Retrieve] [IsRel] [IsSup] [IsUse] tokens. <b>CRAG</b>: evaluator → correct / ambiguous / incorrect + web search.</li>
+<li><b>RAPTOR</b>: recursive summary tree. <b>GraphRAG</b>: entity graph + Leiden communities; <b>Lazy</b> ≈ 0.1% indexing cost.</li>
+<li><b>Agentic</b>: plan → retrieve → reflect loop. <b>Speculative</b>: small drafters + large verifier (−17-51% latency).</li></ul>
+<p class="t">Speculative RAG ≠ speculative decoding. GraphRAG costs 100-1,000× more LLM calls.</p></div>
+
+<div class="card" id="q3" style="--c:#b45309"><h3><span>S10b</span>Multimodal, RL-trained, vectorless RAG</h3><ul>
+<li><b>ColPali</b>: PDF page as image (PaliGemma-3B), 32×32 patches, MaxSim late interaction; no OCR or chunking.</li>
+<li><b>Search-R1</b>: PPO / GRPO teach when and what to search (+41%); no supervised reasoning data.</li>
+<li><b>Vectorless (PageIndex)</b>: LLM builds a tree (title, node ID, pages, summary), reasons over it, fetches pages by node ID; 98.7% FinanceBench.</li></ul>
+<p class="t">Vectorless costs a strong LLM and extra seconds; best for long, structured documents with traceability.</p></div>
+
+<div class="card" style="--c:#b45309"><h3><span>S11</span>SLMs and AI agents</h3><ul>
+<li>SLMs: Phi-4-mini 3.8B, Qwen3-4B, Gemma 3 4B, SmolLM3, Llama 3.2 1-3B; cost, latency, on-device privacy.</li>
+<li>Compression: pruning (structured width / depth), quantization (safer for reasoning), distillation (KL to teacher logits).</li>
+<li>Chatbot (reactive, scripted) vs agent (autonomous, memory, planning, tools).</li>
+<li>Agent components: perception, memory, reasoning / planning, tools, action. ReAct: thought → action → observation.</li>
+<li>Workflow (fixed path) vs agent (dynamic). Agent eval: from benchmarks to reliability.</li></ul>
+<p class="t">Aggressive pruning breaks reasoning; distil after pruning.</p></div>
+
+<div class="card" id="q4" style="--c:#be185d"><h3><span>S12</span>Evaluating LLM systems</h3><ul>
+<li>Train → eval → test → prod drops: overfitting, domain shift, drift. Evaluation = data + metrics, correlated with outcomes.</li>
+<li>Golden set: real traffic, stratified, 50-200 labels per rubric, frozen and versioned, plus a hard-negatives slice.</li>
+<li>MRR (first hit, FAQ) · mAP (binary, find all, legal) · NDCG (graded, e-commerce / medical).</li>
+<li>Triad is reference-free (runs live); context recall and answer correctness need ground truth.</li>
+<li>Judge modes: pointwise, pairwise, reference-based; biases: position, verbosity, self-preference, authority.</li>
+<li>Agents: outcome + trajectory; 8 failure types (planning, tool, schema, recovery, context, premature, runaway, policy).</li></ul>
+<p class="t">Faithfulness denominator = answer claims; recall denominator = ground-truth claims. Benchmarks are saturated / contaminated.</p></div>
+
+<div class="card" style="--c:#be185d"><h3><span>S13</span>Guardrails, bias, governance</h3><ul>
+<li>Direct (typed) vs <b>indirect</b> injection (in retrieved / tool content; EchoLeak zero-click). Defend in depth: spotlighting, dual-LLM, least privilege.</li>
+<li>Guardrails cheapest first: regex / Luhn → small classifier → LLM judge; parallel + cache; fail closed on input.</li>
+<li>PII: analyzer (NER + regex) → confidence → anonymise → LLM → re-scan; threshold ~0.5 (below 0.4 = false positives).</li>
+<li>Red-teaming: Garak, PyRIT, PromptFoo, DeepTeam; continuous, multi-turn, in CI.</li>
+<li>Fairness: demographic parity, equal opportunity, equalised odds, calibration, counterfactual; report disaggregated.</li>
+<li>Governance: EU AI Act (risk tiers), NIST AI RMF (Govern, Map, Measure, Manage), ISO 42001.</li></ul>
+<p class="t">When base rates differ, calibration and equalised odds cannot both hold. 94% overall can hide 71% for a subgroup.</p></div>
+
+<div class="card" id="q5" style="--c:#4d7c0f"><h3><span>S14</span>Workflows, agents, multi-agent</h3><ul>
+<li>5 workflow patterns: chain, route, parallelise (section / vote), orchestrator-workers, evaluator-optimiser.</li>
+<li>S = (A, E, C, Ω); |A| = 1 → SAS, &gt; 1 → MAS (pays a coordination tax: lossy messages).</li>
+<li>Topologies: independent, centralised, decentralised, hybrid. Start centralised.</li>
+<li>MAST failures: design 41%, misalignment 37%, verification 21%.</li>
+<li>LangGraph (state, nodes, edges) vs CrewAI (roles, tasks, crew). Cost: routing, caching, batching (−50%), max_tokens.</li></ul>
+<p class="t">3 independent agents cost ~3× one agent; decentralised is the priciest (d × n).</p></div>
+
+<div class="card" style="--c:#4d7c0f"><h3><span>S15</span>Protocols and production</h3><ul>
+<li><b>MCP</b>: host + client + server; tools, resources, prompts; JSON-RPC over STDIO / Streamable HTTP; OAuth 2.1 + PKCE. Fixes N² connectors.</li>
+<li><b>A2A</b>: Agent Card; task states Submitted → Working → Input-Required → Completed / Failed / Canceled; parts: Text, File, Data.</li>
+<li>Stack: MCP vertical (tools), A2A horizontal (agents), ANP open internet (DID).</li>
+<li>Production: TTFT &lt; 300 ms, OTel GenAI tracing, model cards, CI with an LLM judge, canary → A/B → full, feedback loop.</li></ul>
+<p class="t">Use A2A between agents and MCP inside each agent; they complement, not compete.</p></div>
+</div>
+
+<h2 id="vs">Compare at a glance</h2>
+<div class="vs">
+<div><h3>HNSW vs IVF vs PQ</h3><table><tr><th></th><th>HNSW</th><th>IVF</th><th>PQ</th></tr>
+<tr><td>Idea</td><td>layered graph</td><td>k-means clusters</td><td>compressed codes</td></tr>
+<tr><td>Search</td><td>O(log n)</td><td>O((n/k)·d)</td><td>O(n·m)</td></tr>
+<tr><td>Recall</td><td>95-99%</td><td>90-95%</td><td>70-85%</td></tr>
+<tr><td>Cost</td><td>memory</td><td>training, nprobe</td><td>accuracy</td></tr></table></div>
+<div><h3>Which ranking metric?</h3><table><tr><th>Metric</th><th>Use when</th><th>Domain</th></tr>
+<tr><td>MRR</td><td>only the first hit matters</td><td>FAQ bot</td></tr>
+<tr><td>mAP</td><td>binary, must find all</td><td>legal clauses</td></tr>
+<tr><td>NDCG</td><td>graded relevance</td><td>e-commerce, news</td></tr>
+<tr><td>NDCG + R@K</td><td>quality + no misses</td><td>medical</td></tr></table></div>
+<div><h3>MCP vs A2A</h3><table><tr><th></th><th>MCP</th><th>A2A</th></tr>
+<tr><td>Connects</td><td>agent ↔ tools / data</td><td>agent ↔ agent</td></tr>
+<tr><td>Parts</td><td>host, client, server</td><td>Agent Card, task, artifact</td></tr>
+<tr><td>Primitives</td><td>tools, resources, prompts</td><td>Text / File / Data parts</td></tr>
+<tr><td>Transport</td><td>JSON-RPC, STDIO / HTTP</td><td>HTTP + JWT push</td></tr></table></div>
+<div><h3>Diagnose a bad RAG answer</h3><table><tr><th>Symptom</th><th>Fix</th></tr>
+<tr><td>context recall low</td><td>chunking, embeddings, top-K, query rewrite</td></tr>
+<tr><td>context precision low</td><td>add a reranker</td></tr>
+<tr><td>faithfulness low</td><td>forbid outside knowledge, cite per claim, lower temperature</td></tr>
+<tr><td>answer relevance low</td><td>prompt / query understanding</td></tr></table></div>
+</div>
+
+<h2>Exam reflexes</h2>
+<div class="exam"><ul>
+<li>Numericals: given → formula → substitute → steps → answer + meaning (the paper says so explicitly).</li>
+<li>If your number differs from a slide, show the working and write "slide value differs" (see the slips on the maths page).</li>
+<li>Scenario: name the problem (lost in the middle, position bias, N² integrations) → technique → why it fits these numbers.</li></ul></div>
+
+</main><script src="mobile.js" defer></script>
+</body></html>

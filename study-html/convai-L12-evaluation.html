@@ -37,7 +37,8 @@ nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
 .layout main{flex:1;min-width:0}
 @media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
 @media print{nav#side{display:none}.layout{display:block}}
-</style></head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#why">1. The one idea behind the whole lecture</a><a class="n2" href="#run">2. Retrieval metrics: did we fetch the right chunks?</a><a class="n3" href="#h1">Hit rate: &quot;did we get at least one good one?&quot;</a><a class="n3" href="#h2">Precision@K: &quot;of what I fetched, how much was good?&quot;</a><a class="n3" href="#h3">Recall@K: &quot;of all the good stuff that exists, how much did I fetch?&quot;</a><a class="n3" href="#h4">F1: one number balancing both</a><a class="n2" href="#rank">3. Ranking metrics: are the good chunks near the top?</a><a class="n3" href="#h5">MRR (Mean Reciprocal Rank): &quot;how soon is the first good one?&quot;</a><a class="n3" href="#h6">AP and mAP (mean Average Precision): &quot;are all good ones near the top?&quot;</a><a class="n3" href="#h7">NDCG: &quot;how close is my order to the perfect order?&quot;</a><a class="n3" href="#h8">Context Precision@K: precision, but rank-aware</a><a class="n3" href="#h9">Which one to pick?</a><a class="n2" href="#ctx">4. Context relevance and context recall</a><a class="n3" href="#h10">Context relevance: &quot;is what I fetched on-topic?&quot;</a><a class="n3" href="#h11">Context recall: &quot;did I fetch everything needed?&quot;</a><a class="n2" href="#triad">5. The RAG Triad: checking the answer</a><a class="n3" href="#h12">Faithfulness: &quot;is every claim backed by the chunks?&quot;</a><a class="n3" href="#h13">Answer relevancy: &quot;does the answer address the question?&quot;</a><a class="n3" href="#h14">Reading the numbers to find the bug [S469]</a><a class="n2" href="#judge">6. LLM-as-a-judge: who does the grading?</a><a class="n3" href="#h15">Good rubrics [S473]</a><a class="n3" href="#h16">The 4 judge biases [S474]</a><a class="n3" href="#h17">Cohen&#x27;s κ: is the judge actually agreeing with humans?</a><a class="n2" href="#agent">7. Agent metrics: did the agent do the job, and can we trust it?</a><a class="n3" href="#h18">Outcome vs trajectory [S480]</a><a class="n3" href="#h19">Why did it fail? 8 failure types (travel-agent examples) [S483-S485]</a><a class="n2" href="#bench">8. Benchmarks, human eval, product vs model</a><a class="n3" href="#h20">Product eval vs model eval [S443]</a><a class="n3" href="#h21">Benchmark problems [S490]</a><a class="n3" href="#h22">Human evaluation [S444-S445]</a><a class="n3" href="#h23">Building the eval dataset (golden set) [S442]</a><a class="n2" href="#sheet">9. Formula sheet</a><a class="n2" href="#try">Try it yourself</a></nav><main>
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="#why">1. The one idea behind the whole lecture</a><a class="n3" href="#h0">Why the old train/test recipe isn't enough [S439-S441]</a><a class="n2" href="#run">2. Retrieval metrics: did we fetch the right chunks?</a><a class="n3" href="#h1">Hit rate: &quot;did we get at least one good one?&quot;</a><a class="n3" href="#h2">Precision@K: &quot;of what I fetched, how much was good?&quot;</a><a class="n3" href="#h3">Recall@K: &quot;of all the good stuff that exists, how much did I fetch?&quot;</a><a class="n3" href="#h4">F1: one number balancing both</a><a class="n2" href="#rank">3. Ranking metrics: are the good chunks near the top?</a><a class="n3" href="#h5">MRR (Mean Reciprocal Rank): &quot;how soon is the first good one?&quot;</a><a class="n3" href="#h6">AP and mAP (mean Average Precision): &quot;are all good ones near the top?&quot;</a><a class="n3" href="#h7">NDCG: &quot;how close is my order to the perfect order?&quot;</a><a class="n3" href="#h8">Context Precision@K: precision, but rank-aware</a><a class="n3" href="#h9">Which one to pick?</a><a class="n2" href="#ctx">4. Context relevance and context recall</a><a class="n3" href="#h10">Context relevance: &quot;is what I fetched on-topic?&quot;</a><a class="n3" href="#h11">Context recall: &quot;did I fetch everything needed?&quot;</a><a class="n2" href="#triad">5. The RAG Triad: checking the answer</a><a class="n3" href="#h12">Faithfulness: &quot;is every claim backed by the chunks?&quot;</a><a class="n3" href="#h13">Answer relevancy: &quot;does the answer address the question?&quot;</a><a class="n3" href="#h14">Reading the numbers to find the bug [S469]</a><a class="n2" href="#judge">6. LLM-as-a-judge: who does the grading?</a><a class="n3" href="#h15">Good rubrics [S473]</a><a class="n3" href="#h16">The 4 judge biases [S474]</a><a class="n3" href="#h16b">Judges you can use, and which one when [S476]</a><a class="n3" href="#h17">Cohen's κ: is the judge actually agreeing with humans?</a><a class="n2" href="#agent">7. Agent metrics: did the agent do the job, and can we trust it?</a><a class="n3" href="#h18">Outcome vs trajectory [S480]</a><a class="n3" href="#h19">Why did it fail? 8 failure types (travel-agent examples) [S483-S485]</a><a class="n2" href="#bench">8. Benchmarks, human eval, product vs model</a><a class="n3" href="#h20">Product eval vs model eval [S443]</a><a class="n3" href="#h21">Benchmark problems [S490]</a><a class="n3" href="#h21b">Which benchmark measures what [S488-S489]</a><a class="n3" href="#h21c">Business KPIs for a customer-support bot [S491]</a><a class="n3" href="#h22">Human evaluation [S444-S445]</a><a class="n3" href="#h23">Building the eval dataset (golden set) [S442]</a><a class="n2" href="#sheet">9. Formula sheet</a><a class="n2" href="#try">Try it yourself</a></nav><main>
 <p><a href="index.html">&larr; Home</a> · <a href="convai.html#s12">full L12 in convai.html</a></p>
 <h1>Lecture 12: Evaluating LLM Systems, from zero</h1>
 <p class="mut">Slides S436 to S494 of the ConvAI deck. Slide numbers in [S…] = PDF page.</p>
@@ -61,6 +62,11 @@ Q4 = <b>8 marks</b>, shared by Session 12 (evaluation metrics) and Session 13 (b
 <h2 id="why">1. The one idea behind the whole lecture</h2>
 <div class="big">With a normal classifier you compare the prediction to the label and count. With an LLM the answer is free text, so "correct" is fuzzy. Instead, we break the system into parts and measure each part separately.</div>
 <p>Classifier: prediction "cat", label "cat" → correct. Easy accuracy. LLM: prediction "this is an image of a tabby cat", label "photograph of a cat". Right or wrong? No simple count works. <span class="mut">[S440]</span></p>
+<h3 id="h0">Why the old train/test recipe isn't enough <span class="mut">[S439-S441]</span></h3>
+<table><tr><th>Train</th><th>Eval</th><th>Test</th><th>Production</th></tr>
+<tr><td>acc 0.90</td><td>0.89</td><td>0.88</td><td>0.87</td></tr>
+<tr><td colspan="4">Train → eval drop = <b>overfitting</b> · eval → test = <b>domain shift</b> · test → prod = <b>drift</b> (production data keeps changing)</td></tr></table>
+<p>For LLMs it's worse, for three reasons [S440]: it's hard to define a number for free text; success is <b>qualitative</b>; and behaviour is so <b>diverse</b> that one aggregate score hides failures. So: <b>evaluation = evaluation data + evaluation metrics</b>, and a good evaluation is "<b>correlated with outcomes</b>", meaning it predicts real-world success after deployment [S441].</p>
 <p>A RAG chatbot has two halves. When the answer is bad, you need to know <b>which half</b> broke:</p>
 <svg viewBox="0 0 820 150" role="img"><title>RAG pipeline and where each metric looks</title>
 <rect class="r3" x="10" y="40" width="130" height="50" rx="8"/><text x="75" y="70" text-anchor="middle">User question</text>
@@ -98,6 +104,7 @@ Q4 = <b>8 marks</b>, shared by Session 12 (evaluation metrics) and Session 13 (b
 <div class="fm">F1 = 2 × P × R / (P + R) = 2 × 0.6 × 0.3 / 0.9 = 0.36 / 0.9 = 0.4</div>
 <div class="box trap"><b>Trap</b>Precision divides by <b>K</b> (what you fetched). Recall divides by <b>total relevant in the whole corpus</b> (10 here, not 5). Mixing these up is the most common mistake.</div>
 <div class="box trap"><b>Notice</b>None of these care about <b>order</b>. Docs relevant at ranks 1,3,5 or at 3,4,5 give the same precision. That's why section 3 exists.</div>
+<div class="box rem"><b>Semantic similarity metrics</b> <span class="mut">[S450]</span>Besides counts, retrieval can be scored by meaning: <b>cosine similarity</b> between query and chunk vectors, cos = (q · d) / (‖q‖ × ‖d‖), or <b>BERTScore</b>, which compares contextual BERT embeddings of two texts instead of exact words.</div>
 
 <!-- 3 -->
 <h2 id="rank">3. Ranking metrics: are the good chunks near the top?</h2>
@@ -124,6 +131,7 @@ B: relevant at 1 and 2 → (P@1 + P@2) / 2 = (1/1 + 2/2) / 2 = 1.0</div>
 <h3 id="h7">NDCG: "how close is my order to the perfect order?"</h3>
 <p>Each relevant item earns points, but points get <b>shrunk the lower it sits</b>. Then compare with the best possible order.</p>
 <ol><li><b>DCG</b> = sum over ranks of relevance / log(rank + 1).</li><li><b>IDCG</b> = the same thing for the ideal order (sort relevances high to low).</li><li><b>NDCG = DCG / IDCG</b>, always between 0 and 1.</li></ol>
+<p><b>Cumulative Gain</b> first [S453]: CG@k = plain sum of relevances = 0 + 1 + 1 = <b>2</b> for Scenario A. It ignores order (it is just the numerator of P@k). DCG adds the discount for rank.</p>
 <div class="box ex"><b>Binary example (Scenario A, relevances 0,1,1)</b> using log₂:
 <table><tr><th>rank r</th><th>rel</th><th>log₂(r+1)</th><th>rel / log</th></tr>
 <tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>2</td><td>1</td><td>1.585</td><td>0.631</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.5</td></tr></table>
@@ -226,6 +234,15 @@ Answer relevancy = 2.43 / 3 = 0.81</div>
 <tr><td>Authority</td><td>confident tone / citations score higher</td><td>verify claims against the reference</td></tr></table>
 <p>For important decisions, use a <b>panel</b> of different judges (PoLL). <span class="mut">[S474, S476]</span></p>
 
+<div class="box rem"><b>2026 practice</b> <span class="mut">[S472]</span>Score each answer on its own (pointwise), then compare the scores, instead of showing the judge both at once: this "post-hoc pairwise" has less position bias. And treat the judge as a <b>component, not an oracle</b>: it has a version, a cost, a latency, an error rate against humans, and its own regression tests.</div>
+<h3 id="h16b">Judges you can use, and which one when <span class="mut">[S476]</span></h3>
+<table><tr><th>Judge</th><th>Idea</th><th>Use for</th></tr>
+<tr><td>G-Eval</td><td>chain-of-thought + form-filling against a plain-English rubric</td><td>custom criteria, no ground truth (via DeepEval)</td></tr>
+<tr><td>Prometheus 2</td><td>open-weight judge, absolute and pairwise</td><td>self-hosting, cost control, data that can't leave</td></tr>
+<tr><td>PoLL (panel)</td><td>several small diverse judges vote</td><td>less single-model bias, cheaper than one frontier judge</td></tr>
+<tr><td>Ragas / DeepEval built-ins</td><td>ready prompts for faithfulness, relevancy, context precision/recall</td><td>standard RAG metrics</td></tr>
+<tr><td>Frontier model + your rubric</td><td>direct API call, versioned prompt</td><td>release gates</td></tr></table>
+<p><b>Tier by what the score decides:</b> cheap fast judge for continuous monitoring (sample, don't score every request); frontier judge or panel for a release gate.</p>
 <h3 id="h17">Cohen's κ: is the judge actually agreeing with humans?</h3>
 <p>Raw agreement looks good even by luck. κ removes the luck part. <span class="mut">[S475]</span></p>
 <div class="box ex"><b>Slide example: 100 answers, human vs judge</b>
@@ -253,6 +270,7 @@ Answer relevancy = 2.43 / 3 = 0.81</div>
 <tr><td>Cost per successful task</td><td>total spend / successes (not / attempts)</td></tr>
 <tr><td>pass^k</td><td>chance it succeeds <b>all k</b> times in a row</td></tr>
 <tr><td>Escalation rate</td><td>share handed to a human</td></tr></table>
+<p class="mut">The deck groups the first four as the <b>agentic evaluation matrix</b> [S479]: functional reliability (tool-call accuracy), goal alignment (TSR), efficiency (steps per goal), state consistency (memory retention). MMLU-style benchmarks measure knowledge, not whether an agent calls tools correctly. Also tracked [S481]: <b>tokens per task</b> (mean and p95) and <b>time to completion at p95</b> ("means hide the long tail users abandon on"). Always report mean ± spread over several runs: single-run agent scores are inflated by about 5-15 points.</p>
 
 <div class="box ex"><b>Worked example: 200 tasks</b> <span class="mut">[S482]</span>
 <div class="fm">TSR             = 146 / 200          = 0.73
@@ -281,6 +299,10 @@ A 73% agent succeeds 5 times in a row only 21% of the time.</div>
 <tr><td>Premature termination</td><td>books flight, never sends itinerary</td></tr>
 <tr><td>Runaway cost</td><td>searches hotels forever</td></tr>
 <tr><td>Policy violation</td><td>books business class against company policy</td></tr></table>
+<div class="box ex"><b>Reading the taxonomy</b> <span class="mut">[S484]</span>TSR = 73%, so 27% failed. Tagging each failure gives: planning 8% · tool selection 4% · schema 3% · recovery 5% · context loss 2% · premature termination 2% · runaway cost 1% · policy 2%.
+<div class="fm">8 + 4 + 3 + 5 + 2 + 2 + 1 + 2 = 27%  ✓ (= 100 − 73)
+planning is 8/27 = 30% of all failures → fix planning first</div>
+The total says how often; the distribution says <b>where</b> to work.</div>
 
 <!-- 8 -->
 <h2 id="bench">8. Benchmarks, human eval, product vs model</h2>
@@ -294,10 +316,29 @@ A 73% agent succeeds 5 times in a row only 21% of the time.</div>
 <ul><li><b>Saturation</b>: most models score ~90%, so differences are noise (MMLU).</li>
 <li><b>Contamination</b>: test questions leaked into training data. Defences: LiveBench (monthly refresh), private holdouts (HLE, ARC-AGI-2).</li>
 <li>Pick the benchmark for the job: for a support agent use τ²-Bench / BFCL, not MMLU. <span class="mut">[S488]</span></li></ul>
+<h3 id="h21b">Which benchmark measures what <span class="mut">[S488-S489]</span></h3>
+<table><tr><th>Need</th><th>Benchmarks</th></tr>
+<tr><td>General knowledge</td><td>MMLU → MMLU-Pro (both saturated near the top)</td></tr>
+<tr><td>Expert science / frontier</td><td>GPQA Diamond; Humanity's Last Exam (~47% best vs ~90% experts)</td></tr>
+<tr><td>Fluid reasoning</td><td>ARC-AGI-2 (top private score 24%)</td></tr>
+<tr><td>Contamination-resistant</td><td>LiveBench, LiveCodeBench, FrontierMath</td></tr>
+<tr><td>Coding and agents</td><td>SWE-bench Verified, GAIA, OSWorld, WebArena</td></tr>
+<tr><td>Tools and business agents</td><td>BFCL V4 (function calling), τ²-Bench (multi-turn + policy), METR time horizons</td></tr>
+<tr><td>Human preference</td><td>LMArena / Chatbot Arena, MT-Bench (appeal ≠ correctness)</td></tr>
+<tr><td>Retrieval</td><td>BEIR (zero-shot, NDCG@10), MTEB (embedding models), MIRACL (18 languages)</td></tr>
+<tr><td>RAG hallucination / end-to-end</td><td>RAGTruth, RAGBench; CRAG, LegalBench-RAG; FRAMES, RULER (long context vs RAG)</td></tr></table>
+<p>Use benchmarks to <b>shortlist three</b> candidates, then decide on your own golden set [S489].</p>
+<h3 id="h21c">Business KPIs for a customer-support bot <span class="mut">[S491]</span></h3>
+<table><tr><th>Satisfaction</th><th>Quality &amp; latency</th><th>Accuracy</th><th>Deflection</th><th>ROI</th></tr>
+<tr><td>CSAT score, NPS / loyalty, Customer Effort Score, sentiment</td><td>response time, time to resolution, average handling time, resolution rate</td><td>avoiding hallucinations, comprehension, intent-recognition confidence, RQI</td><td>ticket reduction, time savings, number of cases</td><td>revenue growth, cost savings, conversion rate, profitability</td></tr></table>
+<p>These measure whether users are happy and the bot pays for itself, not only whether it is correct.</p>
 <h3 id="h22">Human evaluation <span class="mut">[S444-S445]</span></h3>
 <p>Forms: Likert 1-5, yes/no preference, fine-grained 0-1 score. Limits: quality varies, expensive, slow. So: automate most, check some by hand.</p>
 <h3 id="h23">Building the eval dataset (golden set) <span class="mut">[S442]</span></h3>
 <p>Take it from real traffic, cover all intents (coverage beats volume), synthesise then human-review, 50-200 labels to calibrate a judge, freeze and version it, keep a slice of past failures.</p>
+
+<div class="box rem"><b>Best practices</b> <span class="mut">[S492]</span>(1) Combine automated metrics with human review. (2) Align metrics with product goals, not tool defaults. (3) Evaluate every sprint. (4) Monitor live systems for drift. (5) Audit regularly for safety and fairness.</div>
+<div class="box rem"><b>Six takeaways</b> <span class="mut">[S493]</span>Data before metrics (a versioned golden set from real traffic) · evaluate retrieval and generation separately (RAG Triad) · NDCG for graded, mAP for binary, MRR when one hit is enough · design, debias and validate the judge (κ) · agents need trajectory and pass^k, not just success · benchmarks shortlist, product evals decide.</div>
 
 <!-- 9 -->
 <h2 id="sheet">9. Formula sheet</h2>
@@ -315,6 +356,7 @@ A 73% agent succeeds 5 times in a row only 21% of the time.</div>
 <tr><td>Faithfulness</td><td>answer claims supported / answer claims</td></tr>
 <tr><td>Answer relevancy</td><td>mean cosine(generated questions, real question)</td></tr>
 <tr><td>Cohen's κ</td><td>(Pₒ − Pₑ) / (1 − Pₑ)</td></tr>
+<tr><td>CG@K</td><td>Σ rel (no rank discount)</td></tr>
 <tr><td>Cost per success</td><td>total spend / successful tasks</td></tr>
 <tr><td>pass^k</td><td>p<sup>k</sup></td></tr></table>
 
@@ -339,4 +381,12 @@ Pₑ = 0.50 × 0.55 + 0.50 × 0.45 = 0.275 + 0.225 = 0.50
 <div class="fm">Faithfulness = 4/6 = 0.67 (hallucinating, below 0.70)
 Context recall = 3/5 = 0.60 (retriever missing facts)
 Fix the retriever first: upstream before generation.</div></details>
-</main></div></body></html>
+<details><summary>6. An agent's eval: TSR 80%. Failures tagged: planning 6%, tool selection 5%, recovery 4%, context loss 3%, policy 2%. Do they add up? Which to fix first, and what share of failures is it?</summary>
+<div class="fm">6 + 5 + 4 + 3 + 2 = 20% = 100 − 80  ✓
+planning = 6/20 = 30% of failures → fix planning first</div></details>
+<details><summary>7. A model scores 0.91 on train, 0.90 on eval, 0.82 on test and 0.74 in production. Name each drop.</summary>
+<div class="fm">train → eval  (−0.01): overfitting, small
+eval  → test  (−0.08): domain shift
+test  → prod  (−0.08): drift → monitor live and refresh the golden set</div></details>
+</main></div><script src="mobile.js" defer></script>
+</body></html>

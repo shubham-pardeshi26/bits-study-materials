@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs for GenAI: glance sheet</title>
+<link rel="stylesheet" href="glance.css">
+<link rel="stylesheet" href="mobile.css">
+</head><body><main>
+<header>
+<h1>LLMs for GenAI · glance sheet</h1>
+<p class="meta">End-sem: open book, 35 marks, 2.5 h, 6 Qs. Both real papers use the same 6 slots: <b>Q1 agents</b> (pattern + memory) · <b>Q2 security / bias</b> · <b>Q3 evaluation numerical</b> (BLEU / ROUGE / RAGAS / PPL) · <b>Q4 inference</b> (quantization / speculative) · <b>Q5 prompting pipelines</b> · <b>Q6 RAG retrieval</b>. Key = name + distinguishing feature + "common wrong answer".</p>
+<p class="links"><a href="index.html">⌂ Home</a><a href="pre-mid/llm-genai.html">CS 1-8 full</a><a href="llm-genai.html">CS 9-15 full</a><a href="llm-genai-maths.html">Every numerical</a><a href="llm-genai-practice-sets.html">Practice sets</a></p>
+</header>
+<nav class="jump" aria-label="Jump to">
+<a href="#top12" style="--c:#c2410c">Top 12</a><a href="#fx" style="--c:#c2410c">Formulas</a>
+<a href="#pre" style="--c:#2563eb">CS 1-8</a><a href="#cs9" style="--c:#7c3aed">CS 9-10 prompting</a><a href="#cs11" style="--c:#0d9488">CS 11 RAG</a><a href="#cs12" style="--c:#b45309">CS 12 alignment</a><a href="#cs13" style="--c:#be185d">CS 13 agents</a><a href="#cs14" style="--c:#4d7c0f">CS 14 eval</a><a href="#cs15" style="--c:#dc2626">CS 15 security</a><a href="#vs" style="--c:#555">Compare</a>
+</nav>
+
+<h2 id="top12">If you remember only 12 things</h2>
+<div class="top"><ol>
+<li><b>Attention</b> = softmax(QKᵀ/√d_k)V, d_k = d/h; encoder = MLM (BERT), decoder = CLM (GPT), enc-dec = cross-attention (T5).</li>
+<li><b>Chinchilla</b>: ~20 tokens per parameter, scale model and data equally (Kaplan: model first). Llama-3-8B over-trained ~94×.</li>
+<li><b>LoRA</b>: h = Wx + (α/r)BAx, B = 0, A random, r(d_in + d_out) params; <b>QLoRA</b> = NF4 base + bf16 LoRA + double quant + paged optimisers.</li>
+<li><b>Inference</b>: prefill compute-bound, decode memory-bound; KV per token = 2·L·kv_heads·d_head·bytes; GQA / MLA shrink it.</li>
+<li><b>Speculative decoding</b> is exact: keep if q ≤ p, else reject with prob 1 − p/q.</li>
+<li><b>Prompting</b>: role, instruction, context, examples, format, delimited input; CoT, self-consistency, ToT, ReAct, step-back.</li>
+<li><b>Pipelines</b>: chaining + gates, decomposition, routing; structured output: manual &lt; JSON mode &lt; constrained decoding; verify L1-L3.</li>
+<li><b>RAG</b>: offline chunk → embed → index; online embed query (same model) → top-k → rerank → prompt. Hybrid BM25 + dense via RRF.</li>
+<li><b>Alignment</b>: RM (Bradley-Terry) + PPO (4 models, KL) → GRPO (no critic, group advantage) → DPO (2 models, no RM, no RL).</li>
+<li><b>Agent</b> = model + harness; patterns: subagents, skills, handoffs, router (± synthesis); memory: working, episodic, semantic, procedural, shared.</li>
+<li><b>Eval</b>: PPL = e^NLL; BLEU (precision, BP) for translation; ROUGE (recall) for summaries; RAG metrics; LLM judge validated on ~100.</li>
+<li><b>Security</b>: direct vs indirect injection; jailbreaks; RAG poisoning (PoisonedRAG ~5 docs vs Phantom 1 + trigger); OWASP LLM Top 10.</li>
+</ol></div>
+
+<h2 id="fx">Formulas and numbers</h2>
+<div class="fx">
+<div><b>Weights memory</b>params × bits/8 · 7B: 28 / 14 / 7 / 3.5 GB (FP32 / 16 / 8 / 4-bit)</div>
+<div><b>KV cache</b>2 × L × kv_heads × d_head × bytes per token · Llama-2-7B: 0.5 MB/token, 2.0 GB at 4K</div>
+<div><b>Quantization</b>symmetric s = (2^(b−1)−1)/absmax, x_q = round(s·x); asymmetric adds a zero-point</div>
+<div><b>LoRA</b>r(d_in + d_out) · 240,000 vs 200 M · adapter 1,024 × 24 × 2 = 49,152</div>
+<div><b>MoE</b>Mixtral 47B total / 13B active · memory needs all 47B</div>
+<div><b>Scaling</b>8B × 20 = 160B tokens (Chinchilla) · 10× compute → 3.1× model, 3.1× data</div>
+<div><b>Top-p</b>keep the smallest set with Σp ≥ p, renormalise · temperature reshapes first</div>
+<div><b>BM25 (LLM form)</b>IDF = log₁₀(N/df) · TF = f(k+1)/(f + k(1−b+b|D|/avg)), k 1.5, b 0.75</div>
+<div><b>RRF</b>Σ 1/(60 + rank) · chunk found by both lists beats one top of a single list</div>
+<div><b>Token budget</b>chunks = (context − system − query − history − generation) ÷ chunk size</div>
+<div><b>Reward model</b>L = −ln σ(r_w − r_l) · margin −0.2 → 0.80</div>
+<div><b>DPO</b>L = −ln σ(β[(ln πθ_w − ln πref_w) − (ln πθ_l − ln πref_l)])</div>
+<div><b>GRPO</b>A = (r − mean)/std · 17×24: rewards 1,1,0,0 → ±1.0</div>
+<div><b>PPO</b>clip ratio to [1−ε, 1+ε]; reward R = r − β·KL</div>
+<div><b>Perplexity</b>e^(mean NLL) · 1.80 → 6.05, 1.85 → 6.36 (+5%) · min 1, lower better</div>
+<div><b>BLEU</b>BP · exp(Σ wₙ ln pₙ), clipped; BP = e^(1 − r/c) if c ≤ r</div>
+<div><b>ROUGE</b>n-gram recall (F1 reported); ROUGE-L = LCS</div>
+<div><b>RAG metrics (maternity)</b>context precision 0.50 (relevant ÷ k) · recall 1.00 · faithfulness 0.75 · correctness F1 0.67</div>
+<div><b>Judge margin</b>1.96 × √(p(1−p)/n)</div>
+<div><b>Self-consistency</b>N samples (temp &gt; 0), majority vote · costs N×</div>
+</div>
+
+<h2>Lecture cards</h2>
+<div class="cards">
+<div class="card" id="pre" style="--c:#2563eb"><h3><span>CS 1-3</span>Foundations, pre-training, architecture</h3><ul>
+<li>E is |V| × d; LM head = Eᵀ; tying saves |V| × d params; the embedding "matmul" is a row lookup.</li>
+<li>BPE merges the most frequent pair; tiktoken byte-level; SentencePiece marks spaces with ▁.</li>
+<li>Pre-training: dedupe, perplexity-band filter, quality classifier, anneal on clean maths / code.</li>
+<li>Continued pre-training: low LR, warm-up, replay (~75/25), EWC.</li>
+<li>RMSNorm (no mean, 7-15% faster), pre-norm; RoPE rotates Q, K (relative m − n); SwiGLU (3 matrices); MoE router top-k, capacity, overflow via residual.</li></ul>
+<p class="t">More heads ≠ more compute (d_k shrinks). max_new_tokens ≠ context limit. RMSNorm does not centre data.</p></div>
+
+<div class="card" style="--c:#2563eb"><h3><span>CS 4-5</span>Fine-tuning, PEFT, efficiency</h3><ul>
+<li>IFT data: human, template, synthetic (Self-Instruct, 175 seeds), hybrid; JSONL + the model's chat template.</li>
+<li>PEFT: addition (adapters, prompt / prefix), selective, reparameterisation (LoRA). Merging = one model, no extra cost.</li>
+<li>FlashAttention: exact, IO-aware tiling in SRAM; no n × n matrix in HBM.</li>
+<li>MQA / GQA share K, V heads (8 → 2 = 4×); MLA caches a latent (576 vs 32,768).</li>
+<li>PagedAttention: fixed KV blocks + block table (no fragmentation). Distillation: response (any teacher) vs logit (KL, open teacher).</li></ul>
+<p class="t">FlashAttention doesn't shrink the KV cache. QLoRA adapters are bf16, not 4-bit. W4A16 saves memory, not compute.</p></div>
+
+<div class="card" id="cs9" style="--c:#7c3aed"><h3><span>CS 9-10</span>Prompt engineering and pipelines</h3><ul>
+<li>ICL adapts via examples, weights frozen; biases: order, recency, majority label.</li>
+<li>CoT for multi-step tasks; self-consistency votes; ToT branches and prunes; ReAct grounds with tools; step-back, reflection, PAL (code).</li>
+<li>Chat template: role / content messages → model-specific string (apply_chat_template). Delimiters separate instructions from data.</li>
+<li>Function calling: name + description + JSON schema → model emits a call → app executes → loop with a step cap.</li>
+<li>Tables in: serialise (markdown / JSON / CSV) trade-off tokens vs accuracy.</li>
+<li>Prompt optimisation (APE, OPRO, DSPy, GEPA); test-time compute (best-of-N, long thinking); context engineering.</li></ul>
+<p class="t">CoT doesn't help simple classification. Reflection needs external feedback to work. JSON mode ≠ schema compliance.</p></div>
+
+<div class="card" id="cs11" style="--c:#0d9488"><h3><span>CS 11</span>Retrieval-augmented generation</h3><ul>
+<li>Chunking: fixed, sliding window, sentence, recursive, semantic, parent-child, structure-aware. Overlap = size − stride.</li>
+<li>Sparse (BM25: exact IDs, explainable) vs dense (bi-encoder DPR: meaning) → hybrid with RRF.</li>
+<li>Exact (flat) search up to ~100K vectors; ANN (HNSW, IVF) beyond. Vector index ≠ vector DB (metadata, updates).</li>
+<li>Two-stage: recall (bi-encoder top-100) then precision (cross-encoder → top-5).</li>
+<li>Hit rate@k = queries with the answer in top-k ÷ queries (no LLM needed).</li>
+<li>Failures: confident but wrong (stale chunk → fix the index) vs context ignored (fix prompt / order).</li></ul>
+<p class="t">Embed the query with the SAME model as the chunks. A bigger top-k is not free: tokens, noise, lost in the middle.</p></div>
+
+<div class="card" id="cs12" style="--c:#b45309"><h3><span>CS 12</span>Alignment / preference tuning</h3><ul>
+<li>Preference pairs from humans or AI; RM = SFT copy + scalar head, Bradley-Terry loss.</li>
+<li>RLHF (InstructGPT): SFT → RM → PPO with KL to the reference; 4 models in memory (policy, critic, RM, ref).</li>
+<li>PPO: clipped probability ratio ("proximal"); reward hacking held back by the KL penalty.</li>
+<li>GRPO: G samples per prompt, group-relative advantage, no critic. RLVR: verifiable rewards (maths answer, unit tests, Lean).</li>
+<li>DPO: "your LM is secretly a reward model"; loss on pairs with a frozen reference; no RM, no RL.</li></ul>
+<p class="t">GRPO is RLHF only when its reward comes from a human-preference RM. DPO still needs πref.</p></div>
+
+<div class="card" id="cs13" style="--c:#be185d"><h3><span>CS 13</span>Agents and multi-agent systems</h3><ul>
+<li>Agent = LLM + cognition, action (tools), memory, perception; harness view: Agent = Model + Harness.</li>
+<li><b>Subagents</b> (stateless specialists, parallel) · <b>Skills</b> (load instructions on demand) · <b>Handoffs</b> (state passes, sequential) · <b>Router</b> (one specialist, or several then synthesis).</li>
+<li>Memory: working (context), semantic cache, procedural (rules), episodic (vector DB), semantic (KV / DB / RAG), shared (ACID).</li>
+<li>Fact → semantic; resemblance → episodic; skill → procedural.</li>
+<li>Standards: MCP (tools), A2A (agent comms); evals: AgentBench, WebArena, AgentDojo.</li></ul>
+<p class="t">Multi-agent hurts on tightly coupled tasks (context loss, cost). Router token cost vs subagents: count the extra calls.</p></div>
+
+<div class="card" id="cs14" style="--c:#4d7c0f"><h3><span>CS 14</span>Evaluating LLMs and applications</h3><ul>
+<li>Model eval (benchmarks: MMLU-Pro, GSM8K, HumanEval pass@k, IFEval, GPQA, TruthfulQA, LMArena) vs system eval.</li>
+<li>Translation → BLEU / chrF / COMET; summaries → ROUGE + judge; code → pass@k; RAG → faithfulness, correctness, context P / R; agents → task success, pass^k.</li>
+<li>BERTScore / METEOR give paraphrase credit, but still need a reference.</li>
+<li>Judge: one criterion, reasoning then PASS / FAIL; swap order; cross-family; validate on ~100 answers.</li>
+<li>Production: golden set in CI, judge a 1-2% live sample, feed failures back.</li></ul>
+<p class="t">Compare perplexity only with the same tokenizer and text. LLM context precision here = plain relevant ÷ k (RAGAS is rank-aware).</p></div>
+
+<div class="card" id="cs15" style="--c:#dc2626"><h3><span>CS 15</span>Security and safety</h3><ul>
+<li>Security (attacks: injection, jailbreak, poisoning, data leaks) vs safety (hallucination, bias, toxicity).</li>
+<li>Injection: direct (user) vs indirect (planted in data) → backend access control, delimiting, least-privilege tools.</li>
+<li>Jailbreaks: prompt-level, token-level, past tense, Crescendo, VLM, many-shot.</li>
+<li>RAG poisoning: PoisonedRAG (~5 docs per question) vs Phantom (1 doc + trigger).</li>
+<li>Guardrails (runtime checks) vs red teaming (3 levels, pre-release) vs safety tuning; use all.</li>
+<li>Hallucination fixes: allow "I don't know", CoT verification, best-of-N, worker / reviewer, grounding; bias: counterfactual swap tests.</li></ul>
+<p class="t">Guardrails ≠ safety training. "Fairness through unawareness" (dropping the attribute) fails.</p></div>
+</div>
+
+<h2 id="vs">Compare at a glance</h2>
+<div class="vs">
+<div><h3>PPO vs GRPO vs DPO</h3><table><tr><th></th><th>PPO-RLHF</th><th>GRPO</th><th>DPO</th></tr>
+<tr><td>Models</td><td>policy, critic, RM, ref</td><td>policy, RM/verifier, ref</td><td>policy, ref</td></tr>
+<tr><td>Advantage</td><td>critic</td><td>group mean / std</td><td>none (direct loss)</td></tr>
+<tr><td>RL?</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td>Best for</td><td>classic RLHF</td><td>reasoning, maths, code</td><td>simple, stable tuning</td></tr></table></div>
+<div><h3>Multi-agent patterns</h3><table><tr><th>Pattern</th><th>Pick when</th></tr>
+<tr><td>Subagents</td><td>distinct domains, parallel, fixed set</td></tr>
+<tr><td>Skills</td><td>many procedures, small context</td></tr>
+<tr><td>Handoffs</td><td>sequential, stateful, one conversation</td></tr>
+<tr><td>Router</td><td>verticals; + synthesis for multi-source questions</td></tr></table></div>
+<div><h3>Sparse vs dense vs reranker</h3><table><tr><th></th><th>BM25</th><th>Bi-encoder</th><th>Cross-encoder</th></tr>
+<tr><td>Strength</td><td>exact terms, IDs</td><td>meaning, synonyms</td><td>precise pair scoring</td></tr>
+<tr><td>Speed</td><td>fast</td><td>fast (precomputed)</td><td>slow (per pair)</td></tr>
+<tr><td>Stage</td><td>recall</td><td>recall</td><td>rerank top-100 → 5</td></tr></table></div>
+<div><h3>Efficiency tricks: what each fixes</h3><table><tr><th>Trick</th><th>Fixes</th><th>Doesn't fix</th></tr>
+<tr><td>FlashAttention</td><td>HBM traffic, speed</td><td>KV size, FLOPs</td></tr>
+<tr><td>GQA / MLA</td><td>KV cache memory</td><td>n × n scores</td></tr>
+<tr><td>PagedAttention</td><td>KV fragmentation</td><td>KV size</td></tr>
+<tr><td>Speculative</td><td>decode latency</td><td>output (stays exact)</td></tr>
+<tr><td>Quantization</td><td>weight memory</td><td>compute (unless W8A8)</td></tr></table></div>
+</div>
+
+<h2>Exam reflexes</h2>
+<div class="exam"><ul>
+<li>Each answer: <b>name + distinguishing feature + the common wrong answer</b> (e.g. "Handoffs, not Router: the state must carry over").</li>
+<li>Numericals: write the log base (BLEU, PPL, DPO = ln; BM25 slide = log₁₀).</li>
+<li>Pick the pattern or metric from the scenario's constraint (parallel? stateful? graded relevance? reference available?).</li></ul></div>
+
+</main><script src="mobile.js" defer></script>
+</body></html>

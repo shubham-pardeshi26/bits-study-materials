@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API-Driven Cloud Native: glance sheet</title>
+<link rel="stylesheet" href="glance.css">
+<link rel="stylesheet" href="mobile.css">
+</head><body><main>
+<header>
+<h1>API-Driven Cloud Native Solutions · glance sheet</h1>
+<p class="meta">Comprehensive exam: open book, 35%, 2.5 h, 6 Qs (6+6+9+6+4+4). Modules 1-5, all 16 lectures. Real May-26 paper: agree/disagree, gRPC .proto, kubectl sequence, two chatbot approaches, 4 analytics on a table, LLM hyperparameters.</p>
+<p class="links"><a href="index.html">⌂ Home</a><a href="pre-mid/api.html">L1-7 full</a><a href="api.html">L8-16 full</a><a href="api-question-papers.html">Real paper + mocks</a></p>
+</header>
+<nav class="jump" aria-label="Jump to">
+<a href="#top12" style="--c:#16a34a">Top 12</a><a href="#fx" style="--c:#16a34a">Numbers</a>
+<a href="#l1" style="--c:#2563eb">L1 APIs</a><a href="#l2" style="--c:#0d9488">L2-3 Cloud native</a><a href="#l4" style="--c:#b45309">L4-5 Data</a><a href="#l6" style="--c:#7c3aed">L6-7 Pipelines/ML</a>
+<a href="#l8" style="--c:#2563eb">L8 AI APIs</a><a href="#l9" style="--c:#0d9488">L9 LLMs</a><a href="#l10" style="--c:#b45309">L10-11 OpenAI/RAG</a><a href="#l12" style="--c:#be185d">L12 Docker/K8s</a><a href="#l13" style="--c:#4d7c0f">L13 Analytics</a><a href="#l14" style="--c:#c2410c">L14-16 IoT</a><a href="#vs" style="--c:#555">Compare</a>
+</nav>
+
+<h2 id="top12">If you remember only 12 things</h2>
+<div class="top"><ol>
+<li><b>REST</b> = resources + HTTP verbs; <b>GraphQL</b> = one query, exact fields (query / mutation); <b>gRPC</b> = protobuf over HTTP/2, internal.</li>
+<li><b>Status codes:</b> 200 OK, 201 Created, 400 bad request, 401 not authenticated, 403 not allowed, 404 not found, 500 server.</li>
+<li><b>SemVer X.Y.Z</b>: breaking → major, feature → minor, fix → patch.</li>
+<li><b>Cloud-native</b> = Agile + DevOps + microservices + containers + cloud (enabled → based → native).</li>
+<li><b>Docker:</b> Dockerfile → <code>build</code> → image (immutable template) → <code>run</code> → container. <b>Pod</b> = smallest K8s unit.</li>
+<li><b>K8s flow:</b> kubectl → API server → etcd → controller (ReplicaSet) → scheduler → kubelet → container. Desired vs actual = self-healing.</li>
+<li><b>Deployments:</b> basic (all at once), ramped (K8s default), blue/green (flip), canary (small group first).</li>
+<li><b>4 analytics:</b> descriptive (what), diagnostic (why), predictive (will), prescriptive (do); cognitive = reasons.</li>
+<li><b>Gen 3 ML</b> = pre-trained models via APIs, pay-per-use. HF: task → model → dataset; <code>pipeline()</code>.</li>
+<li><b>LLM knobs:</b> temperature 0.2-0.3 factual / 0.8 creative; top_p nucleus (0.7); max_tokens caps output; stream = live.</li>
+<li><b>RAG 6 stages:</b> load → split (1000/100) → embed + FAISS → retrieve top-10 → answer → chat. RAG for changing facts, fine-tune for style.</li>
+<li><b>IoT 4 layers:</b> sensing → network → processing → application; <b>edge</b> = process near the source; gateway translates MQTT / CoAP / HTTP.</li>
+</ol></div>
+
+<h2 id="fx">Numbers and formulas</h2>
+<div class="fx">
+<div><b>Tokens</b>context limit = input + output (4,096 example); "What is the capital of India?" + answer = 12</div>
+<div><b>GPT-3</b>175 B parameters · SLM = thousands to a few million (slide) · Phi-4-multimodal 5.6 B</div>
+<div><b>Chunking (L11 demo)</b>1,000 chars, 100 overlap, top-10 chunks, OpenAI embeddings, FAISS, GPT-4</div>
+<div><b>Fine-tuning data</b>JSONL: <code>{"messages":[system, user, assistant]}</code>, one example per line</div>
+<div><b>Imputation</b>mean (stable range) 22.95 · median (outliers) 40 not 131 · mode (categorical) ON</div>
+<div><b>Boxplot</b>IQR = Q3 − Q1; fences Q1 − 1.5·IQR, Q3 + 1.5·IQR (PM2.5: 0 and 80)</div>
+<div><b>COVID discharge (predictive)</b>1,233 patients, best Random Forest 92%</div>
+<div><b>Parking (OpenRemote)</b>1246 / 1275 = 97.7% occupied → "Almost Full" rule</div>
+<div><b>Big data 5 Vs</b>Volume, Velocity, Variety (types), Veracity (trust), Value</div>
+<div><b>Common Crawl</b>250 B+ pages, 17 yrs, 3-5 B new pages / month</div>
+</div>
+
+<h2>Lecture cards</h2>
+<div class="cards">
+<div class="card" id="l1" style="--c:#2563eb"><h3><span>L1</span>APIs: HTTP, OpenAPI, REST, GraphQL, gRPC</h3><ul>
+<li>API = contract between service and clients. <b>Sync</b>: REST, gRPC, GraphQL; <b>async</b>: Kafka, RabbitMQ, SQS.</li>
+<li>HTTP API = endpoint + request (verb) + response (JSON/XML + status).</li>
+<li><b>OpenAPI</b> (ex-Swagger) describes HTTP APIs → docs, client code, tests; FastAPI serves <code>/docs</code>.</li>
+<li>REST (Fielding 2000): every content is a resource with a URI; drawback = many calls for nested data.</li>
+<li>GraphQL (Facebook 2015): SDL schema, one <code>/graphql</code> endpoint, <b>query</b> reads, <b>mutation</b> writes.</li>
+<li>gRPC (Google 2015): <code>.proto</code> → <code>protoc</code> → stubs in 10+ languages; fast, not for browsers.</li>
+<li>Versioning when breaking: format, type, rename, remove, new required field.</li></ul>
+<p class="t">proto3 has no <code>int</code> (slide S521 uses it): write int32 / int64 / float / string. Adding an optional field is not breaking.</p></div>
+
+<div class="card" id="l2" style="--c:#0d9488"><h3><span>L2-3</span>Cloud native, microservices, serverless, DevOps</h3><ul>
+<li>Enabled (legacy + some cloud) → based (lift and shift) → <b>native</b> (built for cloud).</li>
+<li>Microservice = one business capability, own pipeline, deploy and scale independently.</li>
+<li>Serverless stack = Lambda (compute) + DynamoDB (DB) + API Gateway (HTTP). Cons: lock-in, <b>cold start</b>, long jobs.</li>
+<li>CI = merge + test often; continuous <b>delivery</b> = manual approval to prod; <b>deployment</b> = automatic.</li>
+<li>GitOps = Git is the single source of truth (ArgoCD, Flux). CNCF: Kubernetes, Prometheus, Helm.</li>
+<li>Cases: Flipkart BBD crash (monolith), Hotstar 25.3 M concurrent users, Prime Video back to monolith (−90% cost).</li></ul>
+<p class="t">"Hosted on AWS" ≠ cloud-native. Serverless still has servers. Docker builds containers; Kubernetes orchestrates them.</p></div>
+
+<div class="card" id="l4" style="--c:#b45309"><h3><span>L4-5</span>Big data, data science, DataOps</h3><ul>
+<li>Analytics life cycle, 9 stages: business case → identify → acquire / filter → extract → <b>validate + clean (5)</b> → aggregate → <b>analyse (7)</b> → visualise → use.</li>
+<li>Methodologies: CRISP-DM, SEMMA, DASC-PM, big-data life cycle.</li>
+<li><b>DataOps</b> = Agile + Lean + Analytics + DevOps. Principles: collaboration, automation, quality built in, fast feedback, continuous improvement.</li>
+<li>Quality gates: schema, completeness, validity, uniqueness, reconciliation → fail fast, quarantine, notify.</li>
+<li>Observability: freshness, volume, distribution, lineage, reliability. Version code + data + environment + parameters.</li></ul>
+<p class="t">Veracity = trust, not size. DataOps is practices + culture; Airflow / Prefect / Dagster are only tools.</p></div>
+
+<div class="card" id="l6" style="--c:#7c3aed"><h3><span>L6-7</span>Prefect pipelines, ML, MLOps</h3><ul>
+<li>Prefect: <b>flow</b> ⊃ tasks; <b>deployment</b> = scheduled flow config; worker polls a work pool; REST API for runs.</li>
+<li>Safe tasks: retries (transient errors), caching, timeouts, idempotency. CI with GitHub Actions.</li>
+<li>ML changes <b>data + model + code</b>; workflow: develop → version → deploy → monitor → retrain.</li>
+<li>Gen 1 basic ML · Gen 2 deep learning · Gen 3 transfer learning / transformers.</li>
+<li>SEMMA = Sample, Explore, Modify, Model, Assess. MLflow = tracking, registry, serving. SageMaker Canvas (no-code) vs Studio (IDE).</li></ul>
+<p class="t">High bias = underfit, high variance = overfit. A deployment is not a flow run (one deployment, many runs).</p></div>
+
+<div class="card" id="l8" style="--c:#2563eb"><h3><span>L8</span>AI and cognitive services</h3><ul>
+<li>Cognitive services (Azure / AWS / GCP): pre-trained, REST + SDK, <b>no data and no training</b> from you. Types: language, speech, vision, decision, Azure OpenAI.</li>
+<li>Kaggle = Gen 1/2 datasets; <b>Hugging Face</b> = Gen 3 models + datasets (Git-based hub), APIs for inference.</li>
+<li>Model choice (no single answer): problem → task → sub-task → model size → metrics → test with Inference Providers.</li>
+<li>Model card = performance, intended use, limits, training data.</li>
+<li>NLU (syntax, semantics, intent; NER under semantic analysis) vs NLG (Markov, RNN, LSTM, transformers).</li>
+<li>CV: detection, face recognition, classification, restoration, tracking (frames), scene reconstruction, colourisation. ASR: features → acoustic → language → decode.</li></ul>
+<p class="t">Sentiment = text classification, NER is not a required step. Detection (what + where) ≠ classification (one label).</p></div>
+
+<div class="card" id="l9" style="--c:#0d9488"><h3><span>L9</span>Language models, SLMs, LLMOps</h3><ul>
+<li>LLM = deep-learning model trained on huge text; recognise, extract, summarise, predict, generate.</li>
+<li>Parameters = learned weights; tokens = smallest unit, often sub-word ("un · believ · able").</li>
+<li>SLM: few parameters, CPU-friendly, task-specific (DistilBERT, TinyBERT, Phi-3.5-mini).</li>
+<li>Hyperparameters: stream, temperature, max_tokens, top_p (cumulative cut-off).</li>
+<li>LLMOps = operating LLMs in production: monitor latency, errors, tokens, cost.</li></ul>
+<p class="t">Higher temperature ≠ more accurate. PaLM 2 is text-only; Gemini is multimodal.</p></div>
+
+<div class="card" id="l10" style="--c:#b45309"><h3><span>L10-11</span>OpenAI API, fine-tuning, RAG</h3><ul>
+<li>5 OpenAI APIs: <b>C-E-D-W-F</b>: Chat, Embedding, DALL-E, Whisper, Fine-tuning.</li>
+<li>Fine-tune steps: select model → JSONL data → pre-process → fine-tune (new model id) → task adaptation.</li>
+<li>Secure backend: validate, authenticate, key in env / secret manager, server-side only, log latency / tokens / cost.</li>
+<li>Choose: prompting (simple) · <b>RAG</b> (changing facts, citations) · fine-tune (style / format) · both.</li>
+<li>RAG = retriever + generator; libraries LangChain, FAISS, PyPDF2, OpenAI. Stores: Pinecone, FAISS, Weaviate, Milvus, Elasticsearch + KNN.</li>
+<li>Rivet = visual prompt-graph builder (nodes + edges).</li></ul>
+<p class="t">Fine-tuning does not reliably replace a searchable knowledge base. GloVe is not contextual.</p></div>
+
+<div class="card" id="l12" style="--c:#be185d"><h3><span>L12</span>Docker, Kubernetes, deployment</h3><ul>
+<li>Container = code + runtime + libs + settings in one unit (singer brings own mike). Push / pull via Docker Hub.</li>
+<li>Master: API server, etcd (truth), controller manager (ReplicaSet, Deployment), scheduler. Worker: kubelet, kube-proxy, pods.</li>
+<li>YAML: metadata + spec (yours) + <b>status</b> (from etcd). 2 desired, 1 running → start one more.</li>
+<li>Minikube = single-node local cluster (Docker / VM); <code>minikube dashboard</code>.</li>
+<li>Dockerise RAG: retriever.py + generator.py + app.py (FastAPI) + Dockerfile + requirements + .env.</li></ul>
+<p class="t">Scaling 1 → 3 replicas is NOT a rolling update (template unchanged); a new image tag is. Blue = staging in the slides.</p></div>
+
+<div class="card" id="l13" style="--c:#4d7c0f"><h3><span>L13</span>Data analytics</h3><ul>
+<li>Goals: predict (fraud, rain, tumour), find patterns (coldest days), find relationships (recommendations).</li>
+<li>Descriptive: dashboards, statistics · diagnostic: root cause, drill-down · predictive: ML, depends on data quality · prescriptive: act (+ business rules).</li>
+<li>Apollo cardiac tool: predicting risk = predictive; early intervention = prescriptive.</li>
+<li>Cognitive: context + reasoning, all data types, learns continuously (Woebot, Watson, GE / Siemens).</li></ul>
+<p class="t">A recommender is predictive AND prescriptive (slide lists it under "relationships") → answer "partially agree".</p></div>
+
+<div class="card" id="l14" style="--c:#c2410c"><h3><span>L14-16</span>IoT, edge, IoT analytics</h3><ul>
+<li>Edge benefits: low latency, battery life, AI access (MEC), resilience, scale. Smart ICU: alerts + M2M at the edge, history in the cloud.</li>
+<li>Gateway: aggregation, protocol translation, processing, security, connectivity, edge compute (Greengrass, Azure IoT Edge).</li>
+<li>Platforms: OpenRemote (MQTT pub/sub, smart-city parking), AWS IoT (Kinesis, CloudFormation), ThingsBoard (MQTT / CoAP / HTTP).</li>
+<li>Life cycle: generate → collect (edge buffer) → analyse (clean + EDA) → react → predict.</li>
+<li>Data problems → fix: noise / outliers → Z-score / IQR; missing → impute; inconsistent → ETL (Kafka → Flink → DB); duplicate → dedupe; biased → stratified sampling.</li>
+<li>EDA: univariate (histogram, boxplot), multivariate (scatter, Pearson), temporal (trend, seasonality), spatial (geo heat map).</li></ul>
+<p class="t">Noise = error; outlier = valid but rare. Edge does not replace the cloud. L16 = review only.</p></div>
+</div>
+
+<h2 id="vs">Compare at a glance</h2>
+<div class="vs">
+<div><h3>REST vs GraphQL vs gRPC</h3><table><tr><th></th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr>
+<tr><td>Payload</td><td>JSON / XML</td><td>JSON</td><td>Protocol Buffers</td></tr>
+<tr><td>Transport</td><td>HTTP</td><td>HTTP POST /graphql</td><td>HTTP/2</td></tr>
+<tr><td>Best for</td><td>public web</td><td>nested data, one call</td><td>service ↔ service</td></tr>
+<tr><td>Codegen</td><td>Swagger (3rd party)</td><td>Codegen (3rd party)</td><td>native (protoc)</td></tr></table></div>
+<div><h3>Deployment strategies</h3><table><tr><th>Strategy</th><th>How</th><th>Watch out</th></tr>
+<tr><td>Basic</td><td>all nodes at once</td><td>outage, slow rollback</td></tr>
+<tr><td>Ramped</td><td>one node at a time (K8s default)</td><td>old + new must coexist</td></tr>
+<tr><td>Blue/green</td><td>2 environments, flip traffic</td><td>cost; everyone switches at once</td></tr>
+<tr><td>Canary</td><td>small group first</td><td>routing and monitoring</td></tr></table></div>
+<div><h3>Prompting vs RAG vs fine-tuning</h3><table><tr><th></th><th>Prompt</th><th>RAG</th><th>Fine-tune</th></tr>
+<tr><td>Best for</td><td>quick, one document</td><td>changing facts, citations</td><td>style / format</td></tr>
+<tr><td>Retrain?</td><td>no</td><td>no (re-index)</td><td>yes, new model</td></tr>
+<tr><td>Needs</td><td>prompt + context</td><td>chunks, embeddings, vector DB</td><td>JSONL, validation split</td></tr></table></div>
+<div><h3>LLM settings by app</h3><table><tr><th>App</th><th>temp</th><th>top_p</th><th>max_tokens</th><th>stream</th></tr>
+<tr><td>Factual / compliance</td><td>0.2</td><td>0.5-0.7</td><td>~1,024</td><td>False</td></tr>
+<tr><td>Live support chat</td><td>0.2-0.3</td><td>0.7</td><td>~300</td><td>True</td></tr>
+<tr><td>Creative tips / stories</td><td>0.8</td><td>0.9-1.0</td><td>by length</td><td>True</td></tr>
+<tr><td>Code completion</td><td>0.1-0.2</td><td>0.3-0.5</td><td>~100</td><td>True</td></tr></table></div>
+</div>
+
+<h2>Exam reflexes</h2>
+<div class="exam"><ul>
+<li><b>Agree / disagree:</b> verdict → slide definition → counter-case. "Partially agree" when two analytics types fit.</li>
+<li><b>Design:</b> every scenario field with a type + the service / endpoints + one usage line (protoc, /docs, docker build).</li>
+<li><b>Sequence:</b> numbered steps, each naming a component (API server → etcd → controller → scheduler → kubelet).</li>
+<li><b>Dataset:</b> one computed number per analytics type; state assumptions for tiny samples.</li></ul></div>
+
+</main><script src="mobile.js" defer></script>
+</body></html>

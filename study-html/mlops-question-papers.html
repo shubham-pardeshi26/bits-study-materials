@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLOps: three mock comprehensive papers</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="mlops.html">MLOps main page &#8599;</a><a class="n2" href="#h0">How each paper is built</a><a class="n2" href="#pa">Mock paper A (35 marks)</a><a class="n3" href="#a1">Q.1 Agree / partially agree / disagree [6 Marks]</a><a class="n3" href="#a2">Q.2 Design an MLOps architecture for card-fraud detection [6 Marks]</a><a class="n3" href="#a3">Q.3 Drift detection and retraining [3 + 2 + 2 = 7 Marks]</a><a class="n3" href="#a4">Q.4 Shrink a vision model for a mobile app [4 + 2 = 6 Marks]</a><a class="n3" href="#a5">Q.5 LLMOps economics for a support assistant [3 + 3 = 6 Marks]</a><a class="n3" href="#a6">Q.6 Size and scale an LLM serving cluster [4 Marks]</a><a class="n2" href="#pb">Mock paper B (35 marks)</a><a class="n3" href="#b1">Q.1 Agree / partially agree / disagree [6 Marks]</a><a class="n3" href="#b2">Q.2 Package and deploy three models [6 Marks]</a><a class="n3" href="#b3">Q.3 Test a new recommender in production [3 + 4 = 7 Marks]</a><a class="n3" href="#b4">Q.4 Cloud MLOps and pruning [3 + 3 = 6 Marks]</a><a class="n3" href="#b5">Q.5 Operating a RAG copilot at scale [3 + 3 = 6 Marks]</a><a class="n3" href="#b6">Q.6 Evaluate a procurement agent [4 Marks]</a><a class="n2" href="#pc">Mock paper C (35 marks)</a><a class="n3" href="#c1">Q.1 Agree / partially agree / disagree [6 Marks]</a><a class="n3" href="#c2">Q.2 Experiment tracking and the model registry [6 Marks]</a><a class="n3" href="#c3">Q.3 Monitoring a fraud model [3 + 2 + 2 = 7 Marks]</a><a class="n3" href="#c4">Q.4 Compress a language model for edge devices [3 + 3 = 6 Marks]</a><a class="n3" href="#c5">Q.5 Prompt CI/CD and output drift [3 + 3 = 6 Marks]</a><a class="n3" href="#c6">Q.6 Choose a serving engine [4 Marks]</a><a class="n2" href="#hx">Answer-writing checklist</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="mlops.html">MLOps main page (CS-8 to 16)</a> · <a href="pre-mid/mlops.html">MLOps pre-mid (CS-1 to 7)</a> · <a href="glance-mlops.html">MLOps glance sheet</a> · <a href="mlops-maths.html">MLOps numericals</a></p>
+<h1>MLOps (AIMLCZG523): three mock comprehensive papers</h1>
+<p class="mut">No MLOps question paper is available, so these mocks copy the format of this semester's real API and LLM-GenAI papers: <b>6 questions, 35 marks, about 2.5 hours, open book</b>, mixing agree / disagree, design, scenario and numerical parts. Every paper covers the whole syllabus (CS-1 to CS-16). Numbers come from the deck's own worked examples where possible; anything beyond the slides is labelled. [S123] = page of <code>MLOps-watermark-slides.pdf</code>. Attempt first, then open the answer.</p>
+
+<h2 id="h0">How each paper is built</h2>
+<table><tr><th>Q</th><th>Marks</th><th>Type</th><th>Sessions</th></tr>
+<tr><td>1</td><td>6</td><td>Agree / partially agree / disagree × 3</td><td>mixed, whole syllabus</td></tr>
+<tr><td>2</td><td>6</td><td>Design: architecture, registry, packaging</td><td>CS-1 to CS-7</td></tr>
+<tr><td>3</td><td>7</td><td>Monitoring, drift, continual learning, testing in production (with a numerical)</td><td>CS-8, CS-9</td></tr>
+<tr><td>4</td><td>6</td><td>Compression / cloud MLOps numerical + choice</td><td>CS-10, CS-10.1</td></tr>
+<tr><td>5</td><td>6</td><td>LLMOps cost, latency, prompt CI/CD, RAG ops (numerical)</td><td>CS-11, 12, 13, 15</td></tr>
+<tr><td>6</td><td>4</td><td>Serving / AgentOps decision</td><td>CS-14, CS-16</td></tr></table>
+
+<!-- ======================= PAPER A ======================= -->
+<h2 id="pa">Mock paper A (35 marks)</h2>
+
+<h3 id="a1">Q.1 Agree / partially agree / disagree [6 Marks]</h3>
+<div class="box"><p>a. Continuous Delivery and Continuous Training are two names for the same MLOps practice.<br>
+b. A shadow deployment lets the team measure the click-through rate of the challenger recommender.<br>
+c. Post-training quantization of a trained model to INT8 requires retraining the model.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) DISAGREE: CD automatically builds, tests and deploys models; CT constantly trains models
+    (to compare and benchmark them, and to retrain on new data). Both belong to "Continuous X"
+    with CI and CM, but they are different stages [S71].                                     [2M]
+(b) DISAGREE: in shadow, every request goes to both models but only the champion's output is
+    served, so users never see the challenger's items and there are no clicks on them. Shadow
+    "can't be used when measuring performance depends on how the user interacts" [S620-S621].
+    Use A/B, canary or interleaving for CTR [S609, S613, S618].                               [2M]
+(c) DISAGREE: PTQ converts a trained FP32 model after training, "no retraining required"; it is
+    QAT that simulates quantization during training and needs retraining [S639].              [2M]</div></details>
+
+<h3 id="a2">Q.2 Design an MLOps architecture for card-fraud detection [6 Marks]</h3>
+<div class="box"><p>A bank scores every card transaction in under 100 ms. Fraud labels arrive 2-6 weeks later from chargebacks. Data scientists retrain monthly by hand. Propose an MLOps architecture (components and flow), state the bank's current maturity level and the target level, and explain how features are served for training vs real-time scoring.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">Flow: business goal → data ingestion → feature engineering → training + experiment
+tracking → model registry → CI/CD → online serving → monitoring → retraining trigger [S110].   [1M]
+Components [S110]                                                                              [2.5M]
+  • Feature store: OFFLINE store (history) for training and backfills; ONLINE store
+    (low latency) for the &lt;100 ms scoring path. The same feature code serves both, so there is
+    no training/serving skew.
+  • Experiment tracking (MLflow): params, metrics, data version, code commit.
+  • Model registry: versions, stage transitions (staging → production), approvals.
+  • Serving: online prediction behind a REST microservice (FastAPI) in containers on
+    Kubernetes; batch is wrong here, since every transaction needs a score now [S345, S422].
+  • Monitoring: data drift on features (KS / PSI) daily; proxy metrics (score distribution,
+    alert rate) because true labels lag weeks [S513-S514].
+Maturity: today Google LEVEL 0 (manual process); target LEVEL 1 (ML pipeline automation with CT
+triggered by drift or volume), then LEVEL 2 (CI/CD pipeline automation) [S168].                [1.5M]
+Retraining: stateful fine-tuning monthly on new labels (less compute [S587]); stateless when
+features or architecture change.                                                                [1M]</div></details>
+
+<h3 id="a3">Q.3 Drift detection and retraining [3 + 2 + 2 = 7 Marks]</h3>
+<div class="box"><p>The transaction-amount feature was binned at training time. Share of transactions per bin:</p>
+<table><tr><th>Bin</th><th>&lt;₹500</th><th>500-2K</th><th>2K-10K</th><th>10K-50K</th><th>&gt;50K</th></tr>
+<tr><td>Training (expected)</td><td>0.10</td><td>0.20</td><td>0.40</td><td>0.20</td><td>0.10</td></tr>
+<tr><td>Last week (actual)</td><td>0.05</td><td>0.15</td><td>0.35</td><td>0.25</td><td>0.20</td></tr></table>
+<p>(a) Compute the PSI using PSI = Σ (actual − expected) × ln(actual / expected), and interpret it against the slide's 0.25 threshold. <b>[3M]</b><br>
+(b) A KS test on "merchant distance" gives statistic 0.18, p-value 0.003. What does it mean? Is this data drift or concept drift? <b>[2M]</b><br>
+(c) Accuracy has not dropped yet. Which retraining trigger and response would you configure? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) PSI formula: standard form, beyond the slides; the slide gives the threshold [S513]
+    bin 1: (0.05 − 0.10) × ln(0.05/0.10) = (−0.05)(−0.693) = 0.0347
+    bin 2: (0.15 − 0.20) × ln(0.75)      = (−0.05)(−0.288) = 0.0144
+    bin 3: (0.35 − 0.40) × ln(0.875)     = (−0.05)(−0.134) = 0.0067
+    bin 4: (0.25 − 0.20) × ln(1.25)      = (0.05)(0.223)   = 0.0112
+    bin 5: (0.20 − 0.10) × ln(2.0)       = (0.10)(0.693)   = 0.0693
+    PSI = 0.136 → below the 0.25 "concerning drift" level; in the common rule of thumb,
+    0.1-0.25 = moderate shift. The big contributor is high-value transactions doubling (bin 5).  [3M]
+(b) KS statistic = the largest gap between the two CDFs; p = 0.003 &lt; 0.05 → the shift is
+    unlikely to be chance → significant DATA drift in that input [S526]. It is not concept
+    drift: that is the X → Y relationship changing, visible only through labels [S510].       [2M]
+(c) Feature drift doesn't always hurt accuracy, so a pure drift trigger can fire needlessly
+    [S603]. Use a tiered response: moderate drift → investigate and monitor more; severe or
+    performance-based → retrain [S515]. Trigger options: drift-based (PSI &gt; 0.25 on key
+    features), volume-based (labels +5%), or performance on a proxy [S603]. Retrain stateful
+    (fine-tune) on the newest labelled weeks, backtest, then canary [S587, S608, S618].       [2M]</div></details>
+
+<h3 id="a4">Q.4 Shrink a vision model for a mobile app [4 + 2 = 6 Marks]</h3>
+<div class="box"><p>A CNN layer takes a 56 × 56 × 64 input and produces 56 × 56 × 128 output with 3 × 3 kernels.<br>
+(a) Compute the MultAdds of a standard convolution and of a depthwise-separable convolution, and the reduction factor. <b>[4M]</b><br>
+(b) The full model has 25 M parameters in FP32. What is its size, and its size after INT8 and INT4 quantization? Will INT8 fit a 64 MB on-device budget? <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) K = 3, M = 64 input channels, N = 128 output channels, I = 56 (spatial)        [S661-S662]
+    standard  = K·K·M·N·I·I = 3·3·64·128·56·56 = 231,211,008
+    depthwise = K·K·M·I·I   = 9·64·3,136       =   1,806,336
+    pointwise = M·N·I·I     = 64·128·3,136     =  25,690,112
+    separable = 1,806,336 + 25,690,112          =  27,496,448
+    ratio = 27,496,448 / 231,211,008 = 0.119 = 1/N + 1/K² = 1/128 + 1/9 → 8.4× fewer       [4M]
+    (Slide: about 1/K², i.e. 8-9× for K = 3, as in MobileNet.)
+(b) FP32: 25M × 4 B = 100 MB; INT8: 25 MB (4×); INT4: 12.5 MB [S637-S638].
+    INT8 fits 64 MB; use PTQ first and switch to QAT only if accuracy drops more than ~1-3%.   [2M]</div></details>
+
+<h3 id="a5">Q.5 LLMOps economics for a support assistant [3 + 3 = 6 Marks]</h3>
+<div class="box"><p>20,000 requests/day, 2,000 input + 250 output tokens per request, 30 days. Prices per 1M tokens: large $3 in / $15 out, small $0.25 in / $1.25 out. Time to first token 0.5 s, 25 ms per output token.</p>
+<p>(a) Compute the monthly cost for each model and the per-request latency. <b>[3M]</b><br>
+(b) A prompt edit ("answer in at most 3 bullets") cuts output to 90 tokens. Compute the new monthly cost on the large model and the new latency, and describe how this change should be released safely. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) Cost/request = in × price_in + out × price_out (per 1M) [S759]
+    large: 2,000 × 3/1M + 250 × 15/1M = 0.0060 + 0.00375 = $0.00975 → × 20,000 × 30 = $5,850/month
+    small: 2,000 × 0.25/1M + 250 × 1.25/1M = 0.0005 + 0.0003125 = $0.0008125 → $487.50/month (12×)
+    latency ≈ TTFT + out × TPOT = 0.5 + 250 × 0.025 = 6.75 s [S763]                          [3M]
+(b) large: 0.0060 + 90 × 15/1M = 0.0060 + 0.00135 = $0.00735 → $4,410/month (−25%)
+    latency = 0.5 + 90 × 0.025 = 2.75 s (−59%): output length is the biggest lever [S763, S769]
+    Release: version the prompt WITH model + params [S772]; CI eval on the golden set
+    (faithfulness, format, cost, p95 gates [S774]); alias → staging → canary 10% → production;
+    rollback = repoint the alias in seconds [S773-S774]. Bump MINOR (behaviour change) [S772].  [3M]</div></details>
+
+<h3 id="a6">Q.6 Size and scale an LLM serving cluster [4 Marks]</h3>
+<div class="box"><p>Peak load is 900 concurrent users. A benchmark shows one vLLM replica handles 120 concurrent users within the p95 TTFT SLO. How many replicas should be provisioned, and which signal should drive autoscaling? Why not CPU utilisation?</p></div>
+<details><summary>Answer</summary>
+<div class="fm">replicas = peak ÷ per-replica = 900/120 = 7.5 → 8; + 20-30% headroom → 10 replicas [S930].  [2M]
+Scale on request queue depth and p95 latency vs the SLO (e.g. p95 TTFT &lt; 800 ms). CPU
+utilisation barely moves because the GPU is the bottleneck; GPU utilisation alone can be high
+while requests queue [S929]. Report goodput (throughput within the SLO), not raw tokens/sec
+[S908].                                                                                         [2M]</div></details>
+
+<!-- ======================= PAPER B ======================= -->
+<h2 id="pb">Mock paper B (35 marks)</h2>
+
+<h3 id="b1">Q.1 Agree / partially agree / disagree [6 Marks]</h3>
+<div class="box"><p>a. A model registry is simply a folder where the team stores .pkl files.<br>
+b. Batch prediction is the best serving pattern for a customer-support chatbot.<br>
+c. If a RAG system scores faithfulness 0.95, its answers are factually correct.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) DISAGREE: a repository stores models; a REGISTRY manages the full lifecycle: versioning,
+    metadata, stage transitions (staging → production), approvals, lineage and CI/CD hooks
+    [S297-S298].                                                                                 [2M]
+(b) DISAGREE: batch precomputes predictions on a schedule: cheap, but stale, and it can't cover
+    unpredictable inputs like free text. A chatbot needs online (request-time) prediction
+    [S418, S422].                                                                                 [2M]
+(c) DISAGREE: faithfulness = claims supported by the RETRIEVED context, "relative to what was
+    retrieved, not the real world". If the retrieved document is stale or wrong, a faithful
+    answer is still wrong; correctness needs a reference answer [S858].                          [2M]</div></details>
+
+<h3 id="b2">Q.2 Package and deploy three models [6 Marks]</h3>
+<div class="box"><p>For each case, choose a model file format, a deployment pattern and an orchestration tool, and justify: (i) a scikit-learn credit-score model used by a Java core-banking system; (ii) a keyboard next-word model that must work offline on phones and be updated monthly; (iii) a nightly job scoring 20 M customers for marketing.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(i) Format: ONNX (or PMML / PFA), a language-agnostic exchange format, so Java can score a
+    Python-trained model [S320-S325]. Pattern: dynamic deployment on a server, as a REST
+    microservice in a container (FastAPI or a Java ONNX runtime) [S345].                         [2M]
+(ii) Format: a mobile format (TFLite / Core ML .mlmodel) after quantization. Pattern: DYNAMIC
+    deployment on the user's device: the model is not compiled into the app binary, so it can
+    be updated without an app release; fast and offline-capable, but harder to monitor and
+    open to reverse engineering [S385, S389]. Static deployment would need an app upgrade for
+    every model update [S383-S384].                                                             [2M]
+(iii) Format: .pkl / MLflow model. Pattern: batch prediction container, reading data in chunks,
+    writing scores to a table, parallelised by the orchestrator [S355-S358]. Orchestration:
+    Airflow DAG (schedule, retries); Beam for the data processing; Kubeflow if it is
+    Kubernetes-native ML at scale [S407-S414].                                                   [2M]</div></details>
+
+<h3 id="b3">Q.3 Test a new recommender in production [3 + 4 = 7 Marks]</h3>
+<div class="box"><p>A streaming service has a champion recommender (A) and a challenger (B).<br>
+(a) In an A/B test with 50,000 randomly assigned users per arm, CTR is 4.0% for A and 4.6% for B. Compute the relative lift and test significance with a two-proportion z-test (beyond the slides). Product proposed "web users get A, app users get B" instead: what is wrong with that? <b>[3M]</b><br>
+(b) Compare interleaving, canary and shadow for this recommender, and recommend a release plan. <b>[4M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) lift = (4.6 − 4.0)/4.0 = 15%
+    pooled p = 0.043; SE = √(0.043 × 0.957 × (1/50,000 + 1/50,000)) = 0.00128
+    z = 0.006/0.00128 = 4.68 &gt; 1.96 → significant at 95%                                       [2M]
+    Web vs app is not random: selection bias, since device groups behave differently, so the
+    conclusion is invalid. The split must be truly randomised and run long enough [S610].        [1M]
+(b) Interleaving: each user gets a mixed list from A and B; preference = clicks; finds the
+    better ranker with far fewer samples (Netflix); 2× compute; ranking only [S613-S617].
+    Canary: shift traffic 0 → 100% to B while watching metrics; cheap, easy rollback with
+    feature flags [S618-S619].
+    Shadow: safest, but can't measure clicks for a recommender [S620-S621].
+    Plan: offline backtest → interleaving to pick the winner quickly → canary ramp of the
+    winner with automatic rollback on metric drops.                                             [4M]</div></details>
+
+<h3 id="b4">Q.4 Cloud MLOps and pruning [3 + 3 = 6 Marks]</h3>
+<div class="box"><p>(a) A retailer on GCP wants its demand model retrained automatically whenever a new month of sales data lands in Cloud Storage. Describe the Vertex AI design, and name the equivalent SageMaker steps. <b>[3M]</b><br>
+(b) A 40 M-parameter model is pruned to 70% sparsity, then stored in INT8. Compute the remaining non-zero parameters and the dense INT8 size. Why might unstructured pruning give no speed-up on a phone? <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) Vertex AI: data in GCS → Cloud Function fires on the new file → triggers a Vertex Pipeline
+    (Kubeflow Pipelines) → train (AutoML or custom) → evaluate; a condition step deploys only if
+    it beats the current model → endpoint for predictions [S701-S711]. Cloud Functions only
+    triggers; it does not train.
+    SageMaker equivalent: data in S3 → Processing job → Training job (ml.* instance) →
+    CreateModel → endpoint → monitoring output to S3; keep outputs in S3 so nothing is lost when
+    instances terminate [S677-S682].                                                                [3M]
+(b) non-zero = 40M × (1 − 0.70) = 12M parameters; dense INT8 = 40M × 1 B = 40 MB (sparse
+    storage could approach 12 MB plus index overhead)                                            [1.5M]
+    Unstructured pruning removes individual weights → sparse matrices that need special
+    hardware or kernels to run faster; STRUCTURED pruning (whole channels / filters) keeps
+    dense, smaller matrices that run faster on standard hardware [S633-S635]. Fine-tune
+    between pruning rounds to recover accuracy (50-80% sparsity with &lt;2% loss [S635]).          [1.5M]</div></details>
+
+<h3 id="b5">Q.5 Operating a RAG copilot at scale [3 + 3 = 6 Marks]</h3>
+<div class="box"><p>A bank's copilot serves 180,000 queries/day. A semantic cache (similarity threshold 0.95) absorbs 28% of queries; an LLM call costs $0.004 on average. Tracing keeps 100% of errors (2% of requests) and 5% of the successful rest.</p>
+<p>(a) Compute the monthly LLM saving from the cache and the number of traces stored per day. What is the risk of lowering the cache threshold to 0.80? <b>[3M]</b><br>
+(b) Two retrieval configs: v1 (chunk 1,000, k = 5) faithfulness 0.84, latency 1.6 s, cost $0.0049; v2 (chunk 400, k = 8, + rerank) 0.92, 2.3 s, $0.0071. Which would you ship for this support copilot and for a latency-critical autocomplete feature? Name two production SLOs with alert thresholds. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) saved calls = 180,000 × 0.28 = 50,400/day × $0.004 = $201.60/day ≈ $6,048/month [S821, S825]
+    traces = 180,000 × 0.02 + 176,400 × 0.05 = 3,600 + 8,820 = 12,420/day (tail sampling keeps
+    every error, head sampling alone could miss rare ones [S801])                                [2M]
+    At 0.80, "refund policy" and "shipping policy" (similarity 0.71-0.8) start to collide →
+    wrong cached answers. The threshold trades hit rate against correctness [S821].             [1M]
+(b) Support copilot: v2, since correctness matters more than speed; autocomplete: v1 (latency)
+    [S800].                                                                                      [1M]
+    SLOs [S803]: p95 latency &lt; 4 s (alert &gt; 6 s over 5 min); sampled faithfulness &gt; 0.88 (alert
+    &lt; 0.80 over 1 h); cost per 1,000 requests &lt; $9 (alert &gt; $14); guardrail block rate &lt; 2%
+    (alert &gt; 5%).                                                                                [2M]</div></details>
+
+<h3 id="b6">Q.6 Evaluate a procurement agent [4 Marks]</h3>
+<div class="box"><p>Policy: tools must run in the order search_catalog → check_budget_limit → draft_purchase_order. Three runs: R1 = search, check, draft · R2 = search, draft · R3 = search, check, search, draft. Which runs pass strict, subset and superset trajectory matching? The agent passes 46 of 50 runs; CI gates at 90%. Ship it? What guardrail does the case study add?</p></div>
+<details><summary>Answer</summary>
+<div class="fm">strict (exact order):           R1 ✓  R2 ✗ (missing check)  R3 ✗ (extra search)
+subset (no extra calls):        R1 ✓  R2 ✓ (only expected tools) R3 ✗ (extra call)
+superset (expected present, extras OK): R1 ✓  R2 ✗  R3 ✓                    [S876]     [2M]
+Compliance needs STRICT (budget must be checked before drafting) [S885].
+Pass rate 46/50 = 92% ≥ 90% → passes the gate; judge on pass rate over N runs, not one green
+run. Guardrail: any PO over $5,000 needs human approval before the tool executes, enforced by
+the runtime, not the prompt [S1025].                                                       [2M]</div></details>
+
+<!-- ======================= PAPER C ======================= -->
+<h2 id="pc">Mock paper C (35 marks)</h2>
+
+<h3 id="c1">Q.1 Agree / partially agree / disagree [6 Marks]</h3>
+<div class="box"><p>a. An organisation at MLOps maturity level 0 has no ML models in production.<br>
+b. CPU utilisation is a good signal for autoscaling LLM inference servers.<br>
+c. Stateful training is the right choice when we change the model's architecture.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) DISAGREE: Google level 0 = "manual process": models can be in production, but they are
+    trained and deployed by hand with no pipeline automation. Level 1 = ML pipeline automation,
+    level 2 = CI/CD pipeline automation [S168]. (Azure level 0 = "No MLOps" [S169].)           [2M]
+(b) DISAGREE: the GPU is the bottleneck, so CPU utilisation barely moves under load; scale on
+    queue depth or p95 latency against an SLO [S929].                                            [2M]
+(c) DISAGREE: stateful = initialise from the previous weights and continue on new data (less
+    data, ~45% less compute reported [S587]); it cannot change architecture or features. A new
+    architecture needs STATELESS retraining from scratch [S602, S606].                          [2M]</div></details>
+
+<h3 id="c2">Q.2 Experiment tracking and the model registry [6 Marks]</h3>
+<div class="box"><p>A telecom team trains churn models in notebooks and shares "final_v3_really_final.pkl" on a shared drive. Design their MLflow setup: what to log per run, how the registry should be used from training to production, and what a lineage version like <code>V2.3.43</code> means.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">Log per run [S255-S258]                                                                     [2M]
+  params (algorithm, hyperparameters), metrics (AUC, F1, recall), artifacts (MLmodel,
+  conda.yaml, plots), code version / commit, data version, system metrics (CPU, GPU, memory).
+Registry flow [S297-S305]                                                         [2M]
+  register the best run → version N → stage "Staging" → validation tests + approval →
+  "Production" → serve as a REST API; archive old versions; every version is traceable to its
+  run.
+Lineage V2.3.43 [S602]                                                                        [1M]
+  architecture V2, 3rd full stateless retraining, 43 stateful (incremental) trainings since then.
+Why: reproducibility, comparison of runs, audit, safe rollback; no more files on a shared
+drive (MLOps principle: version everything, including data and environment [S71]).          [1M]</div></details>
+
+<h3 id="c3">Q.3 Monitoring a fraud model [3 + 2 + 2 = 7 Marks]</h3>
+<div class="box"><p>On 1,000 test transactions (20 fraud): TP = 8, FN = 12, FP = 10, TN = 970.</p>
+<p>(a) Compute accuracy, precision, recall and F1, and compare with a model that always predicts "not fraud". <b>[3M]</b><br>
+(b) Labels arrive weeks late. What can you monitor in the meantime, and with which tools for logs, metrics and traces? <b>[2M]</b><br>
+(c) The model blocks risky merchants; blocked merchants then generate no fraud labels, so the next model learns they are safe. Name the problem and a fix. <b>[2M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) accuracy = (8 + 970)/1,000 = 97.8%; precision = 8/18 = 0.444; recall = 8/20 = 0.40;
+    F1 = 2 × 0.444 × 0.40/0.844 = 0.421
+    "always not fraud" = 980/1,000 = 98.0% accuracy with 0 recall → accuracy is the wrong
+    metric on imbalanced data; use recall / F1 [S496].                                          [3M]
+(b) Proxy metrics: prediction-score distribution, alert rate, input drift (KS / PSI), missing
+    values [S514-S515]. Three pillars: logs (Loki / ELK), metrics (Prometheus → Grafana),
+    traces (Jaeger) [S527]. Batch jobs still compute the true metrics when labels arrive.      [2M]
+(c) Degenerate feedback loop: the prediction influences the feedback used for the next
+    training [S505-S507]. Fix: let a small random slice through (exploration), log the
+    prediction as a feature, and evaluate on unbiased samples.                                  [2M]</div></details>
+
+<h3 id="c4">Q.4 Compress a language model for edge devices [3 + 3 = 6 Marks]</h3>
+<div class="box"><p>(a) A 1,024 × 1,024 dense layer is replaced by a rank-64 factorisation W ≈ U·V. Compute the parameters before and after, and the reduction. Name one other matrix technique from the slides. <b>[3M]</b><br>
+(b) A 7B LLM must run on a phone with 6 GB RAM. Compute its FP16 and INT4 sizes, choose a quantization format for (i) the phone / CPU, (ii) vLLM on NVIDIA GPUs, (iii) further fine-tuning, and say how distillation differs from quantization. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) before: 1,024 × 1,024 = 1,048,576; after: U (1,024 × 64) + V (64 × 1,024) = 131,072
+    → 8× fewer parameters and FLOPs. Via SVD; tensor decomposition for conv layers; weight
+    sharing uses codebooks [S645-S648].                                                          [3M]
+(b) FP16: 7 × 2 = 14 GB ✗; INT4: 7 × 0.5 = 3.5 GB ✓ (fits 4-6 GB devices [S638])               [1M]
+    (i) GGUF: the only format with real CPU / Apple Silicon support; (ii) AWQ with the Marlin
+    kernel; (iii) bitsandbytes (QLoRA), the only one that allows further training [S925].        [1.5M]
+    Distillation trains a smaller STUDENT to mimic a TEACHER's outputs (a new, smaller model
+    [S641]); quantization keeps the same model at lower precision. Re-validate on your eval
+    suite either way [S938].                                                                     [0.5M]</div></details>
+
+<h3 id="c5">Q.5 Prompt CI/CD and output drift [3 + 3 = 6 Marks]</h3>
+<div class="box"><p>A PR changes the support prompt from v2.1.0. CI eval on the golden set (gates in brackets):</p>
+<table><tr><th>Metric</th><th>v2.1 (prod)</th><th>candidate</th><th>Gate</th></tr>
+<tr><td>Faithfulness (judge)</td><td>0.91</td><td>0.87</td><td>≥ 0.90</td></tr>
+<tr><td>Valid JSON</td><td>98%</td><td>99%</td><td>≥ 97%</td></tr>
+<tr><td>Cost / request</td><td>$0.0021</td><td>$0.0012</td><td>≤ $0.0025</td></tr>
+<tr><td>p95 latency</td><td>2.4 s</td><td>1.8 s</td><td>≤ 3.0 s</td></tr></table>
+<p>(a) Should it ship? What version number would a schema change get, and a wording-only fix? <b>[3M]</b><br>
+(b) Two weeks later answers become longer and refusals rise, with no prompt change. List the three drift types, how you would detect them, and why "output drift" is not a root cause. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) BLOCK: faithfulness 0.87 &lt; 0.90 fails the gate, even though it is cheaper and faster.
+    "Cost without a quality dimension is misleading" [S956]; all gates must pass [S774, S970].
+    Schema change that breaks parsers → MAJOR (3.0.0); wording only → PATCH (2.1.1); new
+    behaviour → MINOR [S772].                                                                     [3M]
+(b) Prompt drift (template edited, unversioned), MODEL drift (silent provider update), DATA
+    drift (new input or retrieved-document distribution) [S957]. Detect: embedding-centroid
+    shift of outputs vs a baseline window; track response length, refusal rate and judge
+    scores; alert on sustained trends, not single points [S958, S963]. Output drift is the
+    SYMPTOM: find which of prompt / model / data moved. Here the prompt didn't change, so
+    suspect the model version or the data.                                                       [3M]</div></details>
+
+<h3 id="c6">Q.6 Choose a serving engine [4 Marks]</h3>
+<div class="box"><p>Pick vLLM, TGI or Ollama for: (i) a developer's laptop demo, (ii) a production chatbot with 200+ concurrent users, (iii) an HF-hub model that must emit strict JSON. Explain continuous batching and PagedAttention in one line each.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(i) Ollama: local GGUF, 1-4 concurrency, easy setup. (ii) vLLM: highest throughput, 256+
+concurrency, tensor + pipeline parallel. (iii) TGI: HF ecosystem, native grammar-constrained
+output [S913].                                                                                 [2M]
+Continuous batching: new requests join the running batch at every token step instead of
+waiting for a whole batch to finish. PagedAttention: the KV cache is stored in fixed-size pages,
+cutting the 60-80% memory waste so more requests fit → 2-4× throughput [S902-S906].           [2M]</div></details>
+
+<h2 id="hx">Answer-writing checklist</h2>
+<div class="box rem"><ol>
+<li><b>Agree / disagree:</b> verdict → slide definition → the reason it fails or holds → the correct alternative.</li>
+<li><b>Design:</b> a flow line (data → train → registry → serve → monitor → retrain), the named components, the maturity level, then one line on trade-offs.</li>
+<li><b>Numericals:</b> formula → substitution → result with units → decision (fits / doesn't fit, ship / block).</li>
+<li><b>Always close the loop:</b> monitoring signal → trigger → retrain → test in production → rollback path.</li></ol></div>
+
+</main></div><script src="mobile.js" defer></script>
+</body></html>

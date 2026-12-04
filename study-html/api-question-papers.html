@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API: real paper answers + 2 mock papers</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--mut:#5b6678;--bd:#d6dce6;--ac:#c2410c;--acs:#ffeadb;--ok:#15803d;--okbg:#e3f6ea;--bad:#b91c1c;--badbg:#fde8e8;--yl:#fdf1d9;--code:#eef1f6;--pu:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131b;--card:#161d28;--text:#e5eaf2;--mut:#9aa8bd;--bd:#2c394c;--ac:#ffa05c;--acs:#3b2616;--ok:#4ade80;--okbg:#15301f;--bad:#f87171;--badbg:#3a1a1c;--yl:#3a2e12;--code:#101722;--pu:#b79bff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:28px;margin:0 0 4px}h2{margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ac);font-size:23px}
+h3{margin:28px 0 6px;font-size:18.5px}a{color:var(--ac)}.mut{color:var(--mut);font-size:13.5px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;margin:16px 0;columns:2;column-gap:28px}
+.toc b{display:block;column-span:all;margin-bottom:4px}.toc a{display:block;font-size:14.5px;padding:1px 0}
+@media(max-width:700px){.toc{columns:1}}
+.big{background:var(--acs);border-left:6px solid var(--ac);padding:12px 16px;border-radius:10px;font-weight:600;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.slow{border-left:5px solid var(--pu)}.trap{border-left:5px solid var(--bad);background:var(--badbg)}
+.rem{border-left:5px solid var(--ok);background:var(--okbg)}.ex{border-left:5px solid #a15c07;background:var(--yl)}
+.fm{font-family:ui-monospace,Menlo,monospace;background:var(--code);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;white-space:pre;overflow-x:auto;line-height:1.55}
+.say{font-style:italic;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps>li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+@media print{details{display:block}details>*{display:block}}
+</style><style>
+.layout{display:flex;align-items:flex-start}
+nav#side{position:sticky;top:0;height:100vh;overflow:auto;width:260px;flex:none;padding:16px 12px 40px;background:var(--card);border-right:1px solid var(--bd);font-size:13.5px}
+nav#side a{display:block;color:var(--text);text-decoration:none;padding:3px 8px;border-radius:6px;line-height:1.35;margin:1px 0}
+nav#side a:hover{background:var(--code)}
+nav#side a.home{font-weight:700;color:var(--ac);border:1px solid var(--bd);margin-bottom:10px}
+nav#side a.n2{font-weight:700;margin-top:8px}
+nav#side a.n3{padding-left:20px;color:var(--mut);font-size:12.5px}
+.layout main{flex:1;min-width:0}
+@media(max-width:900px){.layout{display:block}nav#side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media print{nav#side{display:none}.layout{display:block}}
+</style><link rel="stylesheet" href="mobile.css">
+</head><body><div class="layout"><nav id="side" aria-label="Contents"><a class="home" href="index.html">&larr; Index (all subjects)</a><a class="n2" href="api.html">API main page &#8599;</a><a class="n2" href="#h1">1. What the real paper looks like</a><a class="n2" href="#h2">2. The real paper with model answers</a><a class="n3" href="#r1">Q.1 Agree / partially agree / disagree [6 Marks]</a><a class="n3" href="#r2">Q.2 gRPC proto file for a learning-analytics service [6 Marks]</a><a class="n3" href="#r3">Q.3 Kubernetes: create a deployment, then scale it [6 + 3 = 9 Marks]</a><a class="n3" href="#r4">Q.4 Two approaches for an enterprise-document chatbot [6 Marks]</a><a class="n3" href="#r5">Q.5 Four analytics tasks on a hospital dataset [4 Marks]</a><a class="n3" href="#r6">Q.6 LLM hyperparameters for two apps [2 + 2 = 4 Marks]</a><a class="n2" href="#h3">3. Mock paper 1 (35 marks, 2.5 hours)</a><a class="n3" href="#a1">Q.1 Agree / partially agree / disagree [6 Marks]</a><a class="n3" href="#a2">Q.2 Design a REST API for a clinic appointment service [6 Marks]</a><a class="n3" href="#a3">Q.3 Containerise and release a FastAPI RAG service [6 + 3 = 9 Marks]</a><a class="n3" href="#a4">Q.4 Two architectures for an IoT air-quality network [6 Marks]</a><a class="n3" href="#a5">Q.5 Clean a sensor dataset [4 Marks]</a><a class="n3" href="#a6">Q.6 LLM hyperparameters [2 + 2 = 4 Marks]</a><a class="n2" href="#h4">4. Mock paper 2 (35 marks, 2.5 hours)</a><a class="n3" href="#b1">Q.1 Agree / partially agree / disagree [6 Marks]</a><a class="n3" href="#b2">Q.2 Design a GraphQL schema for course enrolment [6 Marks]</a><a class="n3" href="#b3">Q.3 Self-healing and a rolling image update [6 + 3 = 9 Marks]</a><a class="n3" href="#b4">Q.4 Two ways to build an ML pipeline for churn prediction [6 Marks]</a><a class="n3" href="#b5">Q.5 Four analytics tasks on an e-commerce dataset [4 Marks]</a><a class="n3" href="#b6">Q.6 LLM hyperparameters [2 + 2 = 4 Marks]</a><a class="n2" href="#h5">5. Answer-writing checklist for this course</a></nav><main>
+<p><a href="index.html">&larr; Home</a> · <a href="api.html">API main page (L8-16)</a> · <a href="pre-mid/api.html">API pre-mid (L1-7)</a></p>
+<h1>API-Driven Cloud Native Solutions: the real paper + 2 mock papers</h1>
+<p class="mut">Based on <code>API/qp/Comprehensive_Regular QP.pdf</code> (EC-3 Regular, 23-May-26, open book, 35%, 2.5 h, 6 questions). Section 2 gives model answers to that paper; sections 3-4 are two mock papers with the <b>same six question types and marks</b>, covering the topics the real paper skipped (IoT, REST/GraphQL, DataOps, MLOps, deployment strategies). [S123] = page of the end-sem deck <code>API-watermark-slides.pdf</code>. Attempt each question first, then open the answer.</p>
+
+<h2 id="h1">1. What the real paper looks like</h2>
+<table><tr><th>Q</th><th>Marks</th><th>Question type</th><th>Topic (lecture)</th></tr>
+<tr><td>1</td><td>6 (3 × 2)</td><td><b>Agree / partially agree / disagree</b> with three statements</td><td>analytics types (L13), Docker images (L12), NLP / sentiment (L8)</td></tr>
+<tr><td>2</td><td>6</td><td><b>Design an artefact</b>: a gRPC .proto file from a scenario</td><td>gRPC (L1)</td></tr>
+<tr><td>3</td><td>6 + 3</td><td><b>Explain a sequence</b>: what happens on <code>kubectl create deployment</code>, then scaling 1 → 3</td><td>Kubernetes (L12)</td></tr>
+<tr><td>4</td><td>6</td><td><b>Two approaches</b> with stages: enterprise-document chatbot</td><td>fine-tuning / context / RAG (L10-11)</td></tr>
+<tr><td>5</td><td>4</td><td><b>Dataset given</b>: four analytical tasks on a hospital table</td><td>four analytics types (L13)</td></tr>
+<tr><td>6</td><td>2 + 2</td><td><b>Choose parameters</b>: temperature, top_p, max_tokens, stream for 2 apps</td><td>LLM hyperparameters (L9)</td></tr></table>
+<div class="box rem"><b>Patterns to prepare for</b><ul>
+<li>About 80% of the marks are post-mid (L8-L16); the only pre-mid question was gRPC. <b>IoT (L14-15) was not asked</b>, so expect it in another sitting.</li>
+<li>Every question is <b>applied</b>: a scenario, a table or a command. Answer with the slide's terms, then tie them to the scenario's own fields and numbers.</li>
+<li>"Agree / disagree" needs a verdict first, then the reason and a counter-case ("partially agree" is often the best answer).</li>
+<li>"Design" questions are marked on completeness: every field from the scenario appears, with sensible types, plus the service / endpoints.</li>
+<li>Q2's <code>.proto</code> template is on [S521]; Q3 follows the component list on [S593-S596]; Q6 copies the values on [S305-S307].</li></ul></div>
+
+<!-- ======================= REAL PAPER ======================= -->
+<h2 id="h2">2. The real paper with model answers</h2>
+
+<h3 id="r1">Q.1 Agree / partially agree / disagree [6 Marks]</h3>
+<div class="box"><p>a. Recommendation engines can be categorized under "predictive analytics".<br>
+b. A Docker image can be directly modified after it is built, without creating a new image version.<br>
+c. In a movie review platform that classifies reviews as positive, negative, or neutral, Sentiment Analysis involves "Entity Recognition" as an internal step in the processing.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) PARTIALLY AGREE                                                                    [2M]
+    A recommender predicts which items a user is likely to want from past behaviour,
+    which is predictive ("what is likely to happen", ML on historical data [S327]).
+    But the slides list "finding related products [Recommendation]" under the goal
+    "find relationships" [S319], and once the system acts on the prediction (shows /
+    ranks items to maximise purchase) it becomes PRESCRIPTIVE ("prescribe what action
+    to take" [S330]); compare the Apollo example: predict = predictive, intervene =
+    prescriptive [S331].
+(b) DISAGREE                                                                             [2M]
+    An image is a read-only template built from a Dockerfile [S574]. To change it you
+    edit the Dockerfile, run `docker build` again and tag a new version (e.g. app:1.1),
+    then `docker push` [S575-S576]. Changes made inside a running container live only in
+    that container's writable layer; even `docker commit` produces a NEW image.
+    Immutability is the point: the same image runs identically in dev, staging and prod.
+(c) DISAGREE (or partially agree)                                                        [2M]
+    Document-level sentiment (positive / negative / neutral) is a text-classification
+    task: tokenise → model (e.g. distilbert-…-sst-2) → label + score [S242, S271].
+    NER belongs to semantic analysis in NLU [S259], but it is not a required step for
+    sentiment. Partial exception: aspect-based sentiment ("acting by &lt;actor&gt; was great")
+    uses NER to attach sentiment to named entities.</div></details>
+
+<h3 id="r2">Q.2 gRPC proto file for a learning-analytics service [6 Marks]</h3>
+<div class="box"><p>The client (an LMS) sends student_id, course_id, activity_type (video watch, quiz attempt, assignment submission) and activity_duration. The server returns total_time_spent and an overall engagement_score.</p></div>
+<details><summary>Answer</summary>
+<pre><code>syntax = "proto3";                       // [1M] syntax + package
+package learninganalytics;
+
+enum ActivityType {                      // [1M] fixed set of activity types
+  ACTIVITY_TYPE_UNSPECIFIED = 0;         // proto3 enums must start at 0
+  VIDEO_WATCH = 1;
+  QUIZ_ATTEMPT = 2;
+  ASSIGNMENT_SUBMISSION = 3;
+}
+
+message ActivityRequest {                // [1.5M] every request field, typed + numbered
+  string student_id = 1;
+  string course_id = 2;
+  ActivityType activity_type = 3;
+  int32 activity_duration = 4;           // minutes (state the unit as an assumption)
+}
+
+message EngagementResponse {             // [1.5M] response fields
+  string student_id = 1;
+  int32 total_time_spent = 2;            // minutes across all activities
+  float engagement_score = 3;            // e.g. 0-100
+}
+
+service LearningAnalytics {              // [1M] the RPC
+  rpc ProcessActivity (ActivityRequest) returns (EngagementResponse);
+}</code></pre>
+<div class="fm">Explain in 2-3 lines: protoc compiles this file into client and server stubs in any of
+10+ languages; messages travel as Protocol Buffers over HTTP/2 [S518, S520].
+Optional extra: rpc StreamActivities (stream ActivityRequest) returns (EngagementResponse)
+for an LMS that sends many records at once (client streaming).
+Trap: the slide's calculator example writes `int a = 1;` [S521], but proto3 has no `int`.
+Use int32 / int64 / float / double / string / bool.</div></details>
+
+<h3 id="r3">Q.3 Kubernetes: create a deployment, then scale it [6 + 3 = 9 Marks]</h3>
+<div class="box"><p>(a) Explain the sequence of steps when we execute <code>kubectl create deployment nginx-depl --image=nginx</code> on Minikube. <b>[6M]</b><br>
+(b) The Deployment is edited from 1 replica to 3, with the default ramped (rolling update) strategy. Explain what happens. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) Minikube = a single-node cluster on the laptop, running in Docker or a VM, so the
+    control plane and worker share one node [S596].                                      [0.5M]
+ 1. kubectl turns the command into a REST request to the API SERVER, the cluster's
+    central control point (authenticates + validates it) [S594-S595].                    [1M]
+ 2. The API server stores the Deployment object (desired state: image nginx,
+    replicas = 1) in ETCD, the source of truth [S594].                                    [1M]
+ 3. CONTROLLER MANAGER: the Deployment controller sees the new Deployment and creates a
+    ReplicaSet; the ReplicaSet controller creates 1 Pod object to meet the desired
+    count [S594].                                                                         [1M]
+ 4. SCHEDULER sees an unscheduled Pod and assigns it to a node (on Minikube, the only
+    node), considering resources and policies [S592, S594].                               [1M]
+ 5. KUBELET on that node sees the Pod, asks the container runtime (Docker) to pull
+    nginx from Docker Hub and start the container; it monitors health and restarts
+    it on failure [S595].                                                                 [1M]
+ 6. Status flows back via the API server into etcd; `kubectl get pods` shows Running;
+    KUBE-PROXY handles network rules to the Pod [S595, S601].                            [0.5M]
+(b) 1. `kubectl edit` / `kubectl scale` sends the change to the API server, and etcd now
+       says replicas: 3 (spec = desired state) [S601].                                     [1M]
+    2. The controller compares desired (3) with actual (1) and the ReplicaSet creates 2
+       more Pods; the scheduler places them and kubelet starts them. This is the same
+       loop as self-healing [S601].                                                       [1M]
+    3. The existing Pod keeps serving, so there is zero downtime. Only the replica
+       count changed, not the Pod template, so NO new ReplicaSet and no rolling
+       replacement happens. A rolling update (replace one at a time [S607-S608])
+       starts only when the template changes, e.g. a new image tag.                       [1M]</div></details>
+
+<h3 id="r4">Q.4 Two approaches for an enterprise-document chatbot [6 Marks]</h3>
+<details><summary>Answer</summary>
+<div class="fm">APPROACH 1: Fine-tune an LLM on company Q&amp;A (OpenAI fine-tuning API)               [2.5M]
+ 1 Select a base model (e.g. gpt-4o-mini)  2 Gather examples in JSONL (messages: system /
+ user / assistant)  3 Pre-process (errors, duplicates, sensitive data; train/validation
+ split)  4 Fine-tune → a NEW model id  5 Task-specific adaptation keeps general knowledge
+ [S357, S369-S370]. Serve through a backend API.
+ Good for consistent style / format; poor for documents that change: you must retrain,
+ and it "does not reliably replace a searchable knowledge base" [S371].
+
+APPROACH 2: Retrieval-Augmented Generation (LangChain)                                     [2.5M]
+ 1 Load documents (PdfReader → raw_text)  2 Split (1,000 chars, 100 overlap)
+ 3 Embed (OpenAIEmbeddings) + store (FAISS)  4 Retrieve top-k similar chunks
+ 5 Answer: LLM writes from those chunks  6 Chat loop  [S551-S557]
+ Good for large, changing documents (GBs/TBs [S543]); re-index instead of retraining; can
+ cite sources. (A third option, the context-based approach, pastes the document into the
+ prompt, which only scales to small documents [S359].)
+
+Scalable API design (both): client → backend that validates input, authenticates the user,
+holds the API key in env vars / a secret manager, calls the model, formats the output and
+logs latency, tokens and cost [S363-S364]; containerise with Docker, run replicas on
+Kubernetes. Recommendation: RAG for manuals and policies that change.                     [1M]</div></details>
+
+<h3 id="r5">Q.5 Four analytics tasks on a hospital dataset [4 Marks]</h3>
+<div class="box"><table><tr><th>Patient</th><th>Status</th><th>Cost</th><th>Days</th><th>Dept</th><th>Claim</th><th>Payment</th><th>Year</th><th>Since</th><th>Visit</th></tr>
+<tr><td>101</td><td>Discharged</td><td>25000</td><td>3</td><td>Cardiology</td><td>5000</td><td>Insurance</td><td>2024</td><td>2021</td><td>12-Jan</td></tr>
+<tr><td>102</td><td>Under treatment</td><td>40000</td><td>5</td><td>Neurology</td><td>10000</td><td>Cash</td><td>2024</td><td>2020</td><td>25-Feb</td></tr>
+<tr><td>103</td><td>Discharged</td><td>15000</td><td>2</td><td>Orthopedics</td><td>3000</td><td>Card</td><td>2024</td><td>2023</td><td>18-Mar</td></tr></table></div>
+<details><summary>Answer</summary>
+<div class="fm">DESCRIPTIVE (what happened) [S320-S323]                                                  [1M]
+  average treatment cost = (25,000 + 40,000 + 15,000)/3 = ₹26,667; cost per day
+  8,333 / 8,000 / 7,500; claims cover 20%, 25%, 20% of cost; visits per month;
+  department-wise dashboard.
+DIAGNOSTIC (why) [S324-S326]                                                              [1M]
+  why is Neurology costliest? drill down: longest stay (5 days) → cost tracks days
+  admitted; why are some claims low (payment mode, policy limits)?
+PREDICTIVE (what will happen) [S327-S329]                                                 [1M]
+  predict length of stay or treatment cost from department + history (regression);
+  predict discharge / readmission (classification, like the COVID-discharge example).
+PRESCRIPTIVE (what to do) [S330-S332]                                                     [1M]
+  allocate beds / staff by predicted stays; suggest insurance or payment plans to
+  patients with high predicted out-of-pocket cost (₹20,000 / 30,000 / 12,000 here).
+(Cognitive analytics could add reasoning over clinical notes [S337], optional.)</div></details>
+
+<h3 id="r6">Q.6 LLM hyperparameters for two apps [2 + 2 = 4 Marks]</h3>
+<details><summary>Answer</summary>
+<div class="fm">                 (a) Wellness tips (creative)       (b) Compliance summariser (factual)
+temperature      0.8: varied, motivating text       0.2: deterministic, stays on the source
+top_p            0.9-1.0: wider vocabulary          0.5-0.7: only highly likely tokens
+max_tokens       ~300-500: short tips / meals       ~1,024: room for a full summary + risks
+stream           True: chat UX, text appears live   False: one complete, auditable report
+Justify with the slides: ~0.2-0.3 for factual answers "from the corpus only", 0.8 for
+creative text; top_p = nucleus sampling, so lower = safer [S305-S307]; max_tokens caps
+output length and cost; stream sends tokens progressively for real-time apps [S305].
+(stream = True is also acceptable for (b) if a user watches it live; say so.)        [2M + 2M]</div></details>
+
+<!-- ======================= MOCK 1 ======================= -->
+<h2 id="h3">3. Mock paper 1 (35 marks, 2.5 hours)</h2>
+
+<h3 id="a1">Q.1 Agree / partially agree / disagree [6 Marks]</h3>
+<div class="box"><p>a. A dashboard showing last month's count of fraudulent transactions per branch is an example of predictive analytics.<br>
+b. In Kubernetes, the smallest deployable unit is a container.<br>
+c. If a company fine-tunes an LLM on its HR policies once, it no longer needs RAG even though the policies change every month.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) DISAGREE: summarising past data on a dashboard is DESCRIPTIVE ("what happened",
+    insights into the past [S320]). Predicting whether a NEW transaction is fraud
+    would be predictive [S319, S327].                                                       [2M]
+(b) DISAGREE: the POD is the smallest deployable unit; a Pod wraps one or more
+    containers sharing storage and network [S589, S593].                                    [2M]
+(c) DISAGREE: fine-tuned knowledge is frozen at training time; monthly changes would
+    need monthly retraining. Fine-tuning suits style / format; RAG suits frequently
+    changing facts, and fine-tuning "does not reliably replace a searchable knowledge
+    base" [S371]. Best: RAG (plus fine-tuning only if a fixed format is needed).            [2M]</div></details>
+
+<h3 id="a2">Q.2 Design a REST API for a clinic appointment service [6 Marks]</h3>
+<div class="box"><p>Patients book, view, reschedule and cancel appointments. An appointment has appointment_id, patient_id, doctor_id, slot_time and status. Design the endpoints (method + URI + purpose), a JSON request and response for booking, and the HTTP status codes the API should return.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">Endpoints (resources as nouns, HTTP verbs for CRUD [S487, S498, S501])                  [2M]
+  POST   /appointments              book a new appointment
+  GET    /appointments/{id}         view one appointment
+  GET    /patients/{pid}/appointments   list a patient's appointments
+  PUT    /appointments/{id}         reschedule (update slot_time)
+  DELETE /appointments/{id}         cancel
+Request  POST /appointments                                                               [1.5M]
+  {"patient_id": "P101", "doctor_id": "D7", "slot_time": "2026-06-02T10:30"}
+Response 201 Created
+  {"appointment_id": "A5521", "patient_id": "P101", "doctor_id": "D7",
+   "slot_time": "2026-06-02T10:30", "status": "BOOKED"}
+Status codes [S488]                                                                        [1.5M]
+  200 OK (view / reschedule)   201 Created (booked)   400 Bad Request (bad slot format)
+  401 Unauthorized (no token)  403 Forbidden (another patient's booking)
+  404 Not Found (unknown id)   500 Internal Server Error
+Extras: version the API (/api/v1/…; a breaking change → v2.0.0 [S527-S529]); describe it with
+OpenAPI so docs and clients are generated (FastAPI serves /docs [S491, S495]).               [1M]</div></details>
+
+<h3 id="a3">Q.3 Containerise and release a FastAPI RAG service [6 + 3 = 9 Marks]</h3>
+<div class="box"><p>(a) A team has <code>app.py</code> (FastAPI), <code>retriever.py</code>, <code>generator.py</code>, <code>requirements.txt</code> and a <code>.env</code> with the OpenAI key. Write a Dockerfile and explain the steps from Dockerfile to a running container, and how the image reaches the production server. <b>[6M]</b><br>
+(b) Version 2 must be released to 100,000 users with the ability to roll back instantly. Compare blue/green and canary for this and recommend one. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<pre><code>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py retriever.py generator.py ./
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<div class="fm">(a) Dockerfile = blueprint (FROM, RUN, WORKDIR, ENTRYPOINT/CMD [S581-S582])               [2M]
+    1 docker build -t rag-api:1.0 .     → image (template with code + runtime + libs)
+    2 docker run -p 8000:8000 --env-file .env rag-api:1.0  → container (running process)
+    3 docker push &lt;registry&gt;/rag-api:1.0 → Docker Hub / ECR; the server does docker pull
+      and run, so dev, staging and prod get the same environment [S574-S576]                [3M]
+    .env is NOT copied into the image: secrets go in at run time (env vars / secret
+    manager), never hard-coded [S364, S613].                                                [1M]
+(b) Blue/green: two identical environments, v2 tested in blue, then ALL traffic flips;
+    rollback = flip back, instant; cost = a duplicate environment [S609-S611].
+    Canary: v2 to a small group first, then full rollout; real-user testing with
+    limited blast radius [S612].
+    Recommend blue/green for "instant rollback"; or canary first, then switch, if the
+    budget allows only a small extra environment.                                           [3M]</div></details>
+
+<h3 id="a4">Q.4 Two architectures for an IoT air-quality network [6 Marks]</h3>
+<div class="box"><p>A city deploys 500 air-quality sensors (PM2.5, CO₂, temperature) that report every 10 seconds. Describe two approaches, cloud-centric and edge-first, and explain the stages of each. Which would you choose for real-time pollution alerts?</p></div>
+<details><summary>Answer</summary>
+<div class="fm">Both follow the 4 IoT layers: sensing → network → data processing → application [S622-S626].
+APPROACH 1: Cloud-centric                                                                  [2.5M]
+ sensors → gateway forwards everything (MQTT / HTTP) → cloud ETL: extract to Kafka /
+ RabbitMQ → transform with Flink / Kinesis (standardise units, dedupe) → load to a
+ database / warehouse [S14] → EDA, prediction → dashboard / app [S628].
+ + simple devices, full history centrally; − latency, bandwidth (500 × every 10 s), and
+ it stops working when the network fails.
+APPROACH 2: Edge-first                                                                     [2.5M]
+ sensors → IoT gateway / edge server does aggregation, protocol translation, cleaning,
+ threshold checks and alerts locally, and sends only summaries / anomalies to the cloud
+ [S630, S644]; the cloud keeps long-term history and trend models (like the Smart ICU
+ [S634-S635]).
+ + low latency (ms), less bandwidth, resilience, longer battery [S641]; − more devices to
+ manage (e.g. AWS IoT Greengrass / Azure IoT Edge [S645]).
+Choice: edge-first for real-time alerts; the cloud still does forecasting.                  [1M]</div></details>
+
+<h3 id="a5">Q.5 Clean a sensor dataset [4 Marks]</h3>
+<div class="box"><p>A factory sensor's hourly temperatures (°C): <b>22.0, 22.4, —, 23.1, 22.8, 95.0, 23.4, —, 22.9, 23.0</b> (— = missing). Normal range is 20-30 °C.</p>
+<p>(a) Identify the data-quality problems. (b) Compute the median and the boxplot fences, and decide whether 95.0 is an outlier. (c) Which imputation would you use, and with what value? Why not the mean?</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) missing data (2 gaps: network / battery [S12]); an outlier or noise (95.0; is it a
+    fault or a real event? [S11]); check for duplicates and units too.                     [1M]
+(b) 8 observed, sorted: 22.0, 22.4, 22.8, 22.9, 23.0, 23.1, 23.4, 95.0
+    median = (22.9 + 23.0)/2 = 22.95
+    Q1 = median of lower 4 = (22.4 + 22.8)/2 = 22.6;  Q3 = (23.1 + 23.4)/2 = 23.25
+    IQR = 0.65;  fences = 22.6 − 1.5 × 0.65 = 21.625  and  23.25 + 0.975 = 24.225
+    95.0 &gt; 24.225 → outlier [S34-S37]                                                       [2M]
+(c) median imputation: fill both gaps with 22.95, because the data contains an outlier
+    [S22-S23]. The mean = 254.6/8 = 31.8 °C, pulled up by 95.0 and unrealistic. Also use
+    redundant sensors to check whether 95.0 was a fault [S11].                              [1M]</div></details>
+
+<h3 id="a6">Q.6 LLM hyperparameters [2 + 2 = 4 Marks]</h3>
+<div class="box"><p>a. A customer-support chatbot that answers from the company's return-policy documents in a live chat window.<br>
+b. A marketing tool that writes ten catchy product taglines per request, run as an overnight batch job.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">                (a) policy support chat              (b) tagline generator
+temperature     0.2-0.3: factual, from the corpus    0.8-0.9: creative variety
+top_p           0.5-0.7: likely tokens only           0.95-1.0: wide pool
+max_tokens      ~256-400: concise answers, bound cost ~200-300: ten short lines
+stream          True: live chat feels responsive      False: batch, nobody is watching
+[S305-S307]; cost per call is bounded by max_tokens (input + output share the context
+limit [S296]).                                                                        [2M + 2M]</div></details>
+
+<!-- ======================= MOCK 2 ======================= -->
+<h2 id="h4">4. Mock paper 2 (35 marks, 2.5 hours)</h2>
+
+<h3 id="b1">Q.1 Agree / partially agree / disagree [6 Marks]</h3>
+<div class="box"><p>a. Like REST, GraphQL needs one HTTP call per resource to fetch a user's profile, posts and comments.<br>
+b. Serverless functions such as AWS Lambda are the best choice for a 3-hour video-transcoding job.<br>
+c. An IoT gateway only forwards sensor data to the cloud and does no processing.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) DISAGREE: REST needs 3 calls (/users/{id}, /users/{id}/posts, /posts/{id}/comments);
+    GraphQL fetches all three in ONE query from the /graphql endpoint, returning only the
+    fields asked for [S506-S507, S511].                                                     [2M]
+(b) DISAGREE: serverless is "not the best scenario for executing long-running
+    applications", has cold-start latency and vendor lock-in [S110]. Use a container on
+    ECS / Kubernetes or a batch service; Lambda suits short event-driven tasks.            [2M]
+(c) DISAGREE: a gateway does aggregation, protocol translation (MQTT / CoAP / HTTP /
+    Bluetooth), preliminary processing, security, connectivity management and edge
+    analytics [S644], often with two-way data flow [S643].                                 [2M]</div></details>
+
+<h3 id="b2">Q.2 Design a GraphQL schema for course enrolment [6 Marks]</h3>
+<div class="box"><p>A university portal shows a student's details, the courses they are enrolled in (code, title, credits) and their grade in each course. Write the schema types, one query that fetches a student with their courses and grades in one call, and one mutation that enrols a student in a course.</p></div>
+<details><summary>Answer</summary>
+<pre><code>type Student    { id: ID!  name: String!  email: String  enrollments: [Enrollment!]! }
+type Course     { code: ID!  title: String!  credits: Int! }
+type Enrollment { course: Course!  grade: String  semester: String! }
+
+type Query    { student(id: ID!): Student }
+type Mutation { enroll(studentId: ID!, courseCode: ID!, semester: String!): Enrollment }
+
+query {                                   # one request, nested data
+  student(id: "2024AB123") {
+    name
+    enrollments { grade  course { code title credits } }
+  }
+}
+
+mutation {
+  enroll(studentId: "2024AB123", courseCode: "CCZG506", semester: "S2-2026") {
+    course { title }  semester
+  }
+}</code></pre>
+<div class="fm">Marks: types and relations [2M], query [1.5M], mutation [1.5M], one line on how the server
+works: the schema (SDL) is the blueprint; it validates the request, executes it on
+/graphql and returns only the requested fields [S508] [1M].
+"query" fetches; "mutation" inserts / updates / deletes [S507].</div></details>
+
+<h3 id="b3">Q.3 Self-healing and a rolling image update [6 + 3 = 9 Marks]</h3>
+<div class="box"><p>A Deployment <code>web</code> runs 3 replicas of <code>nginx:1.25</code> on a 2-worker cluster.<br>
+(a) One worker node crashes, taking 2 Pods with it. Explain step by step how Kubernetes restores the service, naming each component. <b>[6M]</b><br>
+(b) The image is then changed to <code>nginx:1.26</code> with the default strategy. Explain what happens and why users see no downtime. <b>[3M]</b></p></div>
+<details><summary>Answer</summary>
+<div class="fm">(a) 1 The Kubelet on the dead node stops reporting; the API server marks the node
+      NotReady and its Pods as lost; etcd now shows actual = 1 Running [S594-S595].           [1.5M]
+    2 Desired state in etcd (spec: replicas 3) ≠ actual (1) [S601].                           [1M]
+    3 Controller manager: the ReplicaSet controller creates 2 new Pod objects [S594].         [1M]
+    4 Scheduler places them on the healthy worker (resources, availability) [S594].           [1M]
+    5 Kubelet there pulls nginx:1.25 (cached if present) and starts the containers;
+      kube-proxy routes the Service's traffic to the new Pods [S595].                         [1M]
+    This is self-healing; the K8s features named are high availability, scalability and
+    disaster recovery [S587].                                                                [0.5M]
+(b) Changing the image changes the Pod TEMPLATE, so the Deployment creates a NEW ReplicaSet
+    (1.26) and does a ramped / rolling update: start a 1.26 Pod, when it is ready remove a
+    1.25 Pod, repeat until 3 × 1.26 [S607-S608]. Some Pods serve at every moment →
+    no downtime. Rollback is simple (`kubectl rollout undo` → old ReplicaSet). Cost: old
+    and new versions run together for a while, so they must be compatible [S608].           [3M]</div></details>
+
+<h3 id="b4">Q.4 Two ways to build an ML pipeline for churn prediction [6 Marks]</h3>
+<div class="box"><p>A telecom company wants a scheduled pipeline that ingests customer data, cleans it, trains a churn model, tracks experiments, deploys the model as an API and monitors it. Describe an open-source approach and a managed-cloud approach, with the stages of each.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">APPROACH 1: Open source: Prefect + MLflow + FastAPI / Docker / K8s                        [2.5M]
+ Prefect flow with one task per step: ingest → pre-process → EDA → train → visualise
+ [S405]; a deployment with a schedule, a work pool and a worker; retries / caching for
+ safe recovery [S399-S402]; CI with GitHub Actions [S411]; the Prefect REST API reports
+ runs [S408-S410].
+ MLflow: log params, metrics and artifacts per run; Model Registry for versions and
+ staging → production; serving as a REST API [S206-S215].
+ Containerise the API (Docker), run replicas on Kubernetes.
+APPROACH 2: Managed: AWS SageMaker                                                          [2.5M]
+ Data Wrangler for preparation → AutoML / Studio (code) or Canvas (no-code) to build
+ and train → deploy to a SageMaker endpoint → monitor in the same service
+ [S219-S221]. Less ops work, pay-per-use, but vendor lock-in.
+Both apply MLOps (data + model + code all change [S180, S202]) and DataOps quality gates
+(schema, completeness, validity, uniqueness checks [S391]) with observability: freshness,
+volume, distribution [S392].                                                                 [1M]</div></details>
+
+<h3 id="b5">Q.5 Four analytics tasks on an e-commerce dataset [4 Marks]</h3>
+<div class="box"><table><tr><th>Order</th><th>Category</th><th>Amount (₹)</th><th>Discount %</th><th>Delivery days</th><th>Returned</th><th>Rating</th></tr>
+<tr><td>O1</td><td>Electronics</td><td>42,000</td><td>10</td><td>5</td><td>No</td><td>4</td></tr>
+<tr><td>O2</td><td>Fashion</td><td>3,200</td><td>30</td><td>2</td><td>Yes</td><td>2</td></tr>
+<tr><td>O3</td><td>Electronics</td><td>18,000</td><td>5</td><td>6</td><td>No</td><td>5</td></tr>
+<tr><td>O4</td><td>Grocery</td><td>1,500</td><td>0</td><td>1</td><td>No</td><td>4</td></tr>
+<tr><td>O5</td><td>Fashion</td><td>2,800</td><td>40</td><td>3</td><td>Yes</td><td>1</td></tr>
+<tr><td>O6</td><td>Electronics</td><td>25,000</td><td>15</td><td>7</td><td>Yes</td><td>3</td></tr></table></div>
+<details><summary>Answer</summary>
+<div class="fm">DESCRIPTIVE: revenue ₹92,500 (Electronics 85,000 = 92%); return rate 3/6 = 50%;
+  average rating by category: Electronics 4.0, Fashion 1.5, Grocery 4.0.                    [1M]
+DIAGNOSTIC: why are Fashion returns 2/2? Drill down: returned orders average a 28% discount
+  vs 5% for kept ones, and low ratings (1-2), so discounted fashion items disappoint.
+  Delivery time is NOT the cause (4.0 days average for both).                               [1M]
+PREDICTIVE: classify whether a new order will be returned (discount, category, rating
+  history) with logistic regression / random forest [S328].                                 [1M]
+PRESCRIPTIVE: cap fashion discounts, add size guides, flag high-risk orders for a
+  confirmation call (act on the prediction [S330]).                                         [1M]
+(Six rows are too few for real conclusions; state that as an assumption.)</div></details>
+
+<h3 id="b6">Q.6 LLM hyperparameters [2 + 2 = 4 Marks]</h3>
+<div class="box"><p>a. A code-completion assistant inside an IDE that suggests the next few lines as the developer types.<br>
+b. A bedtime-story generator for children that writes a new 600-word story each night.</p></div>
+<details><summary>Answer</summary>
+<div class="fm">                (a) code completion                  (b) bedtime stories
+temperature     0.1-0.2: correct, predictable code   0.8-0.9: imaginative, new each night
+top_p           0.3-0.5: only very likely tokens     0.95: varied wording
+max_tokens      ~64-128: a few lines, low latency    ~900-1,000 (600 words ≈ 800+ tokens)
+stream          True: suggestions appear as typed     True or False (False if TTS reads it at once)
+Same rules as [S305-S307]; tokens ≈ ¾ of a word, so 600 words needs about 800 tokens.  [2M + 2M]</div></details>
+
+<h2 id="h5">5. Answer-writing checklist for this course</h2>
+<div class="box rem"><ol>
+<li><b>Agree / disagree:</b> verdict → slide definition → why the statement fits or fails → a counter-example. 2 marks each: 1 for the verdict + definition, 1 for the justification.</li>
+<li><b>Design (.proto, REST, GraphQL, Dockerfile, YAML):</b> cover every field in the scenario, give types, name the service / endpoints, add one line on how it is used (protoc, /docs, docker build).</li>
+<li><b>Sequences (kubectl, docker, pipelines):</b> number the steps and name the component at each step (API server → etcd → controller → scheduler → kubelet).</li>
+<li><b>Two approaches:</b> stages for each, one pro and one con each, then a recommendation tied to the scenario.</li>
+<li><b>Dataset questions:</b> compute at least one number per analytics type from the table; state assumptions for small samples.</li>
+<li><b>Hyperparameters:</b> a table of the 4 parameters × 2 apps, then one justification line per parameter.</li></ol></div>
+
+</main></div><script src="mobile.js" defer></script>
+</body></html>
